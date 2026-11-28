@@ -30,11 +30,19 @@ class ReportFiles:
         self.failure: OSError | None = None
 
     def install(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        monkeypatch.setattr(files.os, "getuid", lambda: 1234)
-        monkeypatch.setattr(files.os, "open", self.open)
-        monkeypatch.setattr(files.os, "fstat", self.fstat)
-        monkeypatch.setattr(files.os, "read", self.read)
-        monkeypatch.setattr(files.os, "close", self.closed.append)
+        fake_os = SimpleNamespace(
+            O_DIRECTORY=os.O_DIRECTORY,
+            O_NOFOLLOW=os.O_NOFOLLOW,
+            O_NONBLOCK=os.O_NONBLOCK,
+            O_RDONLY=os.O_RDONLY,
+            O_CLOEXEC=getattr(os, "O_CLOEXEC", 0),
+            getuid=lambda: 1234,
+            open=self.open,
+            fstat=self.fstat,
+            read=self.read,
+            close=self.closed.append,
+        )
+        monkeypatch.setattr(files, "os", fake_os)
 
     def open(self, path: Any, flags: int, *, dir_fd: int | None = None) -> int:
         self.opened.append((path, flags, dir_fd))
