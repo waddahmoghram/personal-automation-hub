@@ -36,9 +36,10 @@ def test_starttls_upgrades_before_anything_else(monkeypatch: pytest.MonkeyPatch)
     monkeypatch.setattr(smtplib, "SMTP", PlainSmtp)
     monkeypatch.setattr(smtplib, "SMTP_SSL", _Forbidden)
     client = connect_smtp("smtp.example.com", 587, security="starttls", timeout=5)
-    assert client is created[0]
-    assert created[0].address == ("smtp.example.com", 587, {"timeout": 5})
-    assert created[0].calls == ["ehlo", "starttls", "ehlo"]
+    smtp = created[0]
+    assert smtp.address == ("smtp.example.com", 587, {"timeout": 5})
+    assert smtp.calls == ["ehlo", "starttls", "ehlo"]
+    assert client is smtp
 
 
 def test_ssl_uses_implicit_tls_with_certificate_checks(monkeypatch: pytest.MonkeyPatch) -> None:
