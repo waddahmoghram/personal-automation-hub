@@ -1,8 +1,10 @@
-# Switchboard
+# Personal Automation Hub
+
+> **Naming:** this project was called Switchboard and is now **Personal Automation Hub** (repository `personal-automation-hub`). The Python package, the `switchboard` command, the `SWITCHBOARD_*` environment variables, the systemd units and the native library are still named `switchboard`, so every command and path below is unchanged.
 
 Self-hosted hooks that let your personal assistant work with **your own** mail, calendars, contacts, bank data, orders, notifications, webhooks, home devices, local notes, tasks, and health checks — without paying an aggregator such as Plaid or an automation service such as Zapier, and without handing them your credentials.
 
-Switchboard has a full Python reference implementation and a **C++20-first native backend** for selected local-first tools.
+Personal Automation Hub has a full Python reference implementation and a **C++20-first native backend** for selected local-first tools.
 C99 and Rust clients share the C++ engine through a versioned C interface; they are not three independent ports or Python launchers.
 See [native language coverage](./native/README.md#coverage).
 
@@ -35,7 +37,7 @@ See [the operating boundary](./docs/DEPLOYMENT.md#the-operating-boundary).
 | `telegram` | Allowlisted incoming bot messages and replies                                  | `telegram_status`, `telegram_messages`, `telegram_read` (read); `telegram_mark_read` (draft); `telegram_reply` (act)                                         |
 | `linkedin` | Your downloaded exports and explicitly enabled own-profile publishing          | `linkedin_search`, `linkedin_read`, `linkedin_drafts` (read); `linkedin_import_export`, `linkedin_draft_post` (draft); `linkedin_publish_post` (act)         |
 | `whatsapp` | Your manually exported personal chat snapshots                                 | `whatsapp_import_export` (draft); `whatsapp_search`, `whatsapp_read` (read); no live messaging                                                               |
-| core       | Switchboard itself                                                             | `switchboard_status`, `approvals_pending`, `approvals_status` (read)                                                                                         |
+| core       | The hub itself                                                                 | `switchboard_status`, `approvals_pending`, `approvals_status` (read)                                                                                         |
 
 ### Local-first extensions
 
@@ -153,4 +155,4 @@ These controls do not identify a human independently of the local user account.
 
 ## License
 
-Switchboard is released under the [MIT License](./LICENSE).
+Personal Automation Hub is released under the [MIT License](./LICENSE).
