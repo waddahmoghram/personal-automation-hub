@@ -17,3 +17,5 @@ config.toml
 audit.jsonl
 secrets/
 inbox/
+# Local editor settings (machine-specific paths)
+.vscode/
