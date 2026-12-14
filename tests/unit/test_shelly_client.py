@@ -34,8 +34,8 @@ from tests.fixtures.shelly import (
     status,
 )
 
-# SHA-256 of "admin:<DEVICE_ID>:<PASSWORD>" from the synthetic fixture, computed outside this project. It is the
-# first of the three hashes in Digest authentication (RFC 7616), whose algorithm the device chooses.
+# SHA-256 of "admin:<DEVICE_ID>:<PASSWORD>" from the synthetic fixture, computed outside this project.
+# It is the first of the three hashes in Digest authentication (RFC 7616); the device chooses the algorithm.
 FIXTURE_HA1 = "45e58b843aec4e11c19aaf28f7c8c21b26a415d18665fa2ac6b153c464fc8d53"
 
 
