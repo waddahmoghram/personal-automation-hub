@@ -1,7 +1,7 @@
 {
-  "switchboard": {
+  "personal_automation_hub": {
     "connectors": [],
-    "data_dir": "~/.local/share/switchboard-native",
+    "data_dir": "~/.local/share/personal-automation-hub-native",
     "event_retention_days": 14,
     "tool_timeout_seconds": 120,
     "job_timeout_seconds": 300,
@@ -18,7 +18,7 @@
   },
   "mcp": {
     "expose": [
-      "switchboard_status",
+      "personal_automation_hub_status",
       "approvals_*",
       "actions_recent",
       "jobs_status",

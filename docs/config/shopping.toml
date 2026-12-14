@@ -3,7 +3,7 @@
 # accounts, keys, or cookies, and it never buys anything.
 #
 # Order tracking listens to mail.received events, so enable the mail connector too:
-#   [switchboard]
+#   [personal_automation_hub]
 #   connectors = ["mail", "shopping"]
 
 [connectors.shopping]
@@ -12,7 +12,7 @@ price_check_interval_seconds = 21600
 # Minimum time between two fetches of the same product page, in seconds (minimum 3600).
 min_fetch_interval_seconds = 21600
 # Optional: only these sites and their subdomains may be watched. Omit to allow any public https site.
-# An empty or malformed list blocks every watch; `switchboard doctor` reports it.
+# An empty or malformed list blocks every watch; `personal-automation-hub doctor` reports it.
 allowed_domains = ["example.com"]
 # Optional: the currency of email totals written only with "$", a sign many currencies share.
 default_currency = "USD"

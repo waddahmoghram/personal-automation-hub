@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from switchboard.connectors import _dav
-from switchboard.errors import UncertainOutcomeError
+from personal_automation_hub.connectors import _dav
+from personal_automation_hub.errors import UncertainOutcomeError
 from tests.fakes import FakeHttp
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "calendar"

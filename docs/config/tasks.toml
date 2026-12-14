@@ -1,4 +1,4 @@
-# Merge this table and add "tasks" to your existing [switchboard] connector list.
+# Merge this table and add "tasks" to your existing [personal_automation_hub] connector list.
 [connectors.tasks]
 poll_interval_seconds = 60
 max_reminders_per_tick = 100

@@ -5,11 +5,11 @@ use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use switchboard_native::{
+use personal_automation_hub_native::{
     verify_backup, Effect, Error, KillSwitch, Origin, Resolution, Runtime, Status,
 };
 
-const STATUS: &str = r#"{"tool":"switchboard_status","arguments":{}}"#;
+const STATUS: &str = r#"{"tool":"personal_automation_hub_status","arguments":{}}"#;
 
 struct Directory(PathBuf);
 
@@ -20,7 +20,7 @@ impl Directory {
             .unwrap()
             .as_nanos();
         let path = std::env::temp_dir().join(format!(
-            "switchboard-rust-outcome-test-{}-{token}",
+            "personal-automation-hub-rust-outcome-test-{}-{token}",
             std::process::id()
         ));
         fs::create_dir(&path).unwrap();
@@ -49,7 +49,7 @@ fn quoted(path: &Path) -> String {
 
 fn configuration(directory: &Directory, connectors: &str, policy: &str) -> String {
     format!(
-        r#"{{"switchboard":{{"connectors":[{connectors}],"data_dir":"{}"}},"policy":{{"tools":{{{policy}}}}},"mcp":{{"expose":["*"]}}}}"#,
+        r#"{{"personal_automation_hub":{{"connectors":[{connectors}],"data_dir":"{}"}},"policy":{{"tools":{{{policy}}}}},"mcp":{{"expose":["*"]}}}}"#,
         quoted(&directory.0)
     )
 }
@@ -77,7 +77,7 @@ fn read_calls_have_no_effect_and_no_identifiers() {
     assert_eq!(outcome.effect, Effect::None);
     assert_eq!(outcome.approval_id, None);
     assert_eq!(outcome.action_id, None);
-    assert!(outcome.report.contains(r#""tool":"switchboard_status""#));
+    assert!(outcome.report.contains(r#""tool":"personal_automation_hub_status""#));
 }
 
 #[test]
@@ -235,7 +235,7 @@ fn operator_controls_report_through_the_wrapper() {
         Err(Error::Native { .. }) => {}
         Err(other) => panic!("unexpected verification failure: {other}"),
     }
-    let unrepresentable = Path::new(OsStr::from_bytes(b"/tmp/switchboard-\xff"));
+    let unrepresentable = Path::new(OsStr::from_bytes(b"/tmp/personal-automation-hub-\xff"));
     assert!(matches!(
         runtime.backup(unrepresentable),
         Err(Error::InvalidPath)

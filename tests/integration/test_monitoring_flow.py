@@ -9,14 +9,14 @@ from typing import Any
 
 import pytest
 
-from switchboard.app import App
-from switchboard.connectors.monitoring import checks, doctor
-from switchboard.connectors.monitoring.checks import Observation
-from switchboard.connectors.monitoring.service import MonitoringService
-from switchboard.context import AppContext
-from switchboard.errors import ToolError
-from switchboard.httpclient import HttpResponse
-from switchboard.policy import Origin, Tier
+from personal_automation_hub.app import App
+from personal_automation_hub.connectors.monitoring import checks, doctor
+from personal_automation_hub.connectors.monitoring.checks import Observation
+from personal_automation_hub.connectors.monitoring.service import MonitoringService
+from personal_automation_hub.context import AppContext
+from personal_automation_hub.errors import ToolError
+from personal_automation_hub.httpclient import HttpResponse
+from personal_automation_hub.policy import Origin, Tier
 from tests.conftest import AppFactory
 from tests.fakes import FakeHttp, RecordedRequest
 from tests.fixtures.monitoring import (
@@ -386,7 +386,7 @@ def test_rules_notify_only_the_configured_self_channel_after_event_processing(
     make_app: AppFactory, fake_http: FakeHttp, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     raw = config({"server": endpoint()})
-    raw["switchboard"]["connectors"].append("notify")
+    raw["personal_automation_hub"]["connectors"].append("notify")
     raw["connectors"]["notify"] = {
         "channels": {
             "self": {

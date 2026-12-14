@@ -10,9 +10,9 @@ from typing import Any
 
 import pytest
 
-from switchboard.app import App
-from switchboard.connectors.home import controls, poll, service, speech
-from switchboard.policy import Origin
+from personal_automation_hub.app import App
+from personal_automation_hub.connectors.home import controls, poll, service, speech
+from personal_automation_hub.policy import Origin
 from tests.fakes import FakeHttp
 
 AppFactory = Callable[..., App]
@@ -69,7 +69,7 @@ def configuration(*, polling: bool = False, speaking: bool = False, **overrides:
         }
     table.update(overrides)
     return {
-        "switchboard": {"connectors": ["home"]},
+        "personal_automation_hub": {"connectors": ["home"]},
         "connectors": {"home": table},
         "policy": {"tools": {"home_announce": {"decision": "ask"}}},
     }

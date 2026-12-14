@@ -21,10 +21,10 @@ from typing import Any
 
 import pytest
 
-from switchboard import broker
-from switchboard.app import App
-from switchboard.policy import Tier
-from switchboard.tools import Tool
+from personal_automation_hub import broker
+from personal_automation_hub.app import App
+from personal_automation_hub.policy import Tier
+from personal_automation_hub.tools import Tool
 from tests.conftest import AppFactory
 
 pytestmark = [
@@ -235,7 +235,7 @@ def test_the_shim_relays_a_whole_session(running: Running) -> None:
             "jsonrpc": "2.0",
             "id": 2,
             "method": "tools/call",
-            "params": {"name": "switchboard_status", "arguments": {}},
+            "params": {"name": "personal_automation_hub_status", "arguments": {}},
         },
     ]
     stdin = io.BytesIO(b"".join(json.dumps(message).encode("utf-8") + b"\n" for message in messages))

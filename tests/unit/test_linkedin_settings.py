@@ -6,9 +6,9 @@ from typing import Any
 
 import pytest
 
-from switchboard.connectors.linkedin import doctor, register
-from switchboard.connectors.linkedin.settings import load_settings
-from switchboard.errors import ConfigError
+from personal_automation_hub.connectors.linkedin import doctor, register
+from personal_automation_hub.connectors.linkedin.settings import load_settings
+from personal_automation_hub.errors import ConfigError
 from tests.conftest import AppFactory
 from tests.fakes import FakeHttp
 

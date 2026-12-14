@@ -9,8 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from switchboard.connectors.webhooks.hooks import Hook
-from switchboard.connectors.webhooks.verify import (
+from personal_automation_hub.connectors.webhooks.hooks import Hook
+from personal_automation_hub.connectors.webhooks.verify import (
     Reply,
     Request,
     check_github,
@@ -53,7 +53,7 @@ def signature(secret: str, timestamp: int, body: bytes) -> str:
 
 
 def hmac_check(header: str | None, body: bytes = BODY, now: float = NOW) -> tuple[bool, str]:
-    headers = {} if header is None else {"X-Switchboard-Signature": header}
+    headers = {} if header is None else {"X-Personal-Automation-Hub-Signature": header}
     result = check_hmac_sha256(SECRET, request(headers, body), now=now, tolerance=300)
     return result.ok, result.reason
 
@@ -64,7 +64,7 @@ def test_sign_matches_an_independent_hmac() -> None:
 
 def test_hmac_valid_signature_is_accepted_with_a_replay_key() -> None:
     header = signature(SECRET, T, BODY)
-    result = check_hmac_sha256(SECRET, request({"X-Switchboard-Signature": header}), now=NOW, tolerance=300)
+    result = check_hmac_sha256(SECRET, request({"X-Personal-Automation-Hub-Signature": header}), now=NOW, tolerance=300)
 
     assert result.ok
     assert result.replay_key == f"{T}:{header.split('v1=')[1]}"
@@ -79,11 +79,11 @@ def test_hmac_valid_signature_is_accepted_with_a_replay_key() -> None:
         (signature(SECRET, T, BODY), b'{"event":"build","status":"failed"}', "signature mismatch"),
         (signature(SECRET, T - 301, BODY), BODY, "timestamp outside the tolerance window"),
         (signature(SECRET, T + 301, BODY), BODY, "timestamp outside the tolerance window"),
-        (None, BODY, "missing X-Switchboard-Signature"),
-        ("v1=" + "0" * 64, BODY, "malformed X-Switchboard-Signature"),
-        (f"t=abc,v1={'0' * 64}", BODY, "malformed X-Switchboard-Signature"),
-        (f"t={T},t={T},v1={'0' * 64}", BODY, "malformed X-Switchboard-Signature"),
-        (f"t={T},v1=xyz", BODY, "malformed X-Switchboard-Signature"),
+        (None, BODY, "missing X-Personal-Automation-Hub-Signature"),
+        ("v1=" + "0" * 64, BODY, "malformed X-Personal-Automation-Hub-Signature"),
+        (f"t=abc,v1={'0' * 64}", BODY, "malformed X-Personal-Automation-Hub-Signature"),
+        (f"t={T},t={T},v1={'0' * 64}", BODY, "malformed X-Personal-Automation-Hub-Signature"),
+        (f"t={T},v1=xyz", BODY, "malformed X-Personal-Automation-Hub-Signature"),
     ],
 )
 def test_hmac_refusals(header: str | None, body: bytes, reason: str) -> None:
@@ -238,7 +238,7 @@ def test_google_calendar_refusals() -> None:
 def test_verify_dispatches_on_the_hook_scheme() -> None:
     hook = Hook(name="ci", verify="hmac-sha256", secret="env:UNUSED")
     header = signature(SECRET, T, BODY)
-    assert verify(hook, SECRET, request({"X-Switchboard-Signature": header}), now=NOW).ok
+    assert verify(hook, SECRET, request({"X-Personal-Automation-Hub-Signature": header}), now=NOW).ok
     unknown = Hook(name="odd", verify="basic", secret="env:UNUSED")
     assert not verify(unknown, SECRET, request(), now=NOW).ok
 
@@ -261,7 +261,7 @@ def test_safe_headers_drop_credentials_signatures_and_addresses() -> None:
         "cookie": "session=sb-test",
         "x-hub-signature-256": "sha256=" + "0" * 64,
         "x-hub-signature": "sha1=" + "0" * 40,
-        "x-switchboard-signature": f"t={T},v1={'0' * 64}",
+        "x-personal-automation-hub-signature": f"t={T},v1={'0' * 64}",
         "x-goog-channel-token": SECRET,
         "x-goog-resource-state": "exists",
         "x-api-key": "sb-test",

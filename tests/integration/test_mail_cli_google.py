@@ -1,4 +1,4 @@
-"""``switchboard mail oauth-login`` for Gmail, with Google's redirect to a real listener on 127.0.0.1.
+"""``personal-automation-hub mail oauth-login`` for Gmail, with Google's redirect to a real listener on 127.0.0.1.
 
 The "browser" is a thread that follows the redirect the way Google would after the owner signs in or
 cancels; the token endpoint is the shared FakeHttp, so nothing leaves the machine.
@@ -18,12 +18,12 @@ from urllib.parse import parse_qs, urlencode, urlsplit
 
 import pytest
 
-from switchboard import cli
-from switchboard.app import build_app
-from switchboard.config import load_config
-from switchboard.connectors.mail import cli as mail_cli
-from switchboard.connectors.mail import oauth
-from switchboard.connectors.mail.oauth import TokenStore
+from personal_automation_hub import cli
+from personal_automation_hub.app import build_app
+from personal_automation_hub.config import load_config
+from personal_automation_hub.connectors.mail import cli as mail_cli
+from personal_automation_hub.connectors.mail import oauth
+from personal_automation_hub.connectors.mail.oauth import TokenStore
 from tests.fakes import FakeHttp
 
 pytestmark = pytest.mark.integration
@@ -65,14 +65,14 @@ class Browser:
 def login(
     tmp_path: Path, data_dir: Path, fake_http: FakeHttp, monkeypatch: pytest.MonkeyPatch
 ) -> Callable[[Browser], int]:
-    """``switchboard --config <file> mail oauth-login personal`` with ``browser`` as the web browser."""
+    """``personal-automation-hub --config <file> mail oauth-login personal`` with ``browser`` as the web browser."""
     monkeypatch.setenv(SECRET_ENV, "google-client-secret")
     monkeypatch.setattr(cli, "_app", lambda args: build_app(load_config(args.config), http=fake_http))
     # A redirect that never arrives then fails within 30 seconds instead of the command's 5 minutes.
     monkeypatch.setattr(mail_cli, "google_login", functools.partial(oauth.google_login, timeout=30))
     config = tmp_path / "config.toml"
     lines = [
-        "[switchboard]",
+        "[personal_automation_hub]",
         f"data_dir = {json.dumps(str(data_dir))}",
         'connectors = ["mail"]',
         "[connectors.mail.accounts.personal]",

@@ -16,10 +16,10 @@ from typing import Any
 
 import pytest
 
-from switchboard.app import App, build_app
-from switchboard.config import config_from_dict
-from switchboard.httpclient import HttpClient
-from switchboard.policy import Origin
+from personal_automation_hub.app import App, build_app
+from personal_automation_hub.config import config_from_dict
+from personal_automation_hub.httpclient import HttpClient
+from personal_automation_hub.policy import Origin
 
 pytestmark = pytest.mark.integration
 
@@ -120,7 +120,7 @@ def contacts_app(carddav_server: FakeCardDavServer, data_dir: Path, monkeypatch:
         "password": "env:SB_TEST_CARDDAV_PASSWORD",
     }
     config = {
-        "switchboard": {"connectors": ["contacts"]},
+        "personal_automation_hub": {"connectors": ["contacts"]},
         "connectors": {"contacts": {"sources": {"icloud": source}}},
     }
     return build_app(config_from_dict(config, data_dir), http=HttpClient(timeout=5))

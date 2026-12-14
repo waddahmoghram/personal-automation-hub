@@ -9,9 +9,9 @@ from pathlib import Path
 
 import pytest
 
-from switchboard.app import build_app
-from switchboard.cli import main
-from switchboard.config import load_config
+from personal_automation_hub.app import build_app
+from personal_automation_hub.cli import main
+from personal_automation_hub.config import load_config
 from tests.conftest import AppFactory
 
 pytestmark = pytest.mark.integration
@@ -35,10 +35,10 @@ def test_doctor_tools_call_and_audit(config: Path, capsys: pytest.CaptureFixture
     assert main(["--config", str(config), "doctor"]) == 0
     assert main(["--config", str(config), "tools"]) == 0
     listing = capsys.readouterr().out
-    assert "switchboard_status" in listing
+    assert "personal_automation_hub_status" in listing
     assert "approvals_status" in listing
 
-    assert main(["--config", str(config), "call", "switchboard_status"]) == 0
+    assert main(["--config", str(config), "call", "personal_automation_hub_status"]) == 0
     assert main(["--config", str(config), "audit", "verify"]) == 0
     assert "ok:" in capsys.readouterr().out
 
@@ -55,8 +55,8 @@ def test_approvals_kill_switch_and_runner(config: Path, capsys: pytest.CaptureFi
 
 
 def test_call_rejects_arguments_that_are_not_a_json_object(config: Path) -> None:
-    assert main(["--config", str(config), "call", "switchboard_status", "--args", "[1]"]) == 2
-    assert main(["--config", str(config), "call", "switchboard_status", "--args", "{bad"]) == 2
+    assert main(["--config", str(config), "call", "personal_automation_hub_status", "--args", "[1]"]) == 2
+    assert main(["--config", str(config), "call", "personal_automation_hub_status", "--args", "{bad"]) == 2
 
 
 def test_only_one_runner_processes_events_at_a_time(
@@ -65,7 +65,7 @@ def test_only_one_runner_processes_events_at_a_time(
     import fcntl
     import os
 
-    data_dir = tmp_path / "xdg-data" / "switchboard"
+    data_dir = tmp_path / "xdg-data" / "personal_automation_hub"
     fd = os.open(data_dir / "runner.lock", os.O_RDWR | os.O_CREAT, 0o600)
     try:
         fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -95,7 +95,7 @@ def test_failed_events_are_inspectable_without_showing_their_bodies(
 @pytest.mark.parametrize("literal", ["NaN", "Infinity", "-Infinity", "1e9999"])
 def test_call_does_not_accept_non_finite_json(config: Path, literal: str) -> None:
     assert (
-        main(["--config", str(config), "call", "switchboard_status", "--args", f'{{"value":{literal}}}']) == 2
+        main(["--config", str(config), "call", "personal_automation_hub_status", "--args", f'{{"value":{literal}}}']) == 2
     )
 
 
@@ -106,7 +106,7 @@ def test_init_does_not_restrict_an_existing_parent_folder(
     parent.mkdir(mode=0o755)
     parent.chmod(0o755)
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data"))
-    path = parent / "switchboard.toml"
+    path = parent / "personal_automation_hub.toml"
 
     assert main(["--config", str(path), "init"]) == 0
 
@@ -181,8 +181,8 @@ def test_run_once_reports_failed_jobs_instead_of_success(
 ) -> None:
     import argparse
 
-    from switchboard.cli import cmd_run
-    from switchboard.errors import ToolError
+    from personal_automation_hub.cli import cmd_run
+    from personal_automation_hub.errors import ToolError
 
     app = make_app()
 

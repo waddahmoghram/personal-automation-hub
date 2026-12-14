@@ -83,7 +83,7 @@ It never deletes `in_flight` or `uncertain` entries.
 
 ## Deadlines and cancellation
 
-| Setting (`[switchboard]` / `switchboard`) | Range  | Default | Python | Native | Meaning                                       |
+| Setting (`[personal_automation_hub]` / `personal-automation-hub`) | Range  | Default | Python | Native | Meaning                                       |
 | ----------------------------------------- | ------ | ------- | ------ | ------ | --------------------------------------------- |
 | `tool_timeout_seconds`                    | 5-3600 | 120     | yes    | yes    | Deadline for one tool execution               |
 | `job_timeout_seconds`                     | 5-3600 | 300     | yes    | yes    | Deadline for one polling-job run              |
@@ -195,7 +195,7 @@ A match that its rule keeps, such as a short bearer token without a digit, still
     The pieces are the matches of `[A-Z]?[a-z]+|[A-Z]+(?![a-z])|[0-9]+`.
 
 Rules 3 to 7 ignore letter case; the others are case-sensitive.
-The regular expressions of `_VALUE_PATTERNS` (rules 1 to 12) and `_RANDOM_RUNS` (rules 13 and 14) in [audit.py](../src/switchboard/audit.py), with the functions they call, state each rule exactly, including its boundaries and letter case.
+The regular expressions of `_VALUE_PATTERNS` (rules 1 to 12) and `_RANDOM_RUNS` (rules 13 and 14) in [audit.py](../src/personal_automation_hub/audit.py), with the functions they call, state each rule exactly, including its boundaries and letter case.
 The native engine implements them with hand-written scanners in [audit.cpp](../native/src/audit.cpp).
 
 Rules 13 and 14 skip strings under an identifier key: a key whose last segment is `id`, `ids`, `uid`, `uuid`, `hash`, `digest`, `sha1`, `sha256`, `sha512`, `checksum`, `fingerprint`, `head`, `binding`, `etag`, `revision`, `action` or `target`.
@@ -253,7 +253,7 @@ Any further divergence a fixture exposes must be added here with the fixture tha
 
 ## Fixtures and runners
 
-[cases](./cases/) holds the shared fixtures: the `schema`, `policy`, `approvals`, `journal`, `exposure`, `tasks` and `audit-redaction` case files (format `switchboard-contract-cases`, `version` 1) and the synthetic tools both runners register.
+[cases](./cases/) holds the shared fixtures: the `schema`, `policy`, `approvals`, `journal`, `exposure`, `tasks` and `audit-redaction` case files (format `personal-automation-hub-contract-cases`, `version` 1) and the synthetic tools both runners register.
 Each case lists engine-neutral steps, such as `call`, `approve`, `reconcile`, `rpc` and `redact`, with the outcome they must produce; the [fixture reference](./cases/README.md) documents every key.
 A step on which the engines legitimately differ carries `divergence` with a topic from the table above, a reason and per-engine expectations.
 `approvals.json` and `tasks.json` also demonstrate the `Approval identifiers` and `Stored timestamps` rows.
@@ -266,11 +266,11 @@ Run both runners on your own machine; these commands have not been run as writte
 
 ```bash
 uv run pytest -m contracts tests/contracts
-cmake -S native -B build/native -DSWITCHBOARD_BUILD_TESTS=ON
+cmake -S native -B build/native -DPERSONAL_AUTOMATION_HUB_BUILD_TESTS=ON
 cmake --build build/native --target native-test-contracts
 ctest --test-dir build/native -L contracts --output-on-failure
 ```
 
 The Python runner is [tests/contracts/test_contracts.py](../tests/contracts/test_contracts.py).
-The native runner, [native/tests/contracts.cpp](../native/tests/contracts.cpp), reads the directory compiled in as `SWITCHBOARD_CONTRACTS_DIR` and lists every failed case.
+The native runner, [native/tests/contracts.cpp](../native/tests/contracts.cpp), reads the directory compiled in as `PERSONAL_AUTOMATION_HUB_CONTRACTS_DIR` and lists every failed case.
 [Validation](../docs/VALIDATION.md#current-status) records where both runners have run.

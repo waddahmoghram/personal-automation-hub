@@ -7,12 +7,12 @@ from typing import Any
 
 import pytest
 
-from switchboard.app import App
-from switchboard.connectors import wled
-from switchboard.connectors.wled.settings import load_settings
-from switchboard.context import AppContext
-from switchboard.errors import ConfigError
-from switchboard.policy import Tier
+from personal_automation_hub.app import App
+from personal_automation_hub.connectors import wled
+from personal_automation_hub.connectors.wled.settings import load_settings
+from personal_automation_hub.context import AppContext
+from personal_automation_hub.errors import ConfigError
+from personal_automation_hub.policy import Tier
 from tests.fakes import FakeHttp
 
 AppFactory = Callable[..., App]
@@ -34,7 +34,7 @@ def settings(**overrides: Any) -> dict[str, Any]:
 
 
 def config(table: dict[str, Any]) -> dict[str, Any]:
-    return {"switchboard": {"connectors": ["wled"]}, "connectors": {"wled": table}}
+    return {"personal_automation_hub": {"connectors": ["wled"]}, "connectors": {"wled": table}}
 
 
 def test_registration_and_doctor_are_offline_and_do_not_resolve_secrets(

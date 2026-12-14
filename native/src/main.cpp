@@ -1,4 +1,4 @@
-#include "switchboard/native.hpp"
+#include "personal_automation_hub/native.hpp"
 
 #include <array>
 #include <atomic>
@@ -20,15 +20,15 @@
 
 namespace
 {
-using switchboard::Error;
-using switchboard::Json;
-using switchboard::Runtime;
+using personal_automation_hub::Error;
+using personal_automation_hub::Json;
+using personal_automation_hub::Runtime;
 
 const char *const USAGE = "Usage:\n"
-                          "  switchboard-native --version\n"
-                          "  switchboard-native serve-mcp --broker SOCKET\n"
-                          "  switchboard-native backup verify DIR\n"
-                          "  switchboard-native --config CONFIG.json COMMAND [ARGUMENTS]\n"
+                          "  personal-automation-hub-native --version\n"
+                          "  personal-automation-hub-native serve-mcp --broker SOCKET\n"
+                          "  personal-automation-hub-native backup verify DIR\n"
+                          "  personal-automation-hub-native --config CONFIG.json COMMAND [ARGUMENTS]\n"
                           "Commands: catalog | call TOOL JSON | approvals show ID | approve ID | deny ID | run [--once] | serve-mcp | broker\n"
                           "          actions [--state STATE] [--limit N] | actions show ID | reconcile ID applied|not-applied NOTE\n"
                           "          kill-switch on|off|status | backup create DIR | backup verify DIR | purge [--dry-run]\n";
@@ -51,7 +51,7 @@ std::string configuration_text(const std::string &path)
     {
         input.read(buffer, sizeof(buffer));
         result.append(buffer, static_cast<std::size_t>(input.gcount()));
-        if (result.size() > switchboard::MAX_REQUEST_BYTES)
+        if (result.size() > personal_automation_hub::MAX_REQUEST_BYTES)
         {
             throw Error("limit", "native configuration exceeds its byte limit");
         }
@@ -73,7 +73,7 @@ bool protocol_line(std::string &line)
         {
             return true;
         }
-        if (line.size() == switchboard::MAX_REQUEST_BYTES)
+        if (line.size() == personal_automation_hub::MAX_REQUEST_BYTES)
         {
             throw Error("limit", "native protocol input exceeds its byte limit; server is stopping");
         }
@@ -96,7 +96,7 @@ void print(const Json &value)
     }
 }
 
-int serve(switchboard::Runtime &runtime)
+int serve(personal_automation_hub::Runtime &runtime)
 {
     std::string line;
     while (protocol_line(line))
@@ -104,7 +104,7 @@ int serve(switchboard::Runtime &runtime)
         Json response;
         try
         {
-            response = runtime.rpc(switchboard::parse_json(line));
+            response = runtime.rpc(personal_automation_hub::parse_json(line));
         }
         catch (const Error &)
         {
@@ -229,7 +229,7 @@ int run(Runtime &runtime, const bool once)
             std::this_thread::sleep_for(std::chrono::seconds(1));
         }
     }
-    std::cerr << "switchboard-native: stopped after a termination request\n";
+    std::cerr << "personal-automation-hub-native: stopped after a termination request\n";
     return 0;
 }
 
@@ -248,7 +248,7 @@ std::filesystem::path absolute_path(const std::string &value)
     }
     if (value == "~" || value.rfind("~/", 0) == 0)
     {
-        return switchboard::expand_path(value);
+        return personal_automation_hub::expand_path(value);
     }
     std::error_code code;
     const auto result = std::filesystem::absolute(value, code);
@@ -293,7 +293,7 @@ Json action_filter(const std::vector<std::string> &options)
 }
 
 // The runtime has already validated the section; the broker command additionally requires all four settings.
-switchboard::BrokerOptions broker_options(const Json &configuration)
+personal_automation_hub::BrokerOptions broker_options(const Json &configuration)
 {
     const auto section = configuration.contains("broker") ? configuration.at("broker") : Json::object();
     for (const auto *key : {"client_socket", "operator_socket", "client_uids", "operator_uids"})
@@ -303,9 +303,9 @@ switchboard::BrokerOptions broker_options(const Json &configuration)
             throw Error("configuration", "the native broker needs broker.client_socket, broker.operator_socket, broker.client_uids and broker.operator_uids");
         }
     }
-    switchboard::BrokerOptions options;
-    options.client_socket = switchboard::expand_path(section.at("client_socket").get<std::string>());
-    options.operator_socket = switchboard::expand_path(section.at("operator_socket").get<std::string>());
+    personal_automation_hub::BrokerOptions options;
+    options.client_socket = personal_automation_hub::expand_path(section.at("client_socket").get<std::string>());
+    options.operator_socket = personal_automation_hub::expand_path(section.at("operator_socket").get<std::string>());
     for (const auto &uid : section.at("client_uids"))
     {
         options.client_uids.push_back(static_cast<std::uint32_t>(uid.get<std::uint64_t>()));
@@ -327,7 +327,7 @@ int execute(Runtime &runtime, const Json &configuration, const std::vector<std::
     }
     if (name == "call" && count == 3)
     {
-        return report_status(runtime.call(command[1], switchboard::parse_json(command[2]), switchboard::Origin::human));
+        return report_status(runtime.call(command[1], personal_automation_hub::parse_json(command[2]), personal_automation_hub::Origin::human));
     }
     if (name == "approve" && count == 2)
     {
@@ -385,7 +385,7 @@ int execute(Runtime &runtime, const Json &configuration, const std::vector<std::
     }
     if (name == "broker" && count == 1)
     {
-        return switchboard::run_broker(runtime, broker_options(configuration));
+        return personal_automation_hub::run_broker(runtime, broker_options(configuration));
     }
     throw Error("arguments", "native command or argument count is invalid");
 }
@@ -394,7 +394,7 @@ int dispatch(std::vector<std::string> command)
 {
     if (command.size() == 1 && command.front() == "--version")
     {
-        std::cout << "switchboard-native 0.1.0\n";
+        std::cout << "personal-automation-hub-native 0.1.0\n";
         return 0;
     }
     std::optional<std::string> configuration_path;
@@ -406,7 +406,7 @@ int dispatch(std::vector<std::string> command)
     // These two never load configuration: the shim holds no secrets and verification needs no runtime.
     if (command.size() == 3 && command[0] == "serve-mcp" && command[1] == "--broker")
     {
-        return switchboard::run_broker_shim(absolute_path(command[2]));
+        return personal_automation_hub::run_broker_shim(absolute_path(command[2]));
     }
     if (command.size() == 3 && command[0] == "backup" && command[1] == "verify")
     {
@@ -417,7 +417,7 @@ int dispatch(std::vector<std::string> command)
         std::cerr << USAGE;
         return 2;
     }
-    const auto configuration = switchboard::parse_json(configuration_text(*configuration_path));
+    const auto configuration = personal_automation_hub::parse_json(configuration_text(*configuration_path));
     Runtime runtime(configuration);
     return execute(runtime, configuration, command);
 }

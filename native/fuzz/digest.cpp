@@ -8,12 +8,12 @@
 #include <cstdint>
 #include <string>
 
-using switchboard::Error;
-using switchboard::fuzz::check;
+using personal_automation_hub::Error;
+using personal_automation_hub::fuzz::check;
 
 extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t *data, const std::size_t size)
 {
-    const auto input = switchboard::fuzz::text(data, size);
+    const auto input = personal_automation_hub::fuzz::text(data, size);
     const auto newline = input.find('\n');
     if (newline == std::string::npos || newline == 0 || newline > 256)
     {
@@ -23,7 +23,7 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t *data, const std::size_
     const auto header = input.substr(newline + 1);
     try
     {
-        switchboard::validate_digest_challenge(header, realm);
+        personal_automation_hub::validate_digest_challenge(header, realm);
     }
     catch (const Error &error)
     {
@@ -38,10 +38,10 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t *data, const std::size_
                           return byte >= 32 && byte <= 126;
                       }),
           "accepted challenge contains a nonprintable byte");
-    check(switchboard::fuzz::lowercase(header.substr(0, 7)) == "digest ", "accepted challenge is not a Digest challenge");
+    check(personal_automation_hub::fuzz::lowercase(header.substr(0, 7)) == "digest ", "accepted challenge is not a Digest challenge");
     check(header.find('\\') == std::string::npos, "accepted challenge contains an escape");
     check(header.find(realm) != std::string::npos, "accepted challenge does not carry the pinned realm");
-    check(switchboard::fuzz::lowercase(header).find("sha-256") != std::string::npos, "accepted challenge does not require SHA-256");
+    check(personal_automation_hub::fuzz::lowercase(header).find("sha-256") != std::string::npos, "accepted challenge does not require SHA-256");
     check(header.find("auth") != std::string::npos, "accepted challenge does not use qop auth");
     return 0;
 }

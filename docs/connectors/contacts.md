@@ -34,19 +34,19 @@ Results carry `"untrusted_content": true`, plus `total` and `truncated`.
 
 ## Setup
 
-Add `"contacts"` to `[switchboard] connectors`, copy the parts you need from [docs/config/contacts.toml](../config/contacts.toml), and run `switchboard doctor`.
+Add `"contacts"` to `[personal_automation_hub] connectors`, copy the parts you need from [docs/config/contacts.toml](../config/contacts.toml), and run `personal-automation-hub doctor`.
 It checks every secret reference and file path without printing values, and reports the last refresh error of each source.
 
 ### Provider notes (checked 2026-11-11)
 
 * **Google Contacts**: Google's CardDAV interface accepts only OAuth 2.0 (the authorization framework of RFC 6749); Google "does not support any other authentication method" ([Google CardDAV](https://developers.google.com/people/carddav)).
-  Switchboard does not implement OAuth.
+  Personal Automation Hub does not implement OAuth.
   Instead, export your contacts from Google Contacts (More actions → **Export**, which offers a vCard file; [Google Contacts Help](https://support.google.com/contacts/answer/7199294)) and use a `vcf_file` source.
   Google's CardDAV page notes that Google uses vCard 3.0, which this connector reads.
 * **iCloud**: use an app-specific password.
   Apple requires two-factor authentication for them; create one at account.apple.com under **Sign-In and Security → App-Specific Passwords** ([Apple Support 102654](https://support.apple.com/en-us/102654)).
   Apple's page does not list server names; the vdirsyncer project, which is regularly tested against iCloud, uses `https://contacts.icloud.com/` ([vdirsyncer iCloud notes](https://vdirsyncer.pimutils.org/en/stable/tutorials/icloud.html)).
-  Discovery then moves to a recognized per-account host such as `p42-contacts.icloud.com`, which Switchboard explicitly permits over the standard encrypted port.
+  Discovery then moves to a recognized per-account host such as `p42-contacts.icloud.com`, which Personal Automation Hub explicitly permits over the standard encrypted port.
 * **Fastmail**: CardDAV server `https://carddav.fastmail.com/` with an app password; your regular password does not work, and Basic plans do not include CardDAV.
   Without discovery, the personal address book is `https://carddav.fastmail.com/dav/addressbooks/user/<you@domain>/Default` ([Fastmail, "Server names and ports"](https://www.fastmail.help/hc/en-us/articles/1500000278342-Server-names-and-ports)).
 * **Self-hosted servers**: point `url` at the address book or the server root.

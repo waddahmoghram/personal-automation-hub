@@ -25,7 +25,7 @@ def config(**overrides: Any) -> dict[str, Any]:
         "long_poll_seconds": 0,
     }
     settings.update(overrides)
-    return {"switchboard": {"connectors": ["telegram"]}, "connectors": {"telegram": settings}}
+    return {"personal_automation_hub": {"connectors": ["telegram"]}, "connectors": {"telegram": settings}}
 
 
 def update(

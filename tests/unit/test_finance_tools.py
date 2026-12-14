@@ -1,4 +1,4 @@
-"""Tool schemas, argument handling, and the ``switchboard finance`` command line."""
+"""Tool schemas, argument handling, and the ``personal-automation-hub finance`` command line."""
 
 from __future__ import annotations
 
@@ -9,19 +9,19 @@ from typing import Any
 
 import pytest
 
-from switchboard.app import App
-from switchboard.cli import build_parser
-from switchboard.connectors import finance
-from switchboard.connectors.finance.cli import render_summary
-from switchboard.connectors.finance.inbox import read_file
-from switchboard.connectors.finance.models import FormatError
-from switchboard.connectors.finance.tools import transaction_query
-from switchboard.errors import ToolError
-from switchboard.policy import Origin, Tier
+from personal_automation_hub.app import App
+from personal_automation_hub.cli import build_parser
+from personal_automation_hub.connectors import finance
+from personal_automation_hub.connectors.finance.cli import render_summary
+from personal_automation_hub.connectors.finance.inbox import read_file
+from personal_automation_hub.connectors.finance.models import FormatError
+from personal_automation_hub.connectors.finance.tools import transaction_query
+from personal_automation_hub.errors import ToolError
+from personal_automation_hub.policy import Origin, Tier
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "finance"
 CONFIG: dict[str, Any] = {
-    "switchboard": {"connectors": ["finance"]},
+    "personal_automation_hub": {"connectors": ["finance"]},
     "connectors": {
         "finance": {
             "accounts": {"everyday": {"last4": "6789"}},

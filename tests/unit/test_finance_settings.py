@@ -1,4 +1,4 @@
-"""Configuration checks and ``switchboard doctor`` for the finance connector."""
+"""Configuration checks and ``personal-automation-hub doctor`` for the finance connector."""
 
 from __future__ import annotations
 
@@ -8,15 +8,15 @@ from datetime import UTC, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-from switchboard.app import App
-from switchboard.connectors import finance
-from switchboard.connectors.finance.merchants import categorize, normalize_merchant, similarity
-from switchboard.connectors.finance.settings import date_format_problem, load_settings
-from switchboard.policy import Origin
+from personal_automation_hub.app import App
+from personal_automation_hub.connectors import finance
+from personal_automation_hub.connectors.finance.merchants import categorize, normalize_merchant, similarity
+from personal_automation_hub.connectors.finance.settings import date_format_problem, load_settings
+from personal_automation_hub.policy import Origin
 
 
 def app_with(make_app: Callable[..., App], **settings: Any) -> App:
-    return make_app({"switchboard": {"connectors": ["finance"]}, "connectors": {"finance": settings}})
+    return make_app({"personal_automation_hub": {"connectors": ["finance"]}, "connectors": {"finance": settings}})
 
 
 def test_valid_configuration_has_no_problems() -> None:

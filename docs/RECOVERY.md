@@ -1,7 +1,7 @@
 # Recovery and bounded execution
 
 This guide is for the operator: the person who owns the configuration, approves actions, and reads the audit log.
-It explains how Switchboard's Python engine records actions that change things outside it, what to do when such an action has an unknown outcome, how long tool calls and polling jobs may run, and how the background runner shares work between threads and stops.
+It explains how Personal Automation Hub's Python engine records actions that change things outside it, what to do when such an action has an unknown outcome, how long tool calls and polling jobs may run, and how the background runner shares work between threads and stops.
 The cross-engine rules are in the [contract](../contracts/README.md); this page describes the Python engine.
 
 [Validation](./VALIDATION.md#current-status) records where the tests for this behaviour have run.
@@ -76,7 +76,7 @@ A notification is uncertain only for the channels listed under `uncertain` in it
 ## Why the duplicate guard exists
 
 When an action's outcome is unknown, repeating it blindly could send a second message, publish a second post, or apply a second change.
-So before recording a new attempt, Switchboard looks for an earlier attempt of the same tool with the same arguments (compared as canonical JSON, so key order does not matter) that is still `in_flight` or `uncertain`.
+So before recording a new attempt, Personal Automation Hub looks for an earlier attempt of the same tool with the same arguments (compared as canonical JSON, so key order does not matter) that is still `in_flight` or `uncertain`.
 If one exists, the call is refused with status `denied` and a message naming the blocking action, and the handler does not run.
 
 * Approved requests are checked when they execute.
@@ -94,10 +94,10 @@ Only you, the operator, reconcile: with the commands below, or through the broke
 There is no tool for it, so an assistant cannot clear the guard.
 
 1. Find open actions.
-   `switchboard doctor` prints how many are uncertain or in flight, assistants can call the read-only `actions_recent` tool, and you can list them:
+   `personal-automation-hub doctor` prints how many are uncertain or in flight, assistants can call the read-only `actions_recent` tool, and you can list them:
 
    ```bash
-   switchboard actions list --state uncertain
+   personal-automation-hub actions list --state uncertain
    ```
 
    Each line shows the action identifier, state, tool, origin, start time, and the recorded problem.
@@ -105,21 +105,21 @@ There is no tool for it, so an assistant cannot clear the guard.
    `show` prints the stored arguments, which can contain private message text:
 
    ```bash
-   switchboard actions show 3f0c9a1e7b2d4c6f8a0b1c2d3e4f5a6b
+   personal-automation-hub actions show 3f0c9a1e7b2d4c6f8a0b1c2d3e4f5a6b
    ```
 
-3. Check outside Switchboard whether the effect happened: the sent folder, the chat, your profile, the device's own app, or the provider's history.
+3. Check outside Personal Automation Hub whether the effect happened: the sent folder, the chat, your profile, the device's own app, or the provider's history.
 4. Record what you found, with a note of 1 to 500 printable characters:
 
    ```bash
-   switchboard actions resolve 3f0c9a1e7b2d4c6f8a0b1c2d3e4f5a6b \
+   personal-automation-hub actions resolve 3f0c9a1e7b2d4c6f8a0b1c2d3e4f5a6b \
      --applied --note "Reply visible in the Telegram chat at 14:05"
    ```
 
    or
 
    ```bash
-   switchboard actions resolve 3f0c9a1e7b2d4c6f8a0b1c2d3e4f5a6b \
+   personal-automation-hub actions resolve 3f0c9a1e7b2d4c6f8a0b1c2d3e4f5a6b \
      --not-applied --note "Nothing in the profile; safe to post again"
    ```
 
@@ -138,14 +138,14 @@ Retention never deletes `in_flight` or `uncertain` entries.
 
 ## Deadlines
 
-| Setting (`[switchboard]`) | Range  | Default | Meaning                                                     |
+| Setting (`[personal_automation_hub]`) | Range  | Default | Meaning                                                     |
 | ------------------------- | ------ | ------- | ----------------------------------------------------------- |
 | `tool_timeout_seconds`    | 5-3600 | 120     | Deadline for one tool execution; also its longest lane wait |
 | `job_timeout_seconds`     | 5-3600 | 300     | Deadline for one polling-job run, including its lane wait   |
 | `job_workers`             | 1-16   | 4       | Polling jobs that may run at once in the runner             |
 
 A tool's journal entry has `deadline_at` equal to its start plus `tool_timeout_seconds`.
-Inside a tool execution or a job run, the deadline applies to web requests made through Switchboard's Hypertext Transfer Protocol (HTTP) client:
+Inside a tool execution or a job run, the deadline applies to web requests made through Personal Automation Hub's Hypertext Transfer Protocol (HTTP) client:
 
 * each request's socket timeout is shortened to the time left;
 * no request starts once the deadline has passed;
@@ -178,7 +178,7 @@ Today only the calendar feed download uses retries (two of them).
 
 ## The runner
 
-`switchboard run` polls connectors on a small pool of worker threads and processes events on its main thread.
+`personal-automation-hub run` polls connectors on a small pool of worker threads and processes events on its main thread.
 
 * **Lanes.**
   A job's lane is its name up to the first dot, which is its connector's name: `mail.poll` runs in lane `mail`.
@@ -199,7 +199,7 @@ Today only the calendar feed download uses retries (two of them).
   between waits.
   A finishing job wakes the main thread early.
 
-`switchboard run --once` runs every job once, waits for them within their deadlines, processes events, and exits.
+`personal-automation-hub run --once` runs every job once, waits for them within their deadlines, processes events, and exits.
 It exits with status 1 and names the problem when a job failed, is stuck, or could not start because its lane or every worker stayed held by a stuck run:
 
 ```text
@@ -212,7 +212,7 @@ jobs not started (their lane or every worker stayed busy): mail.prune
 Here `calendar.refresh` ran cleanly, `mail.poll` passed its deadline and kept the `mail` lane, so `mail.prune` never started.
 The first line goes to standard output and the others to standard error.
 
-The long-running `switchboard run` stops on the interrupt signal (SIGINT, Ctrl+C) or the termination signal (SIGTERM).
+The long-running `personal-automation-hub run` stops on the interrupt signal (SIGINT, Ctrl+C) or the termination signal (SIGTERM).
 The first signal stops scheduling new jobs and waits for running jobs to finish or reach their deadlines; a second signal exits at once.
 It exits with status 1, naming the jobs, when it had to leave stuck jobs running.
 Pending events stay queued for the next start.

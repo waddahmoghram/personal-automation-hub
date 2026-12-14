@@ -11,9 +11,9 @@ from typing import Any
 
 import pytest
 
-from switchboard.app import App
-from switchboard.httpclient import HttpResponse
-from switchboard.policy import Origin
+from personal_automation_hub.app import App
+from personal_automation_hub.httpclient import HttpResponse
+from personal_automation_hub.policy import Origin
 from tests.fakes import FakeHttp, RecordedRequest
 
 AppFactory = Callable[..., App]
@@ -43,7 +43,7 @@ def config(
         device["presets"] = [
             {"name": "evening", "id": 1, "sha256": hashlib.sha256(canonical.encode("ascii")).hexdigest()}
         ]
-    return {"switchboard": {"connectors": ["wled"]}, "connectors": {"wled": {"devices": [device]}}}
+    return {"personal_automation_hub": {"connectors": ["wled"]}, "connectors": {"wled": {"devices": [device]}}}
 
 
 def bound_args(app: App, args: dict[str, Any]) -> dict[str, Any]:

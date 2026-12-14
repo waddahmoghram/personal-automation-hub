@@ -15,12 +15,12 @@ from typing import Any
 
 import pytest
 
-from switchboard.app import App
-from switchboard.errors import HttpError, ToolError
-from switchboard.httpclient import HttpResponse
-from switchboard.mcp_server import McpServer
-from switchboard.policy import Origin, Tier
-from switchboard.tools import Tool
+from personal_automation_hub.app import App
+from personal_automation_hub.errors import HttpError, ToolError
+from personal_automation_hub.httpclient import HttpResponse
+from personal_automation_hub.mcp_server import McpServer
+from personal_automation_hub.policy import Origin, Tier
+from personal_automation_hub.tools import Tool
 
 pytestmark = pytest.mark.faults
 
@@ -140,7 +140,7 @@ def test_device_connector_reads_report_faults(make_app: AppFactory, fault: str) 
     transport = FaultTransport(fault)
     device = {"name": "desk", "base_url": WLED, "allow_http": True, "allow_global": False, "segments": [0, 1]}
     app = make_app(
-        {"switchboard": {"connectors": ["wled"]}, "connectors": {"wled": {"devices": [device]}}},
+        {"personal_automation_hub": {"connectors": ["wled"]}, "connectors": {"wled": {"devices": [device]}}},
         http=transport,
     )
 

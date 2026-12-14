@@ -1,6 +1,6 @@
 #pragma once
 
-#include "switchboard/native.hpp"
+#include "personal_automation_hub/native.hpp"
 
 #include <chrono>
 #include <filesystem>
@@ -16,7 +16,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-namespace switchboard::test
+namespace personal_automation_hub::test
 {
 inline void expect(const bool condition, const std::string &message)
 {
@@ -33,7 +33,7 @@ public:
     Directory()
     {
         const auto token = std::chrono::steady_clock::now().time_since_epoch().count();
-        path = std::filesystem::temp_directory_path() / ("switchboard-native-test-" + std::to_string(getpid()) + "-" + std::to_string(token));
+        path = std::filesystem::temp_directory_path() / ("personal-automation-hub-native-test-" + std::to_string(getpid()) + "-" + std::to_string(token));
         if (!std::filesystem::create_directory(path))
         {
             throw std::runtime_error("cannot create private test directory");
@@ -93,7 +93,7 @@ public:
 
 inline Json configuration(const Directory &directory, const std::vector<std::string> &connectors, const Json &settings = Json::object())
 {
-    return {{"switchboard", {{"connectors", connectors}, {"data_dir", directory.path.string()}}},
+    return {{"personal_automation_hub", {{"connectors", connectors}, {"data_dir", directory.path.string()}}},
             {"connectors", settings},
             {"policy", {{"tools", Json::object()}}},
             {"mcp", {{"expose", {"*"}}}}};
@@ -211,4 +211,4 @@ inline Extension synthetic_tools(SyntheticProbe &probe)
                       }});
     };
 }
-}  // namespace switchboard::test
+}  // namespace personal_automation_hub::test

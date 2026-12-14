@@ -6,8 +6,8 @@ from typing import Any
 
 import pytest
 
-from switchboard.app import KNOWN_CONNECTORS, App
-from switchboard.policy import Origin
+from personal_automation_hub.app import KNOWN_CONNECTORS, App
+from personal_automation_hub.policy import Origin
 from tests.conftest import AppFactory
 from tests.fakes import FakeHttp
 from tests.fixtures.shelly import accepted, config, identity, methods, status
@@ -25,8 +25,8 @@ def action(app: App, *, on: bool = True) -> dict[str, Any]:
 def test_root_registration_is_explicit_opt_in_not_a_default_connector(
     make_app: AppFactory, fake_http: FakeHttp
 ) -> None:
-    assert KNOWN_CONNECTORS.get("shelly") == "switchboard.connectors.shelly"
-    disabled = make_app({"switchboard": {"connectors": []}})
+    assert KNOWN_CONNECTORS.get("shelly") == "personal_automation_hub.connectors.shelly"
+    disabled = make_app({"personal_automation_hub": {"connectors": []}})
     assert disabled.registry.get("shelly_devices") is None
     assert disabled.registry.get("shelly_switch_set") is None
     enabled = make_app(config())

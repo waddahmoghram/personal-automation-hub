@@ -20,10 +20,10 @@ from typing import Any
 
 import pytest
 
-from switchboard.app import App
-from switchboard.errors import ConfigError
-from switchboard.mcp_server import McpServer, serve_stdio
-from switchboard.policy import Origin
+from personal_automation_hub.app import App
+from personal_automation_hub.errors import ConfigError
+from personal_automation_hub.mcp_server import McpServer, serve_stdio
+from personal_automation_hub.policy import Origin
 
 pytestmark = pytest.mark.faults
 
@@ -58,7 +58,7 @@ def server_for(app: App) -> McpServer:
     return McpServer(tools=app.registry.all, call=app.dispatcher.call)
 
 
-def tool_call(request_id: int, name: str = "switchboard_status") -> dict[str, Any]:
+def tool_call(request_id: int, name: str = "personal_automation_hub_status") -> dict[str, Any]:
     return {
         "jsonrpc": "2.0",
         "id": request_id,
@@ -126,7 +126,7 @@ def test_persistent_database_failure_never_ends_the_protocol_session(
 
 def test_newer_database_schema_is_refused_at_startup(make_app: AppFactory, data_dir: Path) -> None:
     make_app()
-    with closing(sqlite3.connect(data_dir / "switchboard.sqlite3")) as conn:
+    with closing(sqlite3.connect(data_dir / "personal-automation-hub.sqlite3")) as conn:
         conn.execute(
             "INSERT INTO schema_migrations (component, version, applied_at) VALUES ('core', 99, ?)",
             ("2026-11-11T00:00:00+00:00",),
@@ -139,7 +139,7 @@ def test_newer_database_schema_is_refused_at_startup(make_app: AppFactory, data_
 
 def test_database_path_that_is_not_a_regular_file_is_refused(make_app: AppFactory, data_dir: Path) -> None:
     data_dir.mkdir(mode=0o700, parents=True)
-    (data_dir / "switchboard.sqlite3").mkdir()
+    (data_dir / "personal-automation-hub.sqlite3").mkdir()
 
     with pytest.raises(ConfigError, match="database"):
         make_app()
@@ -147,8 +147,8 @@ def test_database_path_that_is_not_a_regular_file_is_refused(make_app: AppFactor
 
 @pytest.mark.skipif(IS_ROOT, reason="permission faults are not observable as root")
 def test_read_only_database_is_refused_then_recovers(make_app: AppFactory, data_dir: Path) -> None:
-    assert make_app().call("switchboard_status", {}, Origin.ASSISTANT).status == "ok"
-    path = data_dir / "switchboard.sqlite3"
+    assert make_app().call("personal_automation_hub_status", {}, Origin.ASSISTANT).status == "ok"
+    path = data_dir / "personal-automation-hub.sqlite3"
     path.chmod(0o400)
     try:
         with pytest.raises(ConfigError, match="cannot open the database"):
@@ -157,5 +157,5 @@ def test_read_only_database_is_refused_then_recovers(make_app: AppFactory, data_
         path.chmod(0o600)
 
     restored = make_app()
-    assert restored.call("switchboard_status", {}, Origin.ASSISTANT).status == "ok"
+    assert restored.call("personal_automation_hub_status", {}, Origin.ASSISTANT).status == "ok"
     assert restored.ctx.audit.verify().ok

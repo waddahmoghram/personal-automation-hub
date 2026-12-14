@@ -16,14 +16,14 @@ from typing import Any
 
 import pytest
 
-from switchboard import lifecycle
-from switchboard.actions import ActionJournal
-from switchboard.app import App, build_app
-from switchboard.audit import GENESIS
-from switchboard.config import config_from_dict
-from switchboard.policy import Origin, Tier
-from switchboard.tools import Tool
-from switchboard.util import now_iso, sha256_hex
+from personal_automation_hub import lifecycle
+from personal_automation_hub.actions import ActionJournal
+from personal_automation_hub.app import App, build_app
+from personal_automation_hub.audit import GENESIS
+from personal_automation_hub.config import config_from_dict
+from personal_automation_hub.policy import Origin, Tier
+from personal_automation_hub.tools import Tool
+from personal_automation_hub.util import now_iso, sha256_hex
 from tests.conftest import AppFactory
 
 OLD = "2000-01-01T00:00:00+00:00"
@@ -89,17 +89,17 @@ def test_a_backup_is_private_complete_and_verifies(make_app: AppFactory, tmp_pat
     assert sorted(entry.name for entry in report.path.iterdir()) == [
         "audit.jsonl",
         "manifest.json",
-        "switchboard.sqlite3",
+        "personal-automation-hub.sqlite3",
     ]
     for entry in report.path.iterdir():
         assert entry.stat().st_mode & 0o777 == 0o600
     manifest = _manifest(report.path)
     assert manifest == report.manifest
-    assert manifest["format"] == "switchboard-backup"
+    assert manifest["format"] == "personal-automation-hub-backup"
     assert manifest["audit"] == {"head": head, "records": 2}
     assert manifest["schema_versions"]["core"] == lifecycle.known_schema_versions()["core"]
     assert manifest["kill_switch"] is False
-    assert set(manifest["files"]) == {"switchboard.sqlite3", "audit.jsonl"}
+    assert set(manifest["files"]) == {"personal-automation-hub.sqlite3", "audit.jsonl"}
     assert report.manifest_sha256 == sha256_hex((report.path / "manifest.json").read_bytes())
     assert report.problems == ()
 
@@ -117,11 +117,11 @@ def test_a_backup_never_reuses_a_directory(make_app: AppFactory, tmp_path: Path)
 
 def test_a_changed_database_copy_fails_verification(make_app: AppFactory, tmp_path: Path) -> None:
     path = _backup(_with_history(make_app), tmp_path)
-    database = path / "switchboard.sqlite3"
+    database = path / "personal-automation-hub.sqlite3"
     data = bytearray(database.read_bytes())
     data[-1] ^= 0xFF
     database.write_bytes(bytes(data))
-    assert "switchboard.sqlite3 does not match the hash" in _problems(path)
+    assert "personal-automation-hub.sqlite3 does not match the hash" in _problems(path)
 
 
 def test_an_edited_manifest_head_fails_verification(make_app: AppFactory, tmp_path: Path) -> None:
@@ -160,13 +160,13 @@ def test_planted_missing_and_linked_files_fail_verification(make_app: AppFactory
 
 @pytest.mark.parametrize(
     ("component", "version", "message"),
-    [("core", 99, "newer than this Switchboard understands"), ("mystery", 1, "not recognized")],
+    [("core", 99, "newer than this Personal Automation Hub understands"), ("mystery", 1, "not recognized")],
 )
 def test_newer_or_unknown_schema_versions_fail_verification(
     make_app: AppFactory, tmp_path: Path, component: str, version: int, message: str
 ) -> None:
     path = _backup(make_app(), tmp_path)
-    with closing(sqlite3.connect(path / "switchboard.sqlite3")) as conn:
+    with closing(sqlite3.connect(path / "personal-automation-hub.sqlite3")) as conn:
         conn.execute(
             "INSERT INTO schema_migrations (component, version, applied_at) VALUES (?, ?, ?)",
             (component, version, OLD),
@@ -175,7 +175,7 @@ def test_newer_or_unknown_schema_versions_fail_verification(
     manifest = _manifest(path)
     manifest["schema_versions"][component] = version
     _rewrite_manifest(path, manifest)
-    _rehash(path, "switchboard.sqlite3")
+    _rehash(path, "personal-automation-hub.sqlite3")
     assert message in _problems(path)
 
 
@@ -208,7 +208,7 @@ def test_a_missing_backup_or_manifest_is_reported_not_raised(tmp_path: Path) -> 
     (tmp_path / "empty").mkdir()
     assert "manifest.json is missing" in _problems(tmp_path / "empty")
     (tmp_path / "empty" / "manifest.json").write_text('{"format": "something-else"}', encoding="utf-8")
-    assert "does not describe a Switchboard backup" in _problems(tmp_path / "empty")
+    assert "does not describe a Personal Automation Hub backup" in _problems(tmp_path / "empty")
 
 
 # ---- restore ----------------------------------------------------------------------------------------
@@ -258,7 +258,7 @@ def test_restore_refuses_while_a_runner_holds_the_target(make_app: AppFactory, t
         os.close(fd)
     assert sorted(entry.name for entry in target.iterdir()) == ["runner.lock"]
     lifecycle.restore_backup(path, target)
-    assert (target / "switchboard.sqlite3").exists()
+    assert (target / "personal-automation-hub.sqlite3").exists()
 
 
 def test_restore_refuses_a_backup_that_does_not_verify(make_app: AppFactory, tmp_path: Path) -> None:
@@ -305,7 +305,7 @@ def test_exports_are_private_and_include_arguments_but_no_key_value_contents(
     text = report.path.read_text(encoding="ascii")
     assert "kv-value-that-must-not-be-exported" not in text
     exported = json.loads(text)
-    assert exported["format"] == "switchboard-export"
+    assert exported["format"] == "personal-automation-hub-export"
     assert [(item["id"], item["args"]) for item in exported["approvals"]] == [
         (pending.approval_id, {"to": "a@example.invalid"})
     ]
@@ -329,7 +329,7 @@ def test_exports_never_overwrite_a_file(make_app: AppFactory, tmp_path: Path) ->
 
 
 def test_exports_include_tables_that_enabled_connectors_offer(make_app: AppFactory, tmp_path: Path) -> None:
-    app = make_app({"switchboard": {"connectors": ["tasks"]}})
+    app = make_app({"personal_automation_hub": {"connectors": ["tasks"]}})
     stamp = now_iso()
     with app.ctx.db.session() as conn:
         conn.execute(
@@ -449,14 +449,14 @@ def _tasks(app: App) -> int:
 
 
 def test_connector_retention_needs_an_explicit_entry_and_an_enabled_connector(make_app: AppFactory) -> None:
-    plain = make_app({"switchboard": {"connectors": ["tasks"]}})
+    plain = make_app({"personal_automation_hub": {"connectors": ["tasks"]}})
     _old_closed_task(plain)
     assert lifecycle.purge_data(plain, dry_run=False).connectors == {}
     assert _tasks(plain) == 1
 
     opted_in = make_app(
         {
-            "switchboard": {"connectors": ["tasks"]},
+            "personal_automation_hub": {"connectors": ["tasks"]},
             "retention": {"connectors": {"tasks": 30, "telegram": 14, "nonesuch": 5}},
         }
     )
@@ -472,7 +472,7 @@ def test_connector_retention_needs_an_explicit_entry_and_an_enabled_connector(ma
 def test_missing_failing_and_malformed_hooks_are_reported(
     make_app: AppFactory, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    app = make_app({"switchboard": {"connectors": ["tasks"]}, "retention": {"connectors": {"tasks": 30}}})
+    app = make_app({"personal_automation_hub": {"connectors": ["tasks"]}, "retention": {"connectors": {"tasks": 30}}})
     _seed(app)
 
     monkeypatch.setattr(lifecycle, "retention_hook", lambda name: None)

@@ -1,7 +1,7 @@
 {
-  "switchboard": {
+  "personal_automation_hub": {
     "connectors": ["monitoring"],
-    "data_dir": "/home/switchboard/.local/share/switchboard-native"
+    "data_dir": "/home/personal_automation_hub/.local/share/personal-automation-hub-native"
   },
   "connectors": {
     "monitoring": {
@@ -14,13 +14,13 @@
           "expected_status": 200,
           "readiness_field": "service.ready",
           "readiness_equals": true,
-          "bearer_token": "env:SWITCHBOARD_MONITORING_BEARER",
+          "bearer_token": "env:PERSONAL_AUTOMATION_HUB_MONITORING_BEARER",
           "allow_http": false,
           "timeout_seconds": 5
         },
         "nightly_backup": {
           "kind": "backup",
-          "directory": "/home/switchboard/monitoring-reports",
+          "directory": "/home/personal_automation_hub/monitoring-reports",
           "filename": "nightly.json",
           "max_age_seconds": 86400
         },

@@ -9,11 +9,11 @@ from typing import Any
 
 import pytest
 
-from switchboard.app import App
-from switchboard.connectors.shopping import store
-from switchboard.connectors.shopping.mailparse import Notice, parse_notice
-from switchboard.connectors.shopping.orders import apply_notice
-from switchboard.connectors.shopping.settings import Settings, parse_settings
+from personal_automation_hub.app import App
+from personal_automation_hub.connectors.shopping import store
+from personal_automation_hub.connectors.shopping.mailparse import Notice, parse_notice
+from personal_automation_hub.connectors.shopping.orders import apply_notice
+from personal_automation_hub.connectors.shopping.settings import Settings, parse_settings
 from tests.conftest import AppFactory
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "shopping"
@@ -29,7 +29,7 @@ RULE = {
     "total_regex": r"Order total:\s*([$]?[0-9,]+\.[0-9]{2})",
     "currency": "USD",
 }
-CONFIG = {"switchboard": {"connectors": ["shopping"]}}
+CONFIG = {"personal_automation_hub": {"connectors": ["shopping"]}}
 
 
 @pytest.fixture

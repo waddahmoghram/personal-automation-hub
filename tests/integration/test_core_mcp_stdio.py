@@ -18,7 +18,7 @@ SRC = Path(__file__).resolve().parents[2] / "src"
 def test_stdio_server_speaks_both_protocol_eras(tmp_path: Path) -> None:
     config = tmp_path / "config.toml"
     config.write_text(
-        f'[switchboard]\nconnectors = []\ndata_dir = "{(tmp_path / "data").as_posix()}"\n', encoding="utf-8"
+        f'[personal_automation_hub]\nconnectors = []\ndata_dir = "{(tmp_path / "data").as_posix()}"\n', encoding="utf-8"
     )
     config.chmod(0o600)
     env = {
@@ -53,13 +53,13 @@ def test_stdio_server_speaks_both_protocol_eras(tmp_path: Path) -> None:
             "jsonrpc": "2.0",
             "id": 4,
             "method": "tools/call",
-            "params": {"name": "switchboard_status", "arguments": {}},
+            "params": {"name": "personal_automation_hub_status", "arguments": {}},
         },
     ]
     payload = "".join(json.dumps(message) + "\n" for message in messages).encode("utf-8")
 
     completed = subprocess.run(
-        [sys.executable, "-m", "switchboard", "--config", str(config), "serve-mcp"],
+        [sys.executable, "-m", "personal_automation_hub", "--config", str(config), "serve-mcp"],
         input=payload,
         capture_output=True,
         env=env,
@@ -73,7 +73,7 @@ def test_stdio_server_speaks_both_protocol_eras(tmp_path: Path) -> None:
     assert replies[1]["result"]["supportedVersions"] == ["2026-07-28"]
     assert replies[2]["result"]["protocolVersion"] == "2025-11-25"
     names = {tool["name"] for tool in replies[3]["result"]["tools"]}
-    assert {"switchboard_status", "approvals_pending", "approvals_status"} <= names
+    assert {"personal_automation_hub_status", "approvals_pending", "approvals_status"} <= names
     status = replies[4]["result"]["structuredContent"]
     assert status["status"] == "ok"
     assert status["data"]["connectors"] == []

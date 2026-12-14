@@ -8,9 +8,9 @@ from typing import Any
 
 import pytest
 
-from switchboard.connectors.home import controls
-from switchboard.errors import ToolError
-from switchboard.policy import Origin, Tier
+from personal_automation_hub.connectors.home import controls
+from personal_automation_hub.errors import ToolError
+from personal_automation_hub.policy import Origin, Tier
 from tests.fakes import FakeHttp
 from tests.unit.test_home_support import (
     HA,
@@ -124,7 +124,7 @@ def test_exposure_alone_does_not_authorize_new_typed_controls(
 ) -> None:
     app = home_app(
         {
-            "switchboard": {"connectors": ["home"]},
+            "personal_automation_hub": {"connectors": ["home"]},
             "connectors": {
                 "home": {"base_url": HA, "token": "env:SB_HOME_EXTENSION_TOKEN", "expose": ["light.*"]}
             },
@@ -809,7 +809,7 @@ def test_unprofiled_legacy_generic_calls_keep_the_existing_argument_and_result_c
 ) -> None:
     app = home_app(
         {
-            "switchboard": {"connectors": ["home"]},
+            "personal_automation_hub": {"connectors": ["home"]},
             "connectors": {
                 "home": {
                     "base_url": HA,

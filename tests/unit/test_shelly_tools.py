@@ -9,15 +9,15 @@ from typing import Any
 
 import pytest
 
-from switchboard.app import App
-from switchboard.connectors import shelly
-from switchboard.connectors.shelly.client import ShellyError
-from switchboard.connectors.shelly.service import ShellyTools, minimal_status
-from switchboard.connectors.shelly.settings import load_settings
-from switchboard.context import AppContext
-from switchboard.errors import ToolError
-from switchboard.httpclient import HttpResponse
-from switchboard.policy import Origin, Tier
+from personal_automation_hub.app import App
+from personal_automation_hub.connectors import shelly
+from personal_automation_hub.connectors.shelly.client import ShellyError
+from personal_automation_hub.connectors.shelly.service import ShellyTools, minimal_status
+from personal_automation_hub.connectors.shelly.settings import load_settings
+from personal_automation_hub.context import AppContext
+from personal_automation_hub.errors import ToolError
+from personal_automation_hub.httpclient import HttpResponse
+from personal_automation_hub.policy import Origin, Tier
 from tests.conftest import AppFactory
 from tests.fakes import FakeHttp, RecordedRequest
 from tests.fixtures.shelly import BASE, PASSWORD, accepted, config, fixture, identity, methods, status

@@ -1,4 +1,4 @@
-#include "switchboard/native.hpp"
+#include "personal_automation_hub/native.hpp"
 
 #include <algorithm>
 #include <array>
@@ -22,7 +22,7 @@
 #include <sstream>
 #endif
 
-namespace switchboard
+namespace personal_automation_hub
 {
 namespace
 {
@@ -2240,4 +2240,4 @@ void register_home(Context &context, Registry &registry)
                         });
     }
 }
-}  // namespace switchboard
+}  // namespace personal_automation_hub

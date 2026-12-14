@@ -11,7 +11,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
-from switchboard.connectors.mail.oauth import (
+from personal_automation_hub.connectors.mail.oauth import (
     DEVICE_GRANT,
     GOOGLE,
     DeviceAuthorization,

@@ -1,5 +1,5 @@
 {
-  "format": "switchboard-contract-tools",
+  "format": "personal-automation-hub-contract-tools",
   "version": 1,
   "summary": "In-process tools both runners register after their engine starts (Python ToolRegistry.add, native Extension). They pass the same schema, policy, approval, journal and audit path as built-in tools. A handler never contacts anything: it counts the call for the handler_calls step, then returns or raises according to the mode argument.",
   "schema": {
@@ -44,13 +44,13 @@
   "raises": {
     "failed": {
       "meaning": "The handler asserts the effect did not happen.",
-      "python": "switchboard.errors.ToolError",
-      "native": "switchboard::Error with code contract_rejected"
+      "python": "personal_automation_hub.errors.ToolError",
+      "native": "personal_automation_hub::Error with code contract_rejected"
     },
     "uncertain": {
       "meaning": "The handler cannot tell whether the effect happened.",
-      "python": "switchboard.errors.UncertainOutcomeError",
-      "native": "switchboard::Error with code uncertain"
+      "python": "personal_automation_hub.errors.UncertainOutcomeError",
+      "native": "personal_automation_hub::Error with code uncertain"
     },
     "unexpected": {
       "meaning": "An unexpected failure; the effect is unknown.",

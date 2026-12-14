@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 
-from switchboard.connectors.documents.settings import (
+from personal_automation_hub.connectors.documents.settings import (
     EXTENSIONS,
     MAX_COLLECTIONS,
     MAX_ENTRIES,
@@ -17,22 +17,22 @@ from switchboard.connectors.documents.settings import (
     MAX_SEARCH_BYTES,
     load_settings,
 )
-from switchboard.errors import ConfigError
+from personal_automation_hub.errors import ConfigError
 
 
 def _raw(**overrides: Any) -> dict[str, Any]:
-    return {"collections": [{"name": "work", "path": "/srv/switchboard-notes/work"}], **overrides}
+    return {"collections": [{"name": "work", "path": "/srv/personal-automation-hub-notes/work"}], **overrides}
 
 
 def test_defaults_and_explicit_format_subset() -> None:
     settings = load_settings(_raw())
     assert settings.collections[0].name == "work"
-    assert settings.collections[0].path == Path("/srv/switchboard-notes/work")
+    assert settings.collections[0].path == Path("/srv/personal-automation-hub-notes/work")
     assert set(settings.collections[0].extensions) == set(EXTENSIONS)
     assert (settings.max_entries, settings.max_file_bytes) == (256, 262_144)
     assert (settings.max_search_bytes, settings.max_return_chars) == (2_097_152, 8000)
     restricted = load_settings(
-        _raw(collections=[{"name": "work", "path": "/srv/switchboard-notes/work", "extensions": [".md"]}])
+        _raw(collections=[{"name": "work", "path": "/srv/personal-automation-hub-notes/work", "extensions": [".md"]}])
     )
     assert restricted.collections[0].extensions == (".md",)
 
@@ -56,7 +56,7 @@ def test_missing_or_malformed_collections_are_refused(collections: Any) -> None:
 
 def test_collection_count_has_a_real_hard_ceiling() -> None:
     entries = [
-        {"name": f"set-{index}", "path": f"/srv/switchboard-notes/set-{index}"}
+        {"name": f"set-{index}", "path": f"/srv/personal-automation-hub-notes/set-{index}"}
         for index in range(MAX_COLLECTIONS)
     ]
     assert len(load_settings(_raw(collections=entries)).collections) == MAX_COLLECTIONS
@@ -67,7 +67,7 @@ def test_collection_count_has_a_real_hard_ceiling() -> None:
 @pytest.mark.parametrize("name", ["", "Work", "work notes", "../work", "x\n", "a" * 33, 1, None])
 def test_collection_names_are_bounded_identifiers(name: Any) -> None:
     with pytest.raises(ConfigError, match="names"):
-        load_settings(_raw(collections=[{"name": name, "path": "/srv/switchboard-notes/work"}]))
+        load_settings(_raw(collections=[{"name": name, "path": "/srv/personal-automation-hub-notes/work"}]))
 
 
 @pytest.mark.parametrize(
@@ -100,8 +100,8 @@ def test_home_working_directory_and_ancestors_are_not_collections() -> None:
 
 @pytest.mark.parametrize("duplicate", ["name", "path"])
 def test_duplicate_names_and_paths_are_refused(duplicate: str) -> None:
-    first = {"name": "one", "path": "/srv/switchboard-notes/one"}
-    second = {"name": "two", "path": "/srv/switchboard-notes/two", duplicate: first[duplicate]}
+    first = {"name": "one", "path": "/srv/personal-automation-hub-notes/one"}
+    second = {"name": "two", "path": "/srv/personal-automation-hub-notes/two", duplicate: first[duplicate]}
     with pytest.raises(ConfigError, match="unique"):
         load_settings(_raw(collections=[first, second]))
 
@@ -114,7 +114,7 @@ def test_extensions_are_a_declared_plain_text_subset(extensions: Any) -> None:
         load_settings(
             _raw(
                 collections=[
-                    {"name": "work", "path": "/srv/switchboard-notes/work", "extensions": extensions}
+                    {"name": "work", "path": "/srv/personal-automation-hub-notes/work", "extensions": extensions}
                 ]
             )
         )
@@ -146,14 +146,14 @@ def test_unknown_top_level_settings_are_not_silently_ignored(key: str) -> None:
 def test_unknown_collection_fields_are_not_silently_ignored() -> None:
     with pytest.raises(ConfigError, match="only name"):
         load_settings(
-            _raw(collections=[{"name": "work", "path": "/srv/switchboard-notes/work", "recursive": True}])
+            _raw(collections=[{"name": "work", "path": "/srv/personal-automation-hub-notes/work", "recursive": True}])
         )
 
 
 def test_collection_order_does_not_change_authorization_identity() -> None:
     entries = [
-        {"name": "two", "path": "/srv/switchboard-notes/two"},
-        {"name": "one", "path": "/srv/switchboard-notes/one"},
+        {"name": "two", "path": "/srv/personal-automation-hub-notes/two"},
+        {"name": "one", "path": "/srv/personal-automation-hub-notes/one"},
     ]
     assert load_settings(_raw(collections=entries)) == load_settings(
         _raw(collections=list(reversed(entries)))

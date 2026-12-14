@@ -9,9 +9,9 @@ from typing import Any
 
 import pytest
 
-from switchboard.errors import ConfigError
-from switchboard.policy import Decision, Origin, Policy, Tier
-from switchboard.tools import Tool
+from personal_automation_hub.errors import ConfigError
+from personal_automation_hub.policy import Decision, Origin, Policy, Tier
+from personal_automation_hub.tools import Tool
 
 
 def _tool(

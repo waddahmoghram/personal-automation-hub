@@ -8,11 +8,11 @@ from typing import Any
 
 import pytest
 
-from switchboard.app import App
-from switchboard.connectors.telegram.client import TelegramError
-from switchboard.connectors.telegram.service import TelegramService, normalize_message
-from switchboard.connectors.telegram.settings import load_settings
-from switchboard.errors import ConfigError, ToolError, UncertainOutcomeError
+from personal_automation_hub.app import App
+from personal_automation_hub.connectors.telegram.client import TelegramError
+from personal_automation_hub.connectors.telegram.service import TelegramService, normalize_message
+from personal_automation_hub.connectors.telegram.settings import load_settings
+from personal_automation_hub.errors import ConfigError, ToolError, UncertainOutcomeError
 from tests.conftest import AppFactory
 from tests.fakes import FakeHttp
 from tests.fixtures.telegram import BASE, BOT_ID, CHAT_ID, NOW, TOKEN, config, identity, respond, update
@@ -68,7 +68,7 @@ def test_registration_and_inbox_status_do_not_contact_telegram(app: App, fake_ht
     service: TelegramService = app.ctx.require("telegram.inbox")
     assert service.status({})["bot_id"] is None
     assert fake_http.requests == []
-    with pytest.raises(ToolError, match="start 'switchboard run'"):
+    with pytest.raises(ToolError, match="start 'personal-automation-hub run'"):
         service.messages({})
 
 

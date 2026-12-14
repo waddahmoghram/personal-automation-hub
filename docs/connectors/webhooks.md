@@ -7,15 +7,15 @@ Everything else is refused, and refusals are written to the audit log without th
 ## Running it
 
 ```bash
-switchboard webhooks serve                    # listens on 127.0.0.1:8787
-switchboard webhooks serve --port 9000        # another port, still loopback only
-switchboard run                               # a separate process: polls jobs and processes events
+personal-automation-hub webhooks serve                    # listens on 127.0.0.1:8787
+personal-automation-hub webhooks serve --port 9000        # another port, still loopback only
+personal-automation-hub run                               # a separate process: polls jobs and processes events
 ```
 
 The receiver accepts `POST /hooks/<name>` and nothing else.
 It resolves every hook's secret when it starts and refuses to start if one does not resolve.
 Restart it after you rotate a secret.
-Events wait in the database until `switchboard run` processes them, so keep both running.
+Events wait in the database until `personal-automation-hub run` processes them, so keep both running.
 
 ## Tools
 
@@ -81,7 +81,7 @@ Every scheme takes a `secret` reference (`env:`, `file:`, or `cmd:`), and every 
 The sender signs each request with a keyed-hash message authentication code (HMAC) using Secure Hash Algorithm 256 (SHA-256):
 
 ```text
-X-Switchboard-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256 of "<t>.<raw body>">
+X-Personal-Automation-Hub-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256 of "<t>.<raw body>">
 ```
 
 The timestamp must be within `tolerance_seconds` (default 300) of the receiver's clock, in either direction.
@@ -95,7 +95,7 @@ import hmac
 import time
 
 
-def switchboard_signature(secret: bytes, body: bytes) -> str:
+def personal_automation_hub_signature(secret: bytes, body: bytes) -> str:
     timestamp = int(time.time())
     digest = hmac.new(secret, f"{timestamp}.".encode() + body, hashlib.sha256).hexdigest()
     return f"t={timestamp},v1={digest}"
@@ -207,7 +207,7 @@ See [docs/config/webhooks.toml](../config/webhooks.toml).
   Chunked bodies are refused with 411.
   The receiver does not answer `Expect: 100-continue`, so `curl` waits about a second before sending bodies over 1 kilobyte; pass `-H 'Expect:'` when testing.
 * After refusing a body, the receiver reads and discards up to 1 mebibyte of it so the client sees the status code instead of a reset connection.
-* Events are processed later by `switchboard run`, not inside the request.
+* Events are processed later by `personal-automation-hub run`, not inside the request.
 
 ## Security notes
 

@@ -10,9 +10,9 @@ from typing import Any
 
 import pytest
 
-from switchboard.app import App, build_app
-from switchboard.config import config_from_dict
-from switchboard.httpclient import HttpTransport
+from personal_automation_hub.app import App, build_app
+from personal_automation_hub.config import config_from_dict
+from personal_automation_hub.httpclient import HttpTransport
 from tests.fakes import FakeHttp
 
 AppFactory = Callable[..., App]
@@ -55,7 +55,7 @@ def socket_dir() -> Iterator[Path]:
 def make_app(data_dir: Path, fake_http: FakeHttp) -> AppFactory:
     """Build a full app with a private temporary data directory and no real network.
 
-    ``make_app({"switchboard": {"connectors": ["mail"]}, "connectors": {"mail": {...}}})``; pass
+    ``make_app({"personal_automation_hub": {"connectors": ["mail"]}, "connectors": {"mail": {...}}})``; pass
     ``http=HttpClient()`` for integration tests that talk to a local server on 127.0.0.1.
     """
 

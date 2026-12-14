@@ -7,9 +7,9 @@ from typing import Any
 
 import pytest
 
-from switchboard.connectors.tasks.service import normalize
-from switchboard.connectors.tasks.settings import load_settings
-from switchboard.errors import ConfigError, ToolError
+from personal_automation_hub.connectors.tasks.service import normalize
+from personal_automation_hub.connectors.tasks.settings import load_settings
+from personal_automation_hub.errors import ConfigError, ToolError
 from tests.conftest import AppFactory
 from tests.fixtures.tasks import FUTURE, NOW, PAST, configured
 

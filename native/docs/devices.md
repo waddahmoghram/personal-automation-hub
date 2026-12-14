@@ -21,7 +21,7 @@ Keep approvals enabled and inspect existing per-tool overrides.
 `Tier::act` asks assistants and automation rules by default; operator policy can change that behavior.
 These adapters do not bypass the dispatcher.
 
-The root `switchboard`, `connectors`, `policy` and `mcp` objects follow the native configuration layout.
+The root `personal-automation-hub`, `connectors`, `policy` and `mcp` objects follow the native configuration layout.
 The native data directory and native core approval/audit storage must remain separate from Python state.
 Do not point a native database at the Python database.
 These adapters create **no connector tables, migrations, jobs, events, subscriptions or background network work**.
@@ -88,7 +88,7 @@ The core must also revalidate stored approval arguments at execution.
 Do not repair an old approval by silently substituting a new fingerprint.
 
 Bindings use the native `hash(Json)` helper: the `SHA-256` algorithm over compact, sorted-key JSON with non-seven-bit characters escaped and no trailing newline.
-Native engine tags are `switchboard_cpp_wled_static_v1` and `switchboard_cpp_shelly_plug_v1`; these bindings are not interchangeable with Python bindings.
+Native engine tags are `personal_automation_hub_cpp_wled_static_v1` and `personal_automation_hub_cpp_shelly_plug_v1`; these bindings are not interchangeable with Python bindings.
 The complete input objects are defined by `wled_configuration`/`wled_binding` and `shelly_binding` in [the implementation](../src/devices.cpp).
 
 - WLED binds the normalized origin, alias, transport consent, control/global opt-ins, complete sorted segment and preset allowlists, all reviewed preset identifiers/fingerprints, brightness/transition caps, transport limits, fixed safety rules and selected segment/global/preset scope.
@@ -179,7 +179,7 @@ Configure 1-16 named devices.
 `expected_device_id`, `expected_model`, integer `expected_generation: 2` and exactly `switch_ids: [0]` are mandatory.
 Timeout is an integer 1-15 seconds, default 5; each response is capped at 65,536 bytes.
 
-Each invocation uses complete Remote Procedure Call (RPC) frames through `POST /rpc`, with source `switchboard-native`, per-invocation integer request identifiers and fixed methods only: `Shelly.GetDeviceInfo` with `ident: false`, `Switch.GetStatus` with `id: 0`, and, for controls, `Switch.Set` with only `id: 0` and boolean `on`.
+Each invocation uses complete Remote Procedure Call (RPC) frames through `POST /rpc`, with source `personal-automation-hub-native`, per-invocation integer request identifiers and fixed methods only: `Shelly.GetDeviceInfo` with `ident: false`, `Switch.GetStatus` with `id: 0`, and, for controls, `Switch.Set` with only `id: 0` and boolean `on`.
 Responses must match request identifier, expected source identity and any returned destination; exactly one object-valued result or valid error frame is required.
 `Shelly.GetDeviceInfo` is public and is checked afresh against the configured identity/model/generation.
 The adapter requires a boolean `auth_en` matching whether a password reference is configured.
@@ -305,5 +305,5 @@ Provider references inspected for this implementation:
   absolute output, previous `was_on`, status, timers, errors and metering units.
 - Plus Plug S [component reference](https://shelly-api-docs.shelly.cloud/gen2/Devices/Gen2/ShellyPlusPlugS/) and [model identity](https://kb.shelly.cloud/knowledge-base/shelly-plus-plug-s); Plus Plug US [component reference](https://shelly-api-docs.shelly.cloud/gen2/Devices/Gen2/ShellyPlugUS/) and [model identity](https://kb.shelly.cloud/knowledge-base/shelly-plus-plug-us).
 
-Python source references are [WLED](../../src/switchboard/connectors/wled/) and [Shelly](../../src/switchboard/connectors/shelly/), with their [WLED documentation](../../docs/connectors/wled.md) and [Shelly documentation](../../docs/connectors/shelly.md).
+Python source references are [WLED](../../src/personal_automation_hub/connectors/wled/) and [Shelly](../../src/personal_automation_hub/connectors/shelly/), with their [WLED documentation](../../docs/connectors/wled.md) and [Shelly documentation](../../docs/connectors/shelly.md).
 Those references describe Python behavior; the narrower native boundaries above are intentional.

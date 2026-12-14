@@ -13,9 +13,9 @@ from typing import Any
 
 import pytest
 
-from switchboard import execution
-from switchboard.execution import Lanes
-from switchboard.scheduler import LANE_BUSY, Scheduler
+from personal_automation_hub import execution
+from personal_automation_hub.execution import Lanes
+from personal_automation_hub.scheduler import LANE_BUSY, Scheduler
 from tests.conftest import AppFactory
 
 WAIT = 5.0
@@ -318,7 +318,7 @@ def test_a_job_whose_lane_is_held_by_a_stuck_tool_does_not_run(
 
 
 def test_tool_executions_and_jobs_share_the_apps_lanes(make_app: AppFactory) -> None:
-    app = make_app({"switchboard": {"job_workers": 2, "job_timeout_seconds": 60}})
+    app = make_app({"personal_automation_hub": {"job_workers": 2, "job_timeout_seconds": 60}})
     scheduler = app.ctx.scheduler
     assert scheduler.lanes is app.dispatcher.lanes
     assert (scheduler.workers, scheduler.job_timeout_seconds) == (2, 60)

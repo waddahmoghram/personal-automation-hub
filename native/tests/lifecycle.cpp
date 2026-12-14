@@ -9,13 +9,13 @@
 
 #include <sys/stat.h>
 
-using namespace switchboard;
-using switchboard::test::Directory;
-using switchboard::test::expect;
-using switchboard::test::expect_error_code;
-using switchboard::test::FakeHttp;
-using switchboard::test::ManualClock;
-using switchboard::test::SyntheticProbe;
+using namespace personal_automation_hub;
+using personal_automation_hub::test::Directory;
+using personal_automation_hub::test::expect;
+using personal_automation_hub::test::expect_error_code;
+using personal_automation_hub::test::FakeHttp;
+using personal_automation_hub::test::ManualClock;
+using personal_automation_hub::test::SyntheticProbe;
 
 namespace
 {
@@ -56,7 +56,7 @@ void write_version_one(const std::filesystem::path &path, const std::int64_t now
                 "hash TEXT NOT NULL)");
     raw.execute("PRAGMA user_version = 1");
     raw.execute("INSERT INTO native_approvals(id, tool, args, summary, status, created_at, expires_at, result, error) "
-                "VALUES (?, 'switchboard_status', '{}', 'legacy', 'executed', ?, ?, '{}', NULL)",
+                "VALUES (?, 'personal_automation_hub_status', '{}', 'legacy', 'executed', ?, ?, '{}', NULL)",
                 {std::string(32, '0'), now - 100, now + 3500});
     raw.execute("INSERT INTO native_events(source, type, payload, dedupe_key, created_at) VALUES ('legacy', 'legacy.event', '{}', NULL, ?)", {now});
     const Json record = {{"event", "legacy"}};
@@ -302,7 +302,7 @@ void purge_keeps_open_entries()
     ManualClock clock;
     auto configuration = test::configuration(directory, {});
     configuration["retention"] = {{"tool_calls_days", 1}, {"approvals_days", 1}, {"actions_days", 1}};
-    configuration["switchboard"]["event_retention_days"] = 1;
+    configuration["personal_automation_hub"]["event_retention_days"] = 1;
     Runtime runtime(configuration, std::make_unique<FakeHttp>(), clock.clock());
     const auto now = clock.now();
     const auto old = now - 10 * 86400;
@@ -376,7 +376,7 @@ void kill_switch_control()
     expect(runtime.kill_switch(true)["changed"] == false, "engaging twice must report no change");
     expect(runtime.call("synthetic_write", {{"mode", "ok"}}, Origin::human)["status"] == "denied" && probe.calls == 0, "the kill switch must deny writes");
     expect(runtime.call("synthetic_read", Json::object())["status"] == "ok", "the kill switch must not stop reads");
-    expect(runtime.call("switchboard_status", Json::object())["data"]["kill_switch"] == true, "status must report the kill switch");
+    expect(runtime.call("personal_automation_hub_status", Json::object())["data"]["kill_switch"] == true, "status must report the kill switch");
     const auto released = runtime.kill_switch(false);
     expect(released["kill_switch"] == false && released["changed"] == true && !std::filesystem::exists(marker), "releasing must remove the file");
     expect(runtime.kill_switch(false)["changed"] == false, "releasing twice must report no change");

@@ -11,10 +11,10 @@ from typing import Any
 
 import pytest
 
-from switchboard.app import App
-from switchboard.connectors.documents import filesystem
-from switchboard.httpclient import HttpClient
-from switchboard.policy import Origin, Tier
+from personal_automation_hub.app import App
+from personal_automation_hub.connectors.documents import filesystem
+from personal_automation_hub.httpclient import HttpClient
+from personal_automation_hub.policy import Origin, Tier
 from tests.conftest import AppFactory
 from tests.fakes import FakeHttp
 
@@ -38,7 +38,7 @@ def _write(root: Path, name: str, raw: bytes) -> Path:
 
 def _config(root: Path, **limits: Any) -> dict[str, Any]:
     return {
-        "switchboard": {"connectors": ["documents"]},
+        "personal_automation_hub": {"connectors": ["documents"]},
         "connectors": {"documents": {"collections": [{"name": "notes", "path": str(root)}], **limits}},
     }
 

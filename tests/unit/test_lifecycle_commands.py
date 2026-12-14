@@ -1,4 +1,4 @@
-"""Command modules for the data lifecycle: parsers and handlers, dispatched the way ``switchboard.cli.main``
+"""Command modules for the data lifecycle: parsers and handlers, dispatched the way ``personal_automation_hub.cli.main``
 dispatches them.
 """
 
@@ -10,14 +10,14 @@ from pathlib import Path
 
 import pytest
 
-from switchboard import cli, cli_broker, cli_data, lifecycle
-from switchboard.app import build_app
-from switchboard.config import load_config
-from switchboard.errors import ConfigError
+from personal_automation_hub import cli, cli_broker, cli_data, lifecycle
+from personal_automation_hub.app import build_app
+from personal_automation_hub.config import load_config
+from personal_automation_hub.errors import ConfigError
 
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="switchboard")
+    parser = argparse.ArgumentParser(prog="personal-automation-hub")
     parser.add_argument("--config", type=Path)
     cli_data.add_commands(parser.add_subparsers(dest="command", metavar="<command>"))
     return parser
@@ -33,7 +33,7 @@ def _run(argv: list[str]) -> int:
 def _config(tmp_path: Path, name: str, body: str = "") -> Path:
     path = tmp_path / f"{name}.toml"
     data_dir = (tmp_path / f"{name}-data").as_posix()
-    path.write_text(f'[switchboard]\nconnectors = []\ndata_dir = "{data_dir}"\n{body}', encoding="utf-8")
+    path.write_text(f'[personal_automation_hub]\nconnectors = []\ndata_dir = "{data_dir}"\n{body}', encoding="utf-8")
     path.chmod(0o600)
     return path
 
@@ -118,7 +118,7 @@ def test_export_purge_and_audit_archive_commands(tmp_path: Path, capsys: pytest.
 
     assert _run(["--config", str(config), "data", "export", str(export)]) == 0
     assert export.stat().st_mode & 0o777 == 0o600
-    assert json.loads(export.read_text(encoding="ascii"))["format"] == "switchboard-export"
+    assert json.loads(export.read_text(encoding="ascii"))["format"] == "personal-automation-hub-export"
 
     assert _run(["--config", str(config), "data", "purge", "--dry-run"]) == 0
     output = capsys.readouterr().out
@@ -195,7 +195,7 @@ def test_audit_anchor_can_send_the_anchor_to_the_notify_channels(
     anchor = f"1:{app.ctx.audit.head()}"
     assert captured.out == f"{anchor}\n"
     assert "sent to phone" in captured.err
-    assert notify.sent == [("Switchboard audit anchor", anchor, "low")]
+    assert notify.sent == [("Personal Automation Hub audit anchor", anchor, "low")]
 
     notify.accepted = []
     assert args.app_handler(args, app) == 1

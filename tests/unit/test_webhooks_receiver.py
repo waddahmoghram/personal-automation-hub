@@ -13,15 +13,15 @@ from typing import Any
 
 import pytest
 
-from switchboard.app import App
-from switchboard.cli import build_parser
-from switchboard.connectors import webhooks
-from switchboard.connectors.webhooks.hooks import load_settings
-from switchboard.connectors.webhooks.receiver import WebhookReceiver
-from switchboard.connectors.webhooks.verify import Reply, Request, sign
-from switchboard.errors import ConfigError
-from switchboard.events import Event
-from switchboard.policy import Origin, Tier
+from personal_automation_hub.app import App
+from personal_automation_hub.cli import build_parser
+from personal_automation_hub.connectors import webhooks
+from personal_automation_hub.connectors.webhooks.hooks import load_settings
+from personal_automation_hub.connectors.webhooks.receiver import WebhookReceiver
+from personal_automation_hub.connectors.webhooks.verify import Reply, Request, sign
+from personal_automation_hub.errors import ConfigError
+from personal_automation_hub.events import Event
+from personal_automation_hub.policy import Origin, Tier
 
 AppFactory = Callable[..., App]
 
@@ -39,7 +39,7 @@ HOOKS = {
 
 def webhooks_config(hooks: dict[str, Any], **extra: Any) -> dict[str, Any]:
     return {
-        "switchboard": {"connectors": ["webhooks"]},
+        "personal_automation_hub": {"connectors": ["webhooks"]},
         "connectors": {"webhooks": {"hooks": hooks, **extra}},
     }
 
@@ -69,7 +69,7 @@ def rejections(app: App) -> list[dict[str, Any]]:
 
 
 def signed(body: bytes, *, timestamp: int = int(NOW), extra: dict[str, str] | None = None) -> Request:
-    headers = {"x-switchboard-signature": sign(SECRET, timestamp, body), **(extra or {})}
+    headers = {"x-personal-automation-hub-signature": sign(SECRET, timestamp, body), **(extra or {})}
     return Request(headers=headers, query={}, body=body)
 
 
@@ -117,7 +117,7 @@ def test_after_the_window_a_replay_is_stale(app: App) -> None:
 def test_failed_verification_is_audited_without_the_body(app: App, data_dir: Path) -> None:
     body = b'{"note":"sb-test-private-body"}'
     forged = Request(
-        headers={"x-switchboard-signature": sign("wrong-secret", int(NOW), body)}, query={}, body=body
+        headers={"x-personal-automation-hub-signature": sign("wrong-secret", int(NOW), body)}, query={}, body=body
     )
 
     assert deliver(app, "ci", forged) == Reply(401, "verification failed\n")

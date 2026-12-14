@@ -11,7 +11,7 @@ from typing import Any
 
 import pytest
 
-from switchboard.actions import (
+from personal_automation_hub.actions import (
     INTERRUPTED,
     STATES,
     SWEEP_GRACE_SECONDS,
@@ -21,8 +21,8 @@ from switchboard.actions import (
     args_digest,
     normalize_note,
 )
-from switchboard.db import CORE_MIGRATIONS, Database
-from switchboard.util import iso
+from personal_automation_hub.db import CORE_MIGRATIONS, Database
+from personal_automation_hub.util import iso
 
 START = datetime(2026, 11, 11, 12, 0, tzinfo=UTC)
 ARGS: dict[str, Any] = {"to": "pat@example.com", "text": "hello"}
@@ -155,7 +155,7 @@ def test_uncertain_attempts_block_until_reconciled(journal: ActionJournal) -> No
     with pytest.raises(ActionBlockedError) as blocked:
         begin(journal)
     assert blocked.value.state == "uncertain"
-    assert f"switchboard actions resolve {action_id}" in str(blocked.value)
+    assert f"personal-automation-hub actions resolve {action_id}" in str(blocked.value)
     journal.reconcile(action_id, applied=False, note="checked the outbox: nothing was sent")
     assert state_of(journal, begin(journal)) == "in_flight"
 

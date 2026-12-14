@@ -21,15 +21,15 @@ from typing import Any
 
 import pytest
 
-from switchboard.actions import ActionStateError, args_digest
-from switchboard.app import App
-from switchboard.audit import redact
-from switchboard.errors import ToolError, UncertainOutcomeError
-from switchboard.jsonschema import check_schema, validate
-from switchboard.mcp_server import McpServer
-from switchboard.policy import Origin, Tier
-from switchboard.tools import Tool, ToolRegistry
-from switchboard.util import canonical_json, iso
+from personal_automation_hub.actions import ActionStateError, args_digest
+from personal_automation_hub.app import App
+from personal_automation_hub.audit import redact
+from personal_automation_hub.errors import ToolError, UncertainOutcomeError
+from personal_automation_hub.jsonschema import check_schema, validate
+from personal_automation_hub.mcp_server import McpServer
+from personal_automation_hub.policy import Origin, Tier
+from personal_automation_hub.tools import Tool, ToolRegistry
+from personal_automation_hub.util import canonical_json, iso
 from tests.conftest import AppFactory
 
 pytestmark = pytest.mark.contracts
@@ -39,8 +39,8 @@ ENGINES = frozenset({"python", "native"})
 CASES_DIR = Path(__file__).resolve().parents[2] / "contracts" / "cases"
 TOOLS_FILE = CASES_DIR / "synthetic-tools.json"
 CONTRACT_README = CASES_DIR.parent / "README.md"
-CASE_FORMAT = "switchboard-contract-cases"
-TOOLS_FORMAT = "switchboard-contract-tools"
+CASE_FORMAT = "personal-automation-hub-contract-cases"
+TOOLS_FORMAT = "personal-automation-hub-contract-tools"
 FORMAT_VERSION = 1
 PROTOCOL_META = {"io.modelcontextprotocol/protocolVersion": "2026-07-28"}
 STATUSES = frozenset({"ok", "pending", "denied", "invalid", "error"})

@@ -9,7 +9,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import pytest
 
-from switchboard.connectors.calendar import ics, rrule
+from personal_automation_hub.connectors.calendar import ics, rrule
 
 try:
     NEW_YORK = ZoneInfo("America/New_York")

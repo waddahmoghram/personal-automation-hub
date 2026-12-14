@@ -16,7 +16,7 @@ No real endpoint, completion report, or disk has been checked with this connecto
 ## Configure named checks
 
 Start with [the configuration example](../config/monitoring.toml).
-Merge its tables into your private configuration, retain other enabled connectors, and add `"monitoring"` to `[switchboard].connectors`.
+Merge its tables into your private configuration, retain other enabled connectors, and add `"monitoring"` to `[personal_automation_hub].connectors`.
 All addresses and paths in the example are synthetic placeholders.
 Configuration never interpolates `~`, shell variables, or environment variables inside paths; supply real absolute local paths yourself.
 
@@ -128,12 +128,12 @@ Missing, unreadable, malformed, wrongly named, unsupported-schema, or invalid-ti
 #### Producer responsibilities
 
 The producer is **user supplied**, usually an integration with backup software you already operate.
-Switchboard does not supply, invoke, schedule, or verify that software.
+Personal Automation Hub does not supply, invoke, schedule, or verify that software.
 
 1. Capture the actual start and finish instants of one completed attempt.
 1. Report the backup program's real completion outcome.
    A report reader cannot validate whether that program included all intended data or whether its success claim is truthful.
-1. Publish one complete report in a directory owned by the same unprivileged user as Switchboard, with no group or other access.
+1. Publish one complete report in a directory owned by the same unprivileged user as Personal Automation Hub, with no group or other access.
    Mode `700` is recommended for the directory and `600` for the file.
 1. Write a new private regular staging file in that same directory, close it, and atomically replace the final basename.
    Use the producer's atomic-file support or a same-filesystem rename.
@@ -156,7 +156,7 @@ A `disk` check requires an explicit absolute `path` and at least one of:
 - `min_free_bytes`: integer bytes from 1 through 9223372036854775807.
 - `min_free_percent`: finite number greater than 0 and at most 100.
 
-The connector calls the standard library's `shutil.disk_usage` for that configured location on the machine and mount namespace where Switchboard runs.
+The connector calls the standard library's `shutil.disk_usage` for that configured location on the machine and mount namespace where Personal Automation Hub runs.
 It does not query another host or read raw devices.
 Use a local filesystem location; checking a mount does not prove which physical storage backs it.
 Containers see their own namespace, and a missing expected mount may expose the underlying filesystem instead.
@@ -273,13 +273,13 @@ but no external observer is supplied to alert when the machine or runner is enti
 ## Own-machine operating recipe
 
 These commands are **UNRUN** and intended only for a machine you own after reviewing the configuration.
-They assume Switchboard is already installed.
+They assume Personal Automation Hub is already installed.
 No project installation or service launch was performed here.
 
 1. Create your dedicated private report folder, if you intend to use backup reports:
 
    ```bash
-   install -d -m 700 "$HOME/.local/state/switchboard-backup-status"
+   install -d -m 700 "$HOME/.local/state/personal-automation-hub-backup-status"
    ```
 
 1. Edit your private configuration manually using the example.
@@ -289,9 +289,9 @@ No project installation or service launch was performed here.
 1. Inspect offline configuration and cached status:
 
    ```bash
-   switchboard --config "$HOME/.config/switchboard/config.toml" doctor
-   switchboard --config "$HOME/.config/switchboard/config.toml" tools
-   switchboard --config "$HOME/.config/switchboard/config.toml" call monitoring_status
+   personal-automation-hub --config "$HOME/.config/personal-automation-hub/config.toml" doctor
+   personal-automation-hub --config "$HOME/.config/personal-automation-hub/config.toml" tools
+   personal-automation-hub --config "$HOME/.config/personal-automation-hub/config.toml" call monitoring_status
    ```
 
    Monitoring's doctor is configuration-only.
@@ -300,13 +300,13 @@ No project installation or service launch was performed here.
 1. Explicitly measure one configured target at a time:
 
    ```bash
-   switchboard --config "$HOME/.config/switchboard/config.toml" \
+   personal-automation-hub --config "$HOME/.config/personal-automation-hub/config.toml" \
      call monitoring_check --args '{"name":"server"}'
-   switchboard --config "$HOME/.config/switchboard/config.toml" \
+   personal-automation-hub --config "$HOME/.config/personal-automation-hub/config.toml" \
      call monitoring_check --args '{"name":"backup"}'
-   switchboard --config "$HOME/.config/switchboard/config.toml" \
+   personal-automation-hub --config "$HOME/.config/personal-automation-hub/config.toml" \
      call monitoring_check --args '{"name":"disk"}'
-   switchboard --config "$HOME/.config/switchboard/config.toml" events -n 20
+   personal-automation-hub --config "$HOME/.config/personal-automation-hub/config.toml" events -n 20
    ```
 
    These calls make the configured requests/reads and write local state, but do not process queued notification rules.
@@ -315,12 +315,12 @@ No project installation or service launch was performed here.
 1. Only after inspecting all enabled connectors and rules, run a single scheduler/event cycle or start polling:
 
    ```bash
-   switchboard --config "$HOME/.config/switchboard/config.toml" run --once
-   switchboard --config "$HOME/.config/switchboard/config.toml" events --failed
+   personal-automation-hub --config "$HOME/.config/personal-automation-hub/config.toml" run --once
+   personal-automation-hub --config "$HOME/.config/personal-automation-hub/config.toml" events --failed
    ```
 
    `run --once` runs **all enabled jobs** and processes rules, which may send configured notifications or cause other enabled actions.
-   For continuous operation, use `switchboard run` under your existing supervisor, with the reviewed configuration and secret environment.
+   For continuous operation, use `personal-automation-hub run` under your existing supervisor, with the reviewed configuration and secret environment.
    Run only one core event processor.
 
 For fault validation on your own machine, use a separate named test check and a separate producer directory.

@@ -8,8 +8,8 @@ from typing import Any
 
 import pytest
 
-from switchboard.connectors.linkedin.drafts import MIGRATIONS, DraftStore, PublishState
-from switchboard.errors import ToolError, UncertainOutcomeError
+from personal_automation_hub.connectors.linkedin.drafts import MIGRATIONS, DraftStore, PublishState
+from personal_automation_hub.errors import ToolError, UncertainOutcomeError
 from tests.conftest import AppFactory
 
 AUTHOR = "urn:li:person:SYNTHETIC"

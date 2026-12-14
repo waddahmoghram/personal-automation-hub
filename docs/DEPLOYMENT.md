@@ -1,13 +1,13 @@
 # Deployment and operation
 
-Switchboard is meant to run on a computer you own, under your own user account.
+Personal Automation Hub is meant to run on a computer you own, under your own user account.
 Nothing in it needs root.
 
 ## The operating boundary
 
-The policy gate controls calls through Switchboard, not arbitrary programs running as your user.
+The policy gate controls calls through Personal Automation Hub, not arbitrary programs running as your user.
 The `human` origin and `approvals approve --yes` are command-line conveniences, not proof that a person made the request.
-An assistant with unrestricted shell or file access under the same account can approve itself, remove the kill-switch file, read credentials, or bypass Switchboard entirely.
+An assistant with unrestricted shell or file access under the same account can approve itself, remove the kill-switch file, read credentials, or bypass Personal Automation Hub entirely.
 
 Use the gate only with clients you trust to respect this boundary.
 Stronger separation requires separate operating-system accounts: the optional broker keeps the configuration, credentials, and data under a dedicated service account and gives the assistant and the operator separate local sockets.
@@ -31,15 +31,15 @@ databases or approval commands at Python state, or assume all account connectors
 Requirements: Python 3.11 or newer (for `tomllib`) on Linux or macOS.
 Windows is unsupported in this prototype:
 the audit log and runner lock depend on `fcntl`,
-and without it Switchboard refuses to start before it writes anything,
+and without it Personal Automation Hub refuses to start before it writes anything,
 rather than write the audit log unlocked.
 On macOS, hosted CI has passed the Python tests with Python 3.11, 3.12 and 3.13 and the native tests with Apple Clang; see [Validation](./VALIDATION.md#current-status) for the platforms that have run them.
 
 ```bash
-git clone "$SWITCHBOARD_REPO_URL" switchboard   # your private copy of this repository
-cd switchboard
-uv sync                     # creates .venv and installs Switchboard in editable mode
-uv run switchboard --version
+git clone "$PERSONAL_AUTOMATION_HUB_REPO_URL" personal-automation-hub   # your private copy of this repository
+cd personal-automation-hub
+uv sync                     # creates .venv and installs Personal Automation Hub in editable mode
+uv run personal-automation-hub --version
 ```
 
 Without `uv`, use `python3 -m venv .venv`, then `.venv/bin/pip install -e .`.
@@ -47,18 +47,18 @@ Without `uv`, use `python3 -m venv .venv`, then `.venv/bin/pip install -e .`.
 ## First run
 
 ```bash
-uv run switchboard init     # writes ~/.config/switchboard/config.toml (mode 600)
-"${EDITOR:-nano}" ~/.config/switchboard/config.toml
-uv run switchboard doctor   # checks permissions, secret references, and the audit chain
-uv run switchboard tools    # lists tools with their tier and default decision
+uv run personal-automation-hub init     # writes ~/.config/personal-automation-hub/config.toml (mode 600)
+"${EDITOR:-nano}" ~/.config/personal-automation-hub/config.toml
+uv run personal-automation-hub doctor   # checks permissions, secret references, and the audit chain
+uv run personal-automation-hub tools    # lists tools with their tier and default decision
 ```
 
 Enable one connector at a time.
-Store each credential with your password manager and reference it, for example `password = "cmd:/usr/bin/pass show switchboard/mail-app-password"`, or in a file you `chmod 600`.
+Store each credential with your password manager and reference it, for example `password = "cmd:/usr/bin/pass show personal-automation-hub/mail-app-password"`, or in a file you `chmod 600`.
 A `cmd:` reference names its program by absolute path, or by a path that starts with `~/`, because a bare name would run whichever program of that name comes first on `PATH`; `command -v pass` prints the path to use.
 The program runs without a shell and with standard input closed, and it sees only the environment variables that password managers commonly read: `HOME`, `USER`, `LOGNAME`, `PATH`, `LANG`, `LC_*`, `TMPDIR`, `XDG_RUNTIME_DIR`, `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_CACHE_HOME`, `XDG_STATE_HOME`, `XDG_CONFIG_DIRS`, `XDG_DATA_DIRS`, `DBUS_SESSION_BUS_ADDRESS`, `DISPLAY`, `WAYLAND_DISPLAY`, `XAUTHORITY`, `GNUPGHOME`, `GPG_TTY`, `GPG_AGENT_INFO`, `SSH_AUTH_SOCK`, `PASSWORD_STORE_*`, and `OP_*`.
 Other variables, such as those your `env:` references read, stay hidden from it.
-If your program needs other variables, list their names in `SWITCHBOARD_SECRET_ENV`, separated by spaces or commas, for example `SWITCHBOARD_SECRET_ENV=BW_SESSION` for the Bitwarden command-line tool.
+If your program needs other variables, list their names in `PERSONAL_AUTOMATION_HUB_SECRET_ENV`, separated by spaces or commas, for example `PERSONAL_AUTOMATION_HUB_SECRET_ENV=BW_SESSION` for the Bitwarden command-line tool.
 
 `init` creates a private configuration folder when needed but does not change an existing parent folder's permissions.
 It refuses symbolic links and folders writable by other users.
@@ -98,15 +98,15 @@ the kill-switch file is checked dynamically and does not require a restart.
 
 These are source-checked configuration recipes, not end-to-end integrations tested here.
 A model runner by itself does not connect tools: the assistant client must implement MCP.
-A hosted chat interface that cannot launch a local subprocess needs a separate bridge; Switchboard does not implement a remote MCP endpoint.
+A hosted chat interface that cannot launch a local subprocess needs a separate bridge; Personal Automation Hub does not implement a remote MCP endpoint.
 
 **Claude Desktop** (Settings, then Developer, then Edit Config; the file is `~/Library/Application Support/Claude/claude_desktop_config.json` on macOS and `~/.config/Claude/claude_desktop_config.json` on Linux):
 
 ```json
 {
   "mcpServers": {
-    "switchboard": {
-      "command": "/home/you/switchboard/.venv/bin/switchboard",
+    "personal_automation_hub": {
+      "command": "/home/you/personal-automation-hub/.venv/bin/personal-automation-hub",
       "args": ["serve-mcp"]
     }
   }
@@ -119,21 +119,21 @@ Registry mutations require the local Gateway to be stopped.
 Use this non-executing setup command first:
 
 ```bash
-openclaw mcp add switchboard \
-  --command /home/you/switchboard/.venv/bin/switchboard \
+openclaw mcp add personal-automation-hub \
+  --command /home/you/personal-automation-hub/.venv/bin/personal-automation-hub \
   --arg serve-mcp \
   --no-probe
 ```
 
-On your own machine, after testing Switchboard, `openclaw mcp probe switchboard` starts it and checks tool discovery.
+On your own machine, after testing Personal Automation Hub, `openclaw mcp probe personal-automation-hub` starts it and checks tool discovery.
 The client runtime and its tool filters still decide which saved servers it consumes.
 
 **Hermes Agent** (`~/.hermes/config.yaml`):
 
 ```yaml
 mcp_servers:
-  switchboard:
-    command: "/home/you/switchboard/.venv/bin/switchboard"
+  personal-automation-hub:
+    command: "/home/you/personal-automation-hub/.venv/bin/personal-automation-hub"
     args: ["serve-mcp"]
 ```
 
@@ -141,9 +141,9 @@ When an assistant asks to act, it receives an approval id.
 Review and decide from a terminal:
 
 ```bash
-uv run switchboard approvals list
-uv run switchboard approvals show 1a2b3c4d
-uv run switchboard approvals approve 1a2b3c4d
+uv run personal-automation-hub approvals list
+uv run personal-automation-hub approvals show 1a2b3c4d
+uv run personal-automation-hub approvals approve 1a2b3c4d
 ```
 
 Sources (checked 2026-11-11):
@@ -164,7 +164,7 @@ These are opt-in, independent capabilities:
   The timezone is context, not proof of an exact offset.
   This is not a live WhatsApp account connection.
 
-Merge the relevant tables from the starter configuration rather than appending duplicate `[switchboard]` or `[mcp]` tables.
+Merge the relevant tables from the starter configuration rather than appending duplicate `[personal_automation_hub]` or `[mcp]` tables.
 Add names to your existing connector list; do not replace unrelated enabled connectors.
 The Telegram allowlists and WhatsApp date order are intentionally incomplete until you configure them.
 
@@ -178,14 +178,14 @@ Restart its server after changing that list.
 A hosted client can receive imported private messages through these tools; no platform connector makes its model local automatically.
 
 Only one process or assistant may consume updates for a Telegram bot.
-If OpenClaw or Hermes already owns that bot's Telegram frontend, leave this receiver disabled for that bot and use the assistant's existing frontend with Switchboard tools instead.
+If OpenClaw or Hermes already owns that bot's Telegram frontend, leave this receiver disabled for that bot and use the assistant's existing frontend with Personal Automation Hub tools instead.
 
 ## Add local devices, notes, tasks, and monitoring
 
 Enable one capability at a time after the offline tests pass on your own machine:
 
 * [Home Assistant](./connectors/home.md) supplies the broader device gateway, including supported lighting, climate, fan, speaker and sensor integrations.
-  It is separate software you operate, not installed or started by Switchboard.
+  It is separate software you operate, not installed or started by Personal Automation Hub.
   Use reviewed target lists and per-device limits.
 * [WLED](./connectors/wled.md) and [Shelly](./connectors/shelly.md) provide direct local hooks without the gateway.
   Configure fixed endpoints yourself; these are not network discovery or arbitrary command tools.
@@ -193,7 +193,7 @@ Enable one capability at a time after the offline tests pass on your own machine
 * [Documents](./connectors/documents.md) reads bounded text from selected private collections.
   It is not permission to scan your home directory, work files, or shared folders.
 * [Tasks](./connectors/tasks.md) needs no account.
-  Reminder events require `switchboard run`; add an explicit notification rule and configure the notification connector if you want delivery.
+  Reminder events require `personal-automation-hub run`; add an explicit notification rule and configure the notification connector if you want delivery.
 * [Monitoring](./connectors/monitoring.md) reads fixed health endpoints, backup reports and disk observations.
   You supply report producers; no backup, restore, remote shell or host-management program is executed by this connector.
 
@@ -211,18 +211,18 @@ New home and native lighting/plug actions bind the reviewed configuration, so ch
 
 ## Run the background runner
 
-`switchboard run` runs enabled polling/monitoring jobs, queues due task reminders, processes events,
+`personal-automation-hub run` runs enabled polling/monitoring jobs, queues due task reminders, processes events,
 and runs your rules.
 LinkedIn and WhatsApp export imports do not run automatically.
-Run one per data directory: events are not claimed across processes, so a second `switchboard run` exits with "another 'switchboard run' is already processing events" while the first holds `runner.lock` there.
-As a systemd user service on Linux (`~/.config/systemd/user/switchboard.service`):
+Run one per data directory: events are not claimed across processes, so a second `personal-automation-hub run` exits with "another 'personal-automation-hub run' is already processing events" while the first holds `runner.lock` there.
+As a systemd user service on Linux (`~/.config/systemd/user/personal-automation-hub.service`):
 
 ```ini
 [Unit]
-Description=Switchboard runner
+Description=Personal Automation Hub runner
 
 [Service]
-ExecStart=%h/switchboard/.venv/bin/switchboard run
+ExecStart=%h/personal_automation_hub/.venv/bin/personal-automation-hub run
 Restart=on-failure
 RestartSec=30
 NoNewPrivileges=yes
@@ -234,44 +234,44 @@ WantedBy=default.target
 
 ```bash
 systemctl --user daemon-reload
-systemctl --user enable --now switchboard.service
-journalctl --user -u switchboard.service -f
+systemctl --user enable --now personal-automation-hub.service
+journalctl --user -u personal-automation-hub.service -f
 ```
 
-Each job run has a deadline (`[switchboard] job_timeout_seconds`, default 300), and up to `job_workers` (default 4) jobs run at once, never two from the same connector.
+Each job run has a deadline (`[personal_automation_hub] job_timeout_seconds`, default 300), and up to `job_workers` (default 4) jobs run at once, never two from the same connector.
 Web requests inside a run are cut off at the deadline; other code cannot be interrupted, so a run stuck past it is reported and not restarted until it returns.
 Intervals are minimum spacing, not maximum response or reminder delays.
 The first `SIGINT` or `SIGTERM` stops scheduling and waits for running jobs within their deadlines; a second exits immediately.
-`switchboard run --once` runs every job once and exits with status 1 when a job failed, got stuck, or did not start.
+`personal-automation-hub run --once` runs every job once and exits with status 1 when a job failed, got stuck, or did not start.
 See [Recovery](./RECOVERY.md#the-runner).
 
 For separate service, assistant, and operator accounts, use the system units in [deploy/systemd](../deploy/systemd/) instead of this user unit; [Isolation](./ISOLATION.md) walks through them.
 
-The webhook receiver is a separate, optional process (`switchboard webhooks serve`).
+The webhook receiver is a separate, optional process (`personal-automation-hub webhooks serve`).
 It binds to `127.0.0.1`;
 see [webhooks](./connectors/webhooks.md) before exposing it through a tunnel.
 
 ## Back up, revoke, and stop
 
-* Back up with `switchboard backup create DIR`: it copies the database through SQLite's online backup interface and the audit log at a record boundary while the runner keeps working, then writes a manifest.
-  Check a copy with `switchboard backup verify DIR`, and keep the printed audit head somewhere Switchboard cannot write.
-  Back up `~/.config/switchboard/` separately; backups never include configuration or secrets.
+* Back up with `personal-automation-hub backup create DIR`: it copies the database through SQLite's online backup interface and the audit log at a record boundary while the runner keeps working, then writes a manifest.
+  Check a copy with `personal-automation-hub backup verify DIR`, and keep the printed audit head somewhere Personal Automation Hub cannot write.
+  Back up `~/.config/personal-automation-hub/` separately; backups never include configuration or secrets.
   Both contain personal data: encrypt them.
   See [Data lifecycle](./DATA_LIFECYCLE.md).
-* Block non-read tool calls with `switchboard kill-switch on`.
+* Block non-read tool calls with `personal-automation-hub kill-switch on`.
   This does not stop polling, read tools, price fetches, or inbound webhooks.
   Stop their processes or disable their connectors to stop that activity.
 * Revoke at the source: delete app passwords, revoke OAuth grants, rotate bot tokens and webhook secrets, and remove the long-lived Home Assistant token.
   Then delete the matching secret references.
-* Check the record: `switchboard audit verify`, with `--anchor SEQ:HASH` for each [anchor](./DATA_LIFECYCLE.md#audit-anchors) you kept, and `switchboard audit tail -n 50`.
+* Check the record: `personal-automation-hub audit verify`, with `--anchor SEQ:HASH` for each [anchor](./DATA_LIFECYCLE.md#audit-anchors) you kept, and `personal-automation-hub audit tail -n 50`.
 
 ## Failures, retries, and retained data
 
 ```bash
-uv run switchboard events --failed -n 50
-uv run switchboard actions list --state uncertain
-uv run switchboard approvals list --all
-uv run switchboard audit tail -n 50
+uv run personal-automation-hub events --failed -n 50
+uv run personal-automation-hub actions list --state uncertain
+uv run personal-automation-hub approvals list --all
+uv run personal-automation-hub audit tail -n 50
 ```
 
 `events --failed` shows subscriber or rule exceptions without event bodies.
@@ -280,21 +280,21 @@ Neither path retries automatically.
 Do not blindly replay a partially processed event: another subscriber or an earlier action may already have succeeded.
 
 Every draft and act call is recorded in the action journal before it runs.
-A call whose effect is unknown, including one interrupted by a crash, becomes `uncertain`, and an identical request is refused until you check the provider or device and record the result with `switchboard actions resolve ID --applied` or `--not-applied`.
+A call whose effect is unknown, including one interrupted by a crash, becomes `uncertain`, and an identical request is refused until you check the provider or device and record the result with `personal-automation-hub actions resolve ID --applied` or `--not-applied`.
 Resolving records your decision; it never repeats or reverses anything.
 See [Recovery](./RECOVERY.md#reconciliation-workflow).
 A process interrupted during a rate-limited call leaves an in-flight reservation that counts until its one-hour window passes.
 
 Retention is explicit.
-`switchboard data purge` applies the `[retention]` periods to tool-call rows, approvals, and finished journal entries, and connector hooks remove connector data only for connectors you list under `[retention.connectors]`; `--dry-run` counts first.
+`personal-automation-hub data purge` applies the `[retention]` periods to tool-call rows, approvals, and finished journal entries, and connector hooks remove connector data only for connectors you list under `[retention.connectors]`; `--dry-run` counts first.
 It never removes open journal entries or approvals that can still be decided, and it is not scheduled.
 Processed event payloads are pruned after `event_retention_days` (14 by default), keeping deduplication keys.
 Data without a hook, such as mail cursors, contact caches, and imported files, is not purged.
 Original bank statements in `processed/` and `failed/` can contain full account numbers even though the ledger masks them; see [Data lifecycle](./DATA_LIFECYCLE.md#retention).
 
 Audit verification detects changed records and interior deletions.
-Records cut from the end of the log are detected only up to an anchor kept where Switchboard cannot write: record anchors with `switchboard audit anchor` and check them with `switchboard audit verify --anchor SEQ:HASH`, as [Data lifecycle](./DATA_LIFECYCLE.md#audit-anchors) describes.
+Records cut from the end of the log are detected only up to an anchor kept where Personal Automation Hub cannot write: record anchors with `personal-automation-hub audit anchor` and check them with `personal-automation-hub audit verify --anchor SEQ:HASH`, as [Data lifecycle](./DATA_LIFECYCLE.md#audit-anchors) describes.
 It cannot stop the same user rewriting the entire chain.
-`switchboard audit-archive rotate` archives a long log and keeps the chain linked.
+`personal-automation-hub audit-archive rotate` archives a long log and keeps the chain linked.
 
 Backup reference: [SQLite online backup interface](https://www.sqlite.org/backup.html), checked 2026-11-11.

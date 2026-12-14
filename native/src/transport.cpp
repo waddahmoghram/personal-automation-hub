@@ -1,4 +1,4 @@
-#include "switchboard/native.hpp"
+#include "personal_automation_hub/native.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -9,7 +9,7 @@
 
 #include <curl/curl.h>
 
-namespace switchboard
+namespace personal_automation_hub
 {
 namespace
 {
@@ -255,7 +255,7 @@ public:
         option(curl_easy_setopt(client.get(), CURLOPT_NOPROGRESS, 0L));
         option(curl_easy_setopt(client.get(), CURLOPT_XFERINFOFUNCTION, static_cast<curl_xferinfo_callback>(transfer_progress)));
         option(curl_easy_setopt(client.get(), CURLOPT_XFERINFODATA, &transfer));
-        option(curl_easy_setopt(client.get(), CURLOPT_USERAGENT, "switchboard-native/0.1"));
+        option(curl_easy_setopt(client.get(), CURLOPT_USERAGENT, "personal-automation-hub-native/0.1"));
         option(curl_easy_setopt(client.get(), CURLOPT_WRITEFUNCTION, receive));
         option(curl_easy_setopt(client.get(), CURLOPT_WRITEDATA, &buffer));
         option(curl_easy_setopt(client.get(), CURLOPT_HEADERFUNCTION, receive_header));
@@ -382,4 +382,4 @@ std::unique_ptr<HttpTransport> make_http_transport()
 {
     return std::make_unique<CurlTransport>();
 }
-}  // namespace switchboard
+}  // namespace personal_automation_hub

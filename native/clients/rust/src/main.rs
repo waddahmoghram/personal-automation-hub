@@ -3,10 +3,10 @@ use std::error::Error;
 use std::fs::File;
 use std::io::Read;
 
-use switchboard_native::{verify_backup, KillSwitch, Origin, Outcome, Resolution, Runtime};
+use personal_automation_hub_native::{verify_backup, KillSwitch, Origin, Outcome, Resolution, Runtime};
 
-const USAGE: &str = "Usage: switchboard-rust CONFIG.json COMMAND [ARGUMENTS]
-       switchboard-rust verify-backup DIRECTORY
+const USAGE: &str = "Usage: personal-automation-hub-rust CONFIG.json COMMAND [ARGUMENTS]
+       personal-automation-hub-rust verify-backup DIRECTORY
 Commands: catalog | tick | call JSON | outcome JSON | rpc JSON | approval ID | approve ID | deny ID |
           actions [FILTER_JSON] | reconcile ID applied|not_applied NOTE |
           kill-switch status|on|off | backup DIRECTORY | purge dry-run|apply";

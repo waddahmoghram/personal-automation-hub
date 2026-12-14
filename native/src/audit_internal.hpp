@@ -1,16 +1,16 @@
 #pragma once
 
-#include "switchboard/native.hpp"
+#include "personal_automation_hub/native.hpp"
 
 #include <cstddef>
 #include <string>
 #include <string_view>
 #include <vector>
 
-// Audit redaction shared by the runtime and the tests. It ports redact and _scrub from src/switchboard/audit.py
+// Audit redaction shared by the runtime and the tests. It ports redact and _scrub from src/personal_automation_hub/audit.py
 // with hand-written scanners, without the Python structural limits; contracts/README.md, "Audit redaction", is
 // the shared rule.
-namespace switchboard::audit
+namespace personal_automation_hub::audit
 {
 constexpr std::size_t MAX_HASH_ONLY = 64;
 // Nesting deeper than this is refused with a "limit" error rather than abbreviated.
@@ -27,4 +27,4 @@ constexpr std::size_t MAX_DEPTH = 64;
 // are scrubbed, and strings at any depth under a key named in hash_only (case-insensitive) keep only their length
 // and a short hash.
 [[nodiscard]] Json redact(const Json &value, const std::vector<std::string> &hash_only = {});
-}  // namespace switchboard::audit
+}  // namespace personal_automation_hub::audit

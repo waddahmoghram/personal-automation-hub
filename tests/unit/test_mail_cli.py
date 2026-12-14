@@ -1,4 +1,4 @@
-"""``switchboard mail oauth-login`` and ``switchboard mail check`` as the owner runs them.
+"""``personal-automation-hub mail oauth-login`` and ``personal-automation-hub mail check`` as the owner runs them.
 
 The sign-in server, the browser, the clock, and the IMAP server are fakes, so nothing leaves the machine
 and the device flow's waits take no time. The sign-in commands read no keyboard input: the device flow
@@ -18,14 +18,14 @@ from urllib.parse import parse_qs
 
 import pytest
 
-from switchboard import cli
-from switchboard.app import App, build_app
-from switchboard.config import load_config
-from switchboard.connectors import mail
-from switchboard.connectors.mail import cli as mail_cli
-from switchboard.connectors.mail import imap as mail_imap
-from switchboard.connectors.mail.oauth import TokenSet, TokenStore
-from switchboard.errors import ConfigError
+from personal_automation_hub import cli
+from personal_automation_hub.app import App, build_app
+from personal_automation_hub.config import load_config
+from personal_automation_hub.connectors import mail
+from personal_automation_hub.connectors.mail import cli as mail_cli
+from personal_automation_hub.connectors.mail import imap as mail_imap
+from personal_automation_hub.connectors.mail.oauth import TokenSet, TokenStore
+from personal_automation_hub.errors import ConfigError
 from tests.conftest import AppFactory
 from tests.fakes import FakeHttp
 from tests.fixtures.mail.fakes import FakeImap, FakeImapServer, FakeMailbox
@@ -100,13 +100,13 @@ def clock(monkeypatch: pytest.MonkeyPatch) -> FakeTime:
 
 @pytest.fixture
 def main(tmp_path: Path, data_dir: Path, fake_http: FakeHttp, monkeypatch: pytest.MonkeyPatch) -> Main:
-    """``switchboard --config <file> mail <argv>`` with ``account`` as ``personal`` and no real network."""
+    """``personal-automation-hub --config <file> mail <argv>`` with ``account`` as ``personal`` and no real network."""
     monkeypatch.setattr(cli, "_app", lambda args: build_app(load_config(args.config), http=fake_http))
 
     def invoke(account: dict[str, Any], *argv: str) -> int:
         path = tmp_path / "config.toml"
         lines = [
-            "[switchboard]",
+            "[personal_automation_hub]",
             f"data_dir = {json.dumps(str(data_dir))}",
             'connectors = ["mail"]',
             "[connectors.mail.accounts.personal]",
@@ -120,11 +120,11 @@ def main(tmp_path: Path, data_dir: Path, fake_http: FakeHttp, monkeypatch: pytes
 
 def mail_config(account: dict[str, Any]) -> dict[str, Any]:
     accounts = {"personal": account}
-    return {"switchboard": {"connectors": ["mail"]}, "connectors": {"mail": {"accounts": accounts}}}
+    return {"personal_automation_hub": {"connectors": ["mail"]}, "connectors": {"mail": {"accounts": accounts}}}
 
 
 def run(app: App, *argv: str) -> int:
-    """Parse ``switchboard mail <argv>`` and run its handler against ``app``."""
+    """Parse ``personal-automation-hub mail <argv>`` and run its handler against ``app``."""
     args = cli.build_parser([mail]).parse_args(["mail", *argv])
     return int(args.app_handler(args, app))
 
@@ -349,7 +349,7 @@ def test_the_commands_refuse_to_run_without_the_mail_connector(make_app: AppFact
         pytest.param(
             {**OUTLOOK, "auth": "password", "password": f"env:{PASSWORD_ENV}"},
             "personal",
-            "mail account 'personal' is misconfigured; run 'switchboard doctor'",
+            "mail account 'personal' is misconfigured; run 'personal-automation-hub doctor'",
             id="misconfigured",
         ),
     ],
@@ -410,7 +410,7 @@ def test_check_before_signing_in_says_how_to_sign_in(
     assert main(OUTLOOK, "check", "personal") == 1
 
     assert capsys.readouterr().err == (
-        "error: personal: OAuthError: not signed in yet; run 'switchboard mail oauth-login personal'\n"
+        "error: personal: OAuthError: not signed in yet; run 'personal-automation-hub mail oauth-login personal'\n"
     )
     assert server.addresses == []
 

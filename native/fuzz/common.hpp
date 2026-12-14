@@ -1,6 +1,6 @@
 #pragma once
 
-#include "switchboard/native.hpp"
+#include "personal_automation_hub/native.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -10,7 +10,7 @@
 #include <string>
 
 // Shared helpers for the libFuzzer targets.
-namespace switchboard::fuzz
+namespace personal_automation_hub::fuzz
 {
 // Reports a violated invariant and aborts, so libFuzzer records the current input as a crash.
 [[noreturn]] inline void fail(const char *invariant) noexcept
@@ -56,4 +56,4 @@ inline std::string lowercase(std::string value)
     }
     return value;
 }
-}  // namespace switchboard::fuzz
+}  // namespace personal_automation_hub::fuzz

@@ -10,8 +10,8 @@ from typing import Any
 
 import pytest
 
-from switchboard.app import App
-from switchboard.policy import Origin
+from personal_automation_hub.app import App
+from personal_automation_hub.policy import Origin
 from tests.fakes import FakeHttp
 
 pytestmark = pytest.mark.integration
@@ -46,7 +46,7 @@ def config(*, allow_global: bool = True, two_devices: bool = False) -> dict[str,
     ]
     if two_devices:
         devices.append({**devices[0], "name": "shelf", "base_url": OTHER, "allow_global": False})
-    return {"switchboard": {"connectors": ["wled"]}, "connectors": {"wled": {"devices": devices}}}
+    return {"personal_automation_hub": {"connectors": ["wled"]}, "connectors": {"wled": {"devices": devices}}}
 
 
 def bound_args(app: App, args: dict[str, Any]) -> dict[str, Any]:

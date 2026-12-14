@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from switchboard.connectors.mail.accounts import OAuthSettings, parse_settings
+from personal_automation_hub.connectors.mail.accounts import OAuthSettings, parse_settings
 
 
 def settings_for(**account: Any) -> Any:

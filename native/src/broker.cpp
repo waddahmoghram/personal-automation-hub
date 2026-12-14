@@ -33,7 +33,7 @@
 #include <sys/un.h>
 #include <unistd.h>
 
-namespace switchboard::broker
+namespace personal_automation_hub::broker
 {
 namespace
 {
@@ -164,7 +164,7 @@ Json outcome_report(const char *status, const char *tool, const char *message)
 // status is reported only when complete; a policy that denies the status tool yields an error, not a gap.
 Json operator_status(Runtime &runtime)
 {
-    auto report = runtime.call("switchboard_status", Json::object(), Origin::human);
+    auto report = runtime.call("personal_automation_hub_status", Json::object(), Origin::human);
     const auto *status = member(report, "status");
     const auto *data = member(report, "data");
     const auto complete = status != nullptr && *status == Json("ok") && data != nullptr &&
@@ -175,7 +175,7 @@ Json operator_status(Runtime &runtime)
                                       });
     if (!complete)
     {
-        throw Error("unavailable", "the engine status could not be read; policy must not deny switchboard_status");
+        throw Error("unavailable", "the engine status could not be read; policy must not deny personal_automation_hub_status");
     }
     return report;
 }
@@ -908,7 +908,7 @@ public:
                                               }),
                                connections_.end());
         }
-        std::fputs("switchboard-native: broker stopped after a termination request\n", stderr);
+        std::fputs("personal-automation-hub-native: broker stopped after a termination request\n", stderr);
         return 0;
     }
 
@@ -1529,9 +1529,9 @@ std::string overflow_response(const Role role)
     }
     return frame(operator_failure(nullptr, nullptr, "limit", "operator request exceeds the broker line limit; closing the connection"), role);
 }
-}  // namespace switchboard::broker
+}  // namespace personal_automation_hub::broker
 
-namespace switchboard
+namespace personal_automation_hub
 {
 int run_broker(Runtime &runtime, const BrokerOptions &options)
 {
@@ -1583,4 +1583,4 @@ int run_broker_shim(const std::filesystem::path &client_socket)
     }
     return 1;
 }
-}  // namespace switchboard
+}  // namespace personal_automation_hub

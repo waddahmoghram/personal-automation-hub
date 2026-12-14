@@ -12,14 +12,14 @@
 #include <utility>
 #include <vector>
 
-namespace switchboard::test
+namespace personal_automation_hub::test
 {
 namespace
 {
 const std::string WLED = "http://192.168.50.20";
 const std::string SHELLY = "http://192.168.50.40";
 const std::string SHELLY_ID = "shellyplusplugs-000000000001";
-const std::string PASSWORD_VARIABLE = "SWITCHBOARD_NATIVE_DEVICES_AUTHORED_TEST_PASSWORD";
+const std::string PASSWORD_VARIABLE = "PERSONAL_AUTOMATION_HUB_NATIVE_DEVICES_AUTHORED_TEST_PASSWORD";
 const std::string PASSWORD = "synthetic-device-password";
 
 class ProjectDirectory
@@ -126,7 +126,7 @@ Json shelly_settings(const bool control = true, const bool password = true)
 
 Json root_configuration(const std::filesystem::path &directory, const Json &settings, const std::vector<std::string> &enabled)
 {
-    return {{"switchboard", {{"connectors", enabled}, {"data_dir", directory.string()}}},
+    return {{"personal_automation_hub", {{"connectors", enabled}, {"data_dir", directory.string()}}},
             {"connectors", settings},
             {"policy", {{"tools", Json::object()}}},
             {"mcp", {{"expose", {"*"}}}}};
@@ -206,7 +206,7 @@ Json shelly_status(const bool on = false, const Json &power = 12.5)
 
 Json frame(const std::int64_t id, const Json &result)
 {
-    return {{"id", id}, {"src", SHELLY_ID}, {"dst", "switchboard-native"}, {"result", result}};
+    return {{"id", id}, {"src", SHELLY_ID}, {"dst", "personal-automation-hub-native"}, {"result", result}};
 }
 
 void identify(Fixture &fixture, const bool authentication = true)
@@ -1077,7 +1077,7 @@ std::vector<Case> authored_cases()
              const auto &request = fixture.http.requests.at(0);
              expect(request.method == "POST" && request.url == SHELLY + "/rpc" &&
                         Json::parse(request.body) ==
-                            Json({{"id", 1}, {"src", "switchboard-native"}, {"method", "Shelly.GetDeviceInfo"}, {"params", {{"ident", false}}}}) &&
+                            Json({{"id", 1}, {"src", "personal-automation-hub-native"}, {"method", "Shelly.GetDeviceInfo"}, {"params", {{"ident", false}}}}) &&
                         request.max_bytes == 65536 && request.timeout_seconds == 5 && request.allow_http && !request.digest_password && !request.digest_realm,
                     "identity uses the documented public fixed method");
              expect(Json::parse(fixture.http.requests.at(1).body).at("params") == Json({{"id", 0}}) && result.at("output") == false,
@@ -1421,7 +1421,7 @@ std::vector<Case> authored_cases()
              const auto result = fixture.call("shelly_switch_set", shelly_output(fixture));
              const auto &request = fixture.http.requests.at(3);
              expect(Json::parse(request.body) ==
-                            Json({{"id", 3}, {"src", "switchboard-native"}, {"method", "Switch.Set"}, {"params", {{"id", 0}, {"on", true}}}}) &&
+                            Json({{"id", 3}, {"src", "personal-automation-hub-native"}, {"method", "Switch.Set"}, {"params", {{"id", 0}, {"on", true}}}}) &&
                         request.digest_password == PASSWORD && request.digest_realm == SHELLY_ID && request.method == "POST",
                     "the only output request is a credentialed, complete, absolute fixed frame");
              expect(result.at("status") == "state_matched" && result.at("command_accepted") == true && result.at("was_on") == false &&
@@ -1662,11 +1662,11 @@ std::vector<Case> authored_cases()
          }}};
 }
 }  // namespace
-}  // namespace switchboard::test
+}  // namespace personal_automation_hub::test
 
 int main()
 {
-    const auto cases = switchboard::test::authored_cases();
+    const auto cases = personal_automation_hub::test::authored_cases();
     std::size_t failures = 0;
     for (const auto &[name, run] : cases)
     {

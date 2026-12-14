@@ -1,5 +1,5 @@
 # Finance connector settings. Paste what you need into your config.toml and add "finance" to
-# [switchboard] connectors. Everything here is synthetic: Example Credit Union does not exist.
+# [personal_automation_hub] connectors. Everything here is synthetic: Example Credit Union does not exist.
 # See docs/connectors/finance.md for what each part does.
 
 [connectors.finance]

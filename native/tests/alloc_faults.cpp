@@ -7,7 +7,7 @@
 // inside the C boundary and leave the runtime usable with a verifiable audit chain. Every buffer and runtime is
 // released, so LeakSanitizer (on with AddressSanitizer on Linux) can attribute leaks on error paths.
 //
-// SWITCHBOARD_ALLOC_FAULT_STRIDE (a positive integer, default 1) samples every Nth allocation in one-shot mode;
+// PERSONAL_AUTOMATION_HUB_ALLOC_FAULT_STRIDE (a positive integer, default 1) samples every Nth allocation in one-shot mode;
 // sticky mode always samples every 13th stride. Exit code 77 means the replacement did not reach the library.
 //
 // Allocations whose failure no caller could survive are never failed. nlohmann::json's noexcept destructor moves the
@@ -16,7 +16,7 @@
 // start state cannot be allocated. The failure moves to the next allocation outside those frames, which are found by
 // their mangled names in a backtrace; that needs the unoptimized Debug build in which this test runs.
 #include "support.hpp"
-#include "switchboard/switchboard.h"
+#include "personal_automation_hub/personal_automation_hub.h"
 
 #include <atomic>
 #include <cerrno>
@@ -234,13 +234,13 @@ void operator delete[](void *memory, std::align_val_t, const std::nothrow_t &) n
 
 namespace
 {
-using switchboard::Json;
-using switchboard::test::expect;
+using personal_automation_hub::Json;
+using personal_automation_hub::test::expect;
 
 constexpr std::int64_t LIMIT = 2000000;
 constexpr std::int64_t STICKY_FACTOR = 13;
-const std::string CALL = R"({"tool":"switchboard_status","arguments":{}})";
-const std::string RPC = R"({"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"switchboard_status","arguments":{},)"
+const std::string CALL = R"({"tool":"personal_automation_hub_status","arguments":{}})";
+const std::string RPC = R"({"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"personal_automation_hub_status","arguments":{},)"
                         R"("_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28"}}})";
 
 // A private state directory per attempt, created and removed while injection is disarmed.
@@ -253,7 +253,7 @@ public:
         static std::uint64_t sequence = 0;
         const auto tick = std::chrono::steady_clock::now().time_since_epoch().count();
         path = std::filesystem::temp_directory_path() /
-               ("switchboard-alloc-faults-" + std::to_string(getpid()) + "-" + std::to_string(tick) + "-" + std::to_string(sequence++));
+               ("personal-automation-hub-alloc-faults-" + std::to_string(getpid()) + "-" + std::to_string(tick) + "-" + std::to_string(sequence++));
         if (!std::filesystem::create_directory(path) || chmod(path.c_str(), 0700) != 0)
         {
             throw std::runtime_error("cannot create a private allocation-fault directory");
@@ -277,7 +277,7 @@ public:
 
 std::string inert(const Scratch &directory)
 {
-    return Json{{"switchboard", {{"connectors", Json::array()}, {"data_dir", directory.path.string()}}},
+    return Json{{"personal_automation_hub", {{"connectors", Json::array()}, {"data_dir", directory.path.string()}}},
                 {"connectors", Json::object()},
                 {"policy", {{"tools", Json::object()}}},
                 {"mcp", {{"expose", {"*"}}}}}
@@ -339,7 +339,7 @@ void check_result(const sb_status status, sb_buffer &output, const bool report_o
 
 std::int64_t stride()
 {
-    const char *raw = std::getenv("SWITCHBOARD_ALLOC_FAULT_STRIDE");
+    const char *raw = std::getenv("PERSONAL_AUTOMATION_HUB_ALLOC_FAULT_STRIDE");
     if (raw == nullptr || *raw == '\0')
     {
         return 1;
@@ -349,7 +349,7 @@ std::int64_t stride()
     const auto value = std::strtoll(raw, &end, 10);
     if (errno != 0 || end == raw || *end != '\0' || value < 1 || value > 1000000)
     {
-        throw std::runtime_error("SWITCHBOARD_ALLOC_FAULT_STRIDE must be a positive integer");
+        throw std::runtime_error("PERSONAL_AUTOMATION_HUB_ALLOC_FAULT_STRIDE must be a positive integer");
     }
     return value;
 }

@@ -8,8 +8,8 @@ import time
 
 import pytest
 
-from switchboard import execution
-from switchboard.execution import Lanes, deadline, lane_of
+from personal_automation_hub import execution
+from personal_automation_hub.execution import Lanes, deadline, lane_of
 
 
 class FakeMonotonic:

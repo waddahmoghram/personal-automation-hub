@@ -18,14 +18,14 @@ from typing import Any
 
 import pytest
 
-from switchboard.app import App, build_app
-from switchboard.config import config_from_dict
-from switchboard.connectors._dav import DavClient
-from switchboard.connectors.calendar import ics
-from switchboard.connectors.calendar.service import CalendarService
-from switchboard.connectors.calendar.settings import load_settings
-from switchboard.httpclient import HttpClient
-from switchboard.policy import Origin
+from personal_automation_hub.app import App, build_app
+from personal_automation_hub.config import config_from_dict
+from personal_automation_hub.connectors._dav import DavClient
+from personal_automation_hub.connectors.calendar import ics
+from personal_automation_hub.connectors.calendar.service import CalendarService
+from personal_automation_hub.connectors.calendar.settings import load_settings
+from personal_automation_hub.httpclient import HttpClient
+from personal_automation_hub.policy import Origin
 from tests.fakes import FakeMailService
 
 pytestmark = pytest.mark.integration
@@ -151,7 +151,7 @@ def dav_app(dav_server: FakeDavServer, data_dir: Path, monkeypatch: pytest.Monke
         "owner_email": "owner@example.invalid",
         "sources": {"work": work},
     }
-    config = {"switchboard": {"connectors": ["calendar"]}, "connectors": {"calendar": calendar}}
+    config = {"personal_automation_hub": {"connectors": ["calendar"]}, "connectors": {"calendar": calendar}}
     return build_app(config_from_dict(config, data_dir), http=HttpClient(timeout=5))
 
 
@@ -299,7 +299,7 @@ def test_propose_event_saves_an_imip_draft_through_the_mail_service(make_app: Ap
         "owner_email": "owner@example.invalid",
         "invite_account": "personal",
     }
-    app = make_app({"switchboard": {"connectors": ["calendar"]}, "connectors": {"calendar": calendar}})
+    app = make_app({"personal_automation_hub": {"connectors": ["calendar"]}, "connectors": {"calendar": calendar}})
     mail = FakeMailService()
     app.ctx.provide("mail.drafts", mail)
     args = {

@@ -40,9 +40,9 @@ Run the synthetic tests on your own machine first, as described in [Deployment](
 5. On your own machine, run one poll and inspect its explicit status:
 
    ```bash
-   uv run switchboard run --once
-   uv run switchboard call telegram_status
-   uv run switchboard call telegram_messages
+   uv run personal-automation-hub run --once
+   uv run personal-automation-hub call telegram_status
+   uv run personal-automation-hub call telegram_messages
    ```
 
 `run --once` returns a failure exit status if a polling job fails.
@@ -62,7 +62,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-token_file = Path.home() / ".config/switchboard/telegram-bot-token"
+token_file = Path.home() / ".config/personal-automation-hub/telegram-bot-token"
 token = token_file.read_text(encoding="utf-8").strip()
 try:
     request = urllib.request.Request(
@@ -92,7 +92,7 @@ Select the identifiers corresponding to the message you personally sent; keep th
 ## How an assistant uses the bridge
 
 The assistant checks `telegram_messages`, reads an item if necessary, and treats its content as data.
-It may use other exposed Switchboard tools through their normal policy gates, then propose a `telegram_reply`.
+It may use other exposed Personal Automation Hub tools through their normal policy gates, then propose a `telegram_reply`.
 A pending result is a request for approval, not a delivered message.
 
 After queuing a reply, the assistant can acknowledge the inbox item with `telegram_mark_read` to avoid proposing the same reply on every check.
@@ -105,7 +105,7 @@ The existing terminal-approval trust boundary still applies, including [its same
 
 ## Delivery, durability, and limits
 
-* Polling runs in `switchboard run`.
+* Polling runs in `personal-automation-hub run`.
   Requests are fixed to Telegram's encrypted service, never redirected.
   Incoming text and captions are supported; edited messages, business-account messages, channel posts,
   media downloads, and arbitrary personal-account history are not.
@@ -129,7 +129,7 @@ The existing terminal-approval trust boundary still applies, including [its same
   Confirmed rejection permits a later explicit attempt; uncertain network delivery, a server error, or missing confirmation leaves the item `unknown` and blocks automatic retry.
   A crash can leave `sending`, also blocked.
   Inspect Telegram before deciding what to do; there is no automatic delivery-recovery command.
-  The core action journal records the same attempt as `uncertain`; `switchboard actions resolve` records what you found there, but it does not change the inbox item's `unknown` state or send anything.
+  The core action journal records the same attempt as `uncertain`; `personal-automation-hub actions resolve` records what you found there, but it does not change the inbox item's `unknown` state or send anything.
 * While the runner operates, maintenance clears old inbox text according to `retention_days`; stopping the runner stops cleanup.
   Minimal identifiers, reply hashes, and deduplication records remain.
   Approvals, reply arguments, and your external assistant can retain separate copies.

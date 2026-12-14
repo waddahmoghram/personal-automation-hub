@@ -17,7 +17,7 @@ from email.message import EmailMessage
 from pathlib import Path
 from typing import Any
 
-from switchboard.connectors.mail.accounts import Account, parse_account
+from personal_automation_hub.connectors.mail.accounts import Account, parse_account
 
 FIXTURES = Path(__file__).resolve().parent
 _PARTIAL = re.compile(r"BODY\.PEEK\[\]<0\.(\d+)>")
@@ -34,7 +34,7 @@ def make_account(name: str = "personal", **overrides: Any) -> Account:
     table: dict[str, Any] = {
         "provider": "fastmail",
         "address": "alex@example.com",
-        "password": "env:SWITCHBOARD_TEST_MAIL_PASSWORD",
+        "password": "env:PERSONAL_AUTOMATION_HUB_TEST_MAIL_PASSWORD",
     }
     table.update(overrides)
     account, problems = parse_account(name, {key: value for key, value in table.items() if value is not None})

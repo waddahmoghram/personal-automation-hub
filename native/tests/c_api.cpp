@@ -1,5 +1,5 @@
 #include "support.hpp"
-#include "switchboard/switchboard.h"
+#include "personal_automation_hub/personal_automation_hub.h"
 
 #include <array>
 #include <cstdint>
@@ -7,13 +7,13 @@
 #include <string>
 #include <thread>
 
-using switchboard::Json;
-using switchboard::test::Directory;
-using switchboard::test::expect;
+using personal_automation_hub::Json;
+using personal_automation_hub::test::Directory;
+using personal_automation_hub::test::expect;
 
 namespace
 {
-const std::string STATUS_REQUEST = "{\"tool\":\"switchboard_status\",\"arguments\":{}}";
+const std::string STATUS_REQUEST = "{\"tool\":\"personal_automation_hub_status\",\"arguments\":{}}";
 
 const uint8_t *bytes(const std::string &text)
 {
@@ -90,10 +90,10 @@ void original_interface()
     expect(!take(output).empty(), "native C invalid configuration had no error report");
 
     Directory directory;
-    runtime = create(switchboard::test::configuration(directory, {}));
+    runtime = create(personal_automation_hub::test::configuration(directory, {}));
     expect(sb_runtime_catalog(runtime, &output) == SB_OK, "native C catalog failed");
     expect(sb_runtime_catalog(runtime, &output) == SB_INVALID_ARGUMENT, "native C overwrote an owned result");
-    expect(take(output).find("switchboard_status") != std::string::npos, "native C catalog lacks core tools");
+    expect(take(output).find("personal_automation_hub_status") != std::string::npos, "native C catalog lacks core tools");
 
     expect(sb_runtime_call(runtime, bytes(STATUS_REQUEST), STATUS_REQUEST.size(), SB_ASSISTANT, &output) == SB_OK, "native C core call failed");
     expect(take(output).find("\"python_required\":false") != std::string::npos, "native C call is not a standalone native engine");
@@ -120,14 +120,14 @@ void revision_and_layout()
 void core_outcomes()
 {
     Directory directory;
-    auto configuration = switchboard::test::configuration(directory, {});
+    auto configuration = personal_automation_hub::test::configuration(directory, {});
     configuration["policy"]["tools"] = {{"events_recent", {{"decision", "ask"}}}, {"jobs_status", {{"decision", "deny"}}}};
     auto *runtime = create(configuration);
 
     const auto read = call_outcome(runtime, STATUS_REQUEST);
     expect(read.status == SB_OK && read.outcome.status == SB_OUTCOME_OK && read.outcome.effect == SB_EFFECT_NONE && no_identifiers(read.outcome),
            "native C read outcome is not a plain report without effect");
-    expect(read.report.find("\"tool\":\"switchboard_status\"") != std::string::npos && read.report.find("\"action\"") == std::string::npos,
+    expect(read.report.find("\"tool\":\"personal_automation_hub_status\"") != std::string::npos && read.report.find("\"action\"") == std::string::npos,
            "native C read report differs or claims a journal entry");
 
     const auto pending = call_outcome(runtime, "{\"tool\":\"events_recent\",\"arguments\":{}}");
@@ -141,14 +141,14 @@ void core_outcomes()
     const std::string approval_id = pending.outcome.approval_id;
     expect(sb_runtime_approval(runtime, bytes(approval_id), approval_id.size(), &output) == SB_OK, "native C approval review failed");
     expect(sb_runtime_approval(runtime, bytes(approval_id), approval_id.size(), &output) == SB_INVALID_ARGUMENT, "native C overwrote an owned review");
-    const auto review = switchboard::parse_json(take(output));
+    const auto review = personal_automation_hub::parse_json(take(output));
     expect(review["id"] == approval_id && review["tool"] == "events_recent" && review["status"] == "pending" && review["args"] == Json::object(),
            "native C approval review lacks the exact stored arguments");
     // As with approve and deny, malformed and unknown identifiers are invalid reports, not interface failures.
     for (const std::string &unknown : {std::string("x"), std::string(32, '0')})
     {
         expect(sb_runtime_approval(runtime, bytes(unknown), unknown.size(), &output) == SB_OK, "native C approval review of an unknown id failed");
-        expect(switchboard::parse_json(take(output))["status"] == "invalid", "native C unknown approval was not an invalid report");
+        expect(personal_automation_hub::parse_json(take(output))["status"] == "invalid", "native C unknown approval was not an invalid report");
     }
     expect(sb_runtime_approval(runtime, nullptr, 1, &output) == SB_INVALID_ARGUMENT, "native C accepted an invalid approval pointer/count");
     take(output);
@@ -158,7 +158,7 @@ void core_outcomes()
     expect(sb_runtime_approval(runtime, bytes(approval_id), approval_id.size(), nullptr) == SB_INVALID_ARGUMENT, "native C accepted a missing review buffer");
     const std::string status_request = Json{{"tool", "approvals_status"}, {"arguments", {{"id", approval_id}}}}.dump();
     expect(sb_runtime_call(runtime, bytes(status_request), status_request.size(), SB_HUMAN, &output) == SB_OK, "native C approval status failed");
-    expect(switchboard::parse_json(take(output))["data"]["status"] == "pending", "native C approval review changed the approval");
+    expect(personal_automation_hub::parse_json(take(output))["data"]["status"] == "pending", "native C approval review changed the approval");
 
     const auto denied = call_outcome(runtime, "{\"tool\":\"jobs_status\",\"arguments\":{}}");
     expect(denied.status == SB_OK && denied.outcome.status == SB_OUTCOME_DENIED && denied.outcome.effect == SB_EFFECT_NONE && no_identifiers(denied.outcome),
@@ -180,7 +180,7 @@ void core_outcomes()
 void outcome_arguments()
 {
     Directory directory;
-    auto *runtime = create(switchboard::test::configuration(directory, {}));
+    auto *runtime = create(personal_automation_hub::test::configuration(directory, {}));
     const auto malformed = call_outcome(runtime, "{");
     const auto origin = call_outcome(runtime, STATUS_REQUEST, 99);
     const auto missing = call_outcome(nullptr, STATUS_REQUEST);
@@ -205,7 +205,7 @@ void outcome_arguments()
     expect(sb_runtime_call_outcome(runtime, bytes(STATUS_REQUEST), STATUS_REQUEST.size(), SB_ASSISTANT, &outcome, &report) == SB_INVALID_ARGUMENT,
            "native C overwrote an owned typed report");
     expect(report.data == owned && outcome.status == SB_OUTCOME_ERROR && outcome.effect == SB_EFFECT_NONE, "native C reuse refusal changed ownership");
-    expect(take(report).find("switchboard_status") != std::string::npos, "native C first typed report was lost");
+    expect(take(report).find("personal_automation_hub_status") != std::string::npos, "native C first typed report was lost");
     expect(sb_runtime_call_outcome(runtime, bytes(STATUS_REQUEST), STATUS_REQUEST.size(), SB_ASSISTANT, &outcome, &report) == SB_OK &&
                outcome.status == SB_OUTCOME_OK,
            "native C freed report buffer could not be reused");
@@ -217,7 +217,7 @@ void outcome_arguments()
 void journaled_outcomes()
 {
     Directory directory;
-    auto *runtime = create(switchboard::test::configuration(directory, {"tasks"}));
+    auto *runtime = create(personal_automation_hub::test::configuration(directory, {"tasks"}));
     const auto added = call_outcome(runtime, "{\"tool\":\"tasks_add\",\"arguments\":{\"title\":\"typed outcome\"}}");
     expect(added.status == SB_OK && added.outcome.status == SB_OUTCOME_OK, "native C local write failed");
     expect(added.outcome.effect == SB_EFFECT_RETURNED || added.outcome.effect == SB_EFFECT_CONFIRMED || added.outcome.effect == SB_EFFECT_UNCONFIRMED,
@@ -255,7 +255,7 @@ void journaled_outcomes()
 void operator_functions()
 {
     Directory directory;
-    auto *runtime = create(switchboard::test::configuration(directory, {}));
+    auto *runtime = create(personal_automation_hub::test::configuration(directory, {}));
     sb_buffer output{nullptr, 0};
 
     expect(sb_runtime_actions(runtime, nullptr, 0, &output) == SB_OK, "native C empty action filter failed");
@@ -290,7 +290,7 @@ void operator_functions()
     const auto kill_switch_state = [&]
     {
         expect(sb_runtime_call(runtime, bytes(STATUS_REQUEST), STATUS_REQUEST.size(), SB_HUMAN, &output) == SB_OK, "native C status call failed");
-        return switchboard::parse_json(take(output))["data"]["kill_switch"];
+        return personal_automation_hub::parse_json(take(output))["data"]["kill_switch"];
     };
     expect(sb_runtime_kill_switch(runtime, 1, &output) == SB_OK, "native C could not turn the kill switch on");
     take(output);
@@ -344,7 +344,7 @@ void cancellation()
 {
     sb_runtime_cancel(nullptr);
     Directory directory;
-    auto *runtime = create(switchboard::test::configuration(directory, {}));
+    auto *runtime = create(personal_automation_hub::test::configuration(directory, {}));
     sb_runtime_cancel(runtime);
     expect(call_outcome(runtime, STATUS_REQUEST).outcome.status == SB_OUTCOME_OK, "native C idle cancellation affected a later call");
 

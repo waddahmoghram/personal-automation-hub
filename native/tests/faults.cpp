@@ -3,10 +3,10 @@
 // A fault transport fails in every documented way (transport, byte limit, deadline and cancellation errors,
 // server errors, malformed, oversized, deeply nested and non-UTF-8 bodies, and an unexpected exception), and
 // storage is made unwritable, read-only, newer, corrupt or locked. Every fault must surface as a reported
-// outcome or a switchboard::Error (an error report through the C interface), never a crash; writes are never
+// outcome or a personal_automation_hub::Error (an error report through the C interface), never a crash; writes are never
 // repeated automatically; and the audit chain must still verify afterwards.
 #include "support.hpp"
-#include "switchboard/switchboard.h"
+#include "personal_automation_hub/personal_automation_hub.h"
 
 #include <array>
 #include <cstdint>
@@ -22,11 +22,11 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-using namespace switchboard;
-using switchboard::test::Directory;
-using switchboard::test::expect;
-using switchboard::test::expect_error_code;
-using switchboard::test::FakeHttp;
+using namespace personal_automation_hub;
+using personal_automation_hub::test::Directory;
+using personal_automation_hub::test::expect;
+using personal_automation_hub::test::expect_error_code;
+using personal_automation_hub::test::FakeHttp;
 
 namespace
 {
@@ -274,7 +274,7 @@ void unwritable_data_directory_is_refused()
     const auto locked = directory.path / "locked";
     expect(std::filesystem::create_directory(locked) && chmod(locked.c_str(), 0500) == 0, "cannot arrange an unwritable parent directory");
     auto configuration = test::configuration(directory, {});
-    configuration["switchboard"]["data_dir"] = (locked / "state").string();
+    configuration["personal_automation_hub"]["data_dir"] = (locked / "state").string();
     expect_native_error(
         [&]
         {
@@ -296,7 +296,7 @@ void read_only_reopen_is_refused_then_recovers()
     const auto configuration = test::configuration(directory, {});
     {
         Runtime runtime(configuration, std::make_unique<FakeHttp>());
-        expect(runtime.call("switchboard_status", Json::object()).value("status", "") == "ok", "the initial runtime did not work");
+        expect(runtime.call("personal_automation_hub_status", Json::object()).value("status", "") == "ok", "the initial runtime did not work");
     }
     const auto state = directory.path / "native-state.sqlite3";
     expect(chmod(state.c_str(), 0400) == 0, "cannot make the state file read-only");
@@ -361,14 +361,14 @@ void locked_database_is_reported_then_recovers()
     Directory directory;
     const auto configuration = test::configuration(directory, {});
     Runtime runtime(configuration, std::make_unique<FakeHttp>());
-    expect(runtime.call("switchboard_status", Json::object()).value("status", "") == "ok", "the initial call failed");
+    expect(runtime.call("personal_automation_hub_status", Json::object()).value("status", "") == "ok", "the initial call failed");
     {
         Database blocker(directory.path / "native-state.sqlite3");
         blocker.begin();
         bool reported = false;
         try
         {
-            reported = runtime.call("switchboard_status", Json::object()).value("status", "") == "error";
+            reported = runtime.call("personal_automation_hub_status", Json::object()).value("status", "") == "error";
         }
         catch (const Error &error)
         {
@@ -377,7 +377,7 @@ void locked_database_is_reported_then_recovers()
         blocker.rollback();
         expect(reported, "a locked database was not reported as an error");
     }
-    expect(runtime.call("switchboard_status", Json::object()).value("status", "") == "ok", "the runtime did not recover after the lock was released");
+    expect(runtime.call("personal_automation_hub_status", Json::object()).value("status", "") == "ok", "the runtime did not recover after the lock was released");
     expect(chain_matches(runtime), "the audit chain did not verify after a lock timeout");
 }
 
@@ -388,7 +388,7 @@ void locked_database_is_reported_through_the_c_interface()
     sb_runtime *runtime = nullptr;
     sb_buffer output{nullptr, 0};
     expect(sb_runtime_create(bytes(text), text.size(), &runtime, &output) == SB_OK && runtime != nullptr, "the C runtime could not be created");
-    const std::string request = "{\"tool\":\"switchboard_status\",\"arguments\":{}}";
+    const std::string request = "{\"tool\":\"personal_automation_hub_status\",\"arguments\":{}}";
     sb_status status = SB_OK;
     std::string body;
     {

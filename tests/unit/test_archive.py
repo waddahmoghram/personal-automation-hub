@@ -10,8 +10,8 @@ from pathlib import Path
 
 import pytest
 
-from switchboard.connectors import _archive
-from switchboard.connectors._archive import (
+from personal_automation_hub.connectors import _archive
+from personal_automation_hub.connectors._archive import (
     ArchiveRecord,
     ArchiveStore,
     ImportFormatError,
@@ -19,8 +19,8 @@ from switchboard.connectors._archive import (
     read_import_file,
     zip_members,
 )
-from switchboard.db import transaction
-from switchboard.errors import ToolError
+from personal_automation_hub.db import transaction
+from personal_automation_hub.errors import ToolError
 from tests.conftest import AppFactory
 
 

@@ -8,12 +8,12 @@ from pathlib import Path
 
 import pytest
 
-import switchboard.connectors.whatsapp.service as whatsapp_service
-from switchboard.connectors.whatsapp import MIGRATIONS, doctor, register
-from switchboard.connectors.whatsapp.service import WhatsAppArchive
-from switchboard.connectors.whatsapp.settings import Settings
-from switchboard.errors import ToolError
-from switchboard.policy import Tier
+import personal_automation_hub.connectors.whatsapp.service as whatsapp_service
+from personal_automation_hub.connectors.whatsapp import MIGRATIONS, doctor, register
+from personal_automation_hub.connectors.whatsapp.service import WhatsAppArchive
+from personal_automation_hub.connectors.whatsapp.settings import Settings
+from personal_automation_hub.errors import ToolError
+from personal_automation_hub.policy import Tier
 from tests.conftest import AppFactory
 from tests.fakes import FakeHttp
 

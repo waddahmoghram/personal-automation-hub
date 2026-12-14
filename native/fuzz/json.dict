@@ -59,7 +59,7 @@
 "\"maxProperties\""
 "\"minimum\""
 "\"maximum\""
-"\"switchboard_status\""
+"\"personal_automation_hub_status\""
 "\"approvals_status\""
 "\"events_recent\""
 "\"audit_verify\""

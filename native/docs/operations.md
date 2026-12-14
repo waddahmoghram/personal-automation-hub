@@ -88,17 +88,17 @@ Reconciling records a human decision; it never repeats, reverses or verifies the
 A reconcile request sweeps first, so an attempt abandoned past its deadline can be reconciled without waiting for a tick.
 
 Assistants can read the journal through the read tool `actions_recent` (`state` and `limit` 1-100), which omits arguments and owners and reports open counts.
-`switchboard_status` also reports `open_actions` and the `schema_version`.
+`personal_automation_hub_status` also reports `open_actions` and the `schema_version`.
 The operator view (`Runtime::actions`) accepts `{"state"?, "limit"?}` (limit 1-100, default 20) or `{"id"}`; a single entry includes its stored arguments and owner.
 
 ## Deadlines and cancellation
 
 | Setting                            | Range   | Default | Meaning                                                  |
 | ---------------------------------- | ------- | ------- | -------------------------------------------------------- |
-| `switchboard.tool_timeout_seconds` | 5-3600  | 120     | Deadline for one tool execution, including approved ones |
-| `switchboard.job_timeout_seconds`  | 5-3600  | 300     | Deadline for one polling-job run                         |
-| `switchboard.tick_budget_seconds`  | 30-3600 | 600     | Native only: time within which a tick starts due jobs    |
-| `switchboard.job_workers`          | -       | -       | Python only; the native engine refuses it                |
+| `personal_automation_hub.tool_timeout_seconds` | 5-3600  | 120     | Deadline for one tool execution, including approved ones |
+| `personal_automation_hub.job_timeout_seconds`  | 5-3600  | 300     | Deadline for one polling-job run                         |
+| `personal_automation_hub.tick_budget_seconds`  | 30-3600 | 600     | Native only: time within which a tick starts due jobs    |
+| `personal_automation_hub.job_workers`          | -       | -       | Python only; the native engine refuses it                |
 
 An attempt's `deadline_at` is its start plus `tool_timeout_seconds` on the runtime clock.
 The runtime installs per-thread execution limits around every handler and polling job, so adapters do not pass them explicitly; `current_execution_limits()` returns them.
@@ -208,7 +208,7 @@ Records after the newest anchor can still be cut without a trace, and whoever ca
 
 | Manifest field   | Meaning                                                          |
 | ---------------- | ---------------------------------------------------------------- |
-| `format`         | `switchboard-native-backup`                                      |
+| `format`         | `personal-automation-hub-native-backup`                                      |
 | `format_version` | 1                                                                |
 | `engine`         | `cpp-native`                                                     |
 | `engine_version` | Engine version that wrote the copy                               |
@@ -245,8 +245,8 @@ An applied purge writes a `state.purge` audit record with its counts.
 | Call history used by the hourly budget (`native_calls`)                               | `now - tool_calls_days`                                    | `retention.tool_calls_days` (30)        |
 | Approvals `executed`, `failed`, `denied`, `expired`, and `pending` past expiry        | `now - approvals_days` (creation time)                     | `retention.approvals_days` (90)         |
 | Journal entries `succeeded`, `failed`, `reconciled_applied`, `reconciled_not_applied` | `now - actions_days` (resolution, else finish, else start) | `retention.actions_days` (180)          |
-| Events without a deduplication key                                                    | `now - event_retention_days`                               | `switchboard.event_retention_days` (14) |
-| Events with a deduplication key (payload replaced by `{}`, key kept)                  | `now - event_retention_days`                               | `switchboard.event_retention_days` (14) |
+| Events without a deduplication key                                                    | `now - event_retention_days`                               | `personal_automation_hub.event_retention_days` (14) |
+| Events with a deduplication key (payload replaced by `{}`, key kept)                  | `now - event_retention_days`                               | `personal_automation_hub.event_retention_days` (14) |
 
 Never purged: `in_flight` and `uncertain` journal entries, `running` approvals (interrupted executions that need manual inspection), unexpired `pending` approvals, and the audit chain.
 Native retention covers only these core tables; connector data such as local tasks and monitoring snapshots is unaffected, and `retention.connectors` is Python-only and refused.
@@ -305,9 +305,9 @@ Jobs added through `Context::add_job` follow the runner rules above.
 The operator methods `actions`, `reconcile`, `kill_switch`, `backup`, `purge` and the static `verify_backup` return JSON reports with a `status`; invalid operator input returns an `invalid` report rather than raising.
 `approval` instead returns the approval record itself, whose `status` is the approval state (`pending`, `running`, `executed`, `failed`, `denied` or `expired`), with parsed `args` and `result` and rendered times; it raises `Error` with code `invalid` for a malformed or unknown identifier.
 `cancel` returns nothing.
-Storage failures raise `switchboard::Error`.
+Storage failures raise `personal_automation_hub::Error`.
 The C application binary interface exposes the same operations; see [C/Rust interface ownership and error semantics](./bindings.md).
-The header [native.hpp](../include/switchboard/native.hpp) also provides `STATE_SCHEMA_VERSION`, `DatabaseMode::read_only`, `Database::backup_to`, `sha256_file`, `write_private_file`, and the runner fields of `Job`.
+The header [native.hpp](../include/personal_automation_hub/native.hpp) also provides `STATE_SCHEMA_VERSION`, `DatabaseMode::read_only`, `Database::backup_to`, `sha256_file`, `write_private_file`, and the runner fields of `Job`.
 
 ## Validation status
 

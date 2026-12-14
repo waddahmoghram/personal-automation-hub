@@ -13,10 +13,10 @@ from typing import Any
 
 import pytest
 
-from switchboard.app import App
-from switchboard.connectors.finance.runtime import FinanceRuntime
-from switchboard.policy import Origin, Tier
-from switchboard.tools import Tool
+from personal_automation_hub.app import App
+from personal_automation_hub.connectors.finance.runtime import FinanceRuntime
+from personal_automation_hub.policy import Origin, Tier
+from personal_automation_hub.tools import Tool
 
 pytestmark = pytest.mark.integration
 
@@ -26,7 +26,7 @@ FULL_NUMBERS = ("000123456789", "4000000000004321")
 
 def finance_config(inbox: Path) -> dict[str, Any]:
     return {
-        "switchboard": {"connectors": ["finance"]},
+        "personal_automation_hub": {"connectors": ["finance"]},
         "connectors": {
             "finance": {
                 "import_dir": str(inbox),
@@ -268,7 +268,7 @@ def test_an_unexpected_failure_leaves_the_file_and_imports_the_rest(
     shutil.copy(FIXTURES / "example_cu_checking.ofx", inbox / "b_checking.ofx")
     app = make_app(finance_config(inbox))
     original = FinanceRuntime.import_bytes
-    caplog.set_level("DEBUG", logger="switchboard.connectors.finance.runtime")
+    caplog.set_level("DEBUG", logger="personal_automation_hub.connectors.finance.runtime")
 
     def locked_once(self: FinanceRuntime, name: str, raw: bytes, **kwargs: Any) -> Any:
         if name == "a_locked.qfx":

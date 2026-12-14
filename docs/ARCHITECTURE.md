@@ -1,6 +1,6 @@
 # Architecture
 
-Switchboard is a self-hosted program that gives artificial intelligence (AI) assistants guarded access to your own accounts:
+Personal Automation Hub is a self-hosted program that gives artificial intelligence (AI) assistants guarded access to your own accounts:
 mail, calendars, contacts, bank data, orders, notifications, inbound webhooks, and home devices.
 It replaces paid intermediaries (aggregators such as Plaid, automation services such as Zapier) with code you can read, running on a machine you control.
 The fuller Python reference uses only its standard library; the separate C++20 native backend uses established transport, database, structured-data and cryptographic libraries.
@@ -43,14 +43,14 @@ flowchart LR
     classDef caution fill:#FFE3A3,color:#332100,stroke:#805400,stroke-width:2px
     classDef neutral fill:#DCE3EA,color:#17212B,stroke:#465563,stroke-width:2px
 
-    subgraph OUTSIDE["Outside Switchboard"]
+    subgraph OUTSIDE["Outside Personal Automation Hub"]
         ASSISTANT("AI assistant client"):::external
         PROVIDERS("Account providers,<br/>Home Assistant and local devices"):::external
         SENDERS("Webhook senders"):::external
         FILES("Exports, private notes,<br/>and backup reports"):::external
     end
 
-    subgraph SWITCHBOARD["Switchboard processes (your machine)"]
+    subgraph PERSONAL_AUTOMATION_HUB["Personal Automation Hub processes (your machine)"]
         MCP["MCP server<br/>stdio, no listener"]:::active
         BROKER["Broker, optional<br/>separate assistant and<br/>operator sockets"]:::active
         CLI["Command line<br/>you, approvals"]:::active
@@ -79,7 +79,7 @@ flowchart LR
     CONNECTORS -->|"events"| STORE
 ```
 
-Legend: tan nodes are external to Switchboard, blue nodes are its entry points and connectors, the yellow hexagon is the gate every tool call passes, and gray cylinders are local storage in a directory only you can read (mode 700).
+Legend: tan nodes are external to Personal Automation Hub, blue nodes are its entry points and connectors, the yellow hexagon is the gate every tool call passes, and gray cylinders are local storage in a directory only you can read (mode 700).
 The dotted edge is the optional broker path described in [Isolation](./ISOLATION.md).
 The diagram was written for Markdown previews with Mermaid support; it has not been visually checked in every renderer.
 
@@ -171,7 +171,7 @@ The optional broker moves that boundary to separate operating-system accounts; s
 ## Event-driven automation
 
 Polling jobs and the webhook receiver write events to SQLite (`mail.received`, `webhook.received`, …).
-The runner (`switchboard run`) delivers each event first to connector subscribers, which may derive new events (a bank alert email becomes `finance.transaction`), then to your `[[rules]]`.
+The runner (`personal-automation-hub run`) delivers each event first to connector subscribers, which may derive new events (a bank alert email becomes `finance.transaction`), then to your `[[rules]]`.
 Rule actions are tool calls with origin `rule`, so they meet the same policy: a rule can notify you freely but cannot send mail to someone else without your approval unless you configure that explicitly.
 
 Polling and connector-to-connector service calls do not each pass through the dispatcher.
@@ -180,7 +180,7 @@ The kill switch blocks non-read tool calls, not the scheduler, read-side network
 
 Queued events survive restarts, but subscriber and rule effects are not one transaction.
 A crash can repeat earlier effects, and a handler exception is recorded without automatic retry.
-Inspect processing failures with `switchboard events --failed`; tool error outcomes returned to rules are visible as `rule.fired` audit records.
+Inspect processing failures with `personal-automation-hub events --failed`; tool error outcomes returned to rules are visible as `rule.fired` audit records.
 There is no exactly-once or automatic recovery guarantee.
 
 Source adapters can enqueue an event inside their own database transaction with `ctx.events.emit(..., connection=conn)`.
@@ -200,7 +200,7 @@ It does not: these are ordered dispatches, not a workflow with dependencies.
 Use "send requested" when that is all the observed status establishes, or check the approval's final result after the user acts.
 Approval executes the stored tool request; it does not automatically resume a dependent workflow.
 
-Inspect `RuleEngine.__call__` in [rules.py](../src/switchboard/rules.py), `CallOutcome.is_error` and `Dispatcher.approve` in [tools.py](../src/switchboard/tools.py), and the pending-action case in [test_core_rules.py](../tests/unit/test_core_rules.py).
+Inspect `RuleEngine.__call__` in [rules.py](../src/personal_automation_hub/rules.py), `CallOutcome.is_error` and `Dispatcher.approve` in [tools.py](../src/personal_automation_hub/tools.py), and the pending-action case in [test_core_rules.py](../tests/unit/test_core_rules.py).
 This is a source-derived explanation.
 No mail was sent to establish this example.
 
@@ -247,9 +247,9 @@ Already queued events cannot be withdrawn by a later completion, cancellation or
 
 | Boundary                      | Threat                                                                        | Control                                                                                        |
 | ----------------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Assistant to Switchboard      | Prompt injection makes the assistant request harmful actions                  | Tiers, approvals with bound arguments, allowlists, rate limits, exposure list, audit           |
+| Assistant to Personal Automation Hub      | Prompt injection makes the assistant request harmful actions                  | Tiers, approvals with bound arguments, allowlists, rate limits, exposure list, audit           |
 | External content to assistant | Emails and pages contain instructions                                         | Content is returned as data marked untrusted; nothing in content can choose a tool             |
-| Switchboard to providers      | Credential theft or misuse                                                    | Secret references and encrypted transport; credential forwarding limited to trusted origins    |
+| Personal Automation Hub to providers      | Credential theft or misuse                                                    | Secret references and encrypted transport; credential forwarding limited to trusted origins    |
 | Web pages to your network     | A watched page redirects to an internal address (server-side request forgery) | Per-hop vetting, pinned public addresses, no proxy, certificate hostname checks                |
 | Internet to webhook receiver  | Forged or replayed notifications                                              | Loopback bind, your own tunnel, signatures, timestamps, replay cache, size limits              |
 | Local disk                    | Other users reading data                                                      | Mode 700 data directory, mode 600 files, owner checks on secret files                          |
@@ -258,7 +258,7 @@ Already queued events cannot be withdrawn by a later completion, cancellation or
 | Your own mistakes             | A bad rule or approval                                                        | Kill switch, deny rules that override approvals, approval expiry, audit verification           |
 
 The audit log is tamper-evident, not tamper-proof: anyone who can rewrite the whole file can recompute the chain.
-Interior deletions can break the chain; records cut from its end are detected only up to an [anchor](./DATA_LIFECYCLE.md#audit-anchors) kept where Switchboard cannot write.
+Interior deletions can break the chain; records cut from its end are detected only up to an [anchor](./DATA_LIFECYCLE.md#audit-anchors) kept where Personal Automation Hub cannot write.
 Audit records, approval arguments, and results can contain personal data; redacting credential-like keys and secret-shaped text is not universal content redaction, and [`[audit] hash_only`](./DATA_LIFECYCLE.md#what-audit-records-keep) keeps named message fields only as a length and hash.
 
 ## Connectors

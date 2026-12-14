@@ -8,10 +8,10 @@ from typing import Any
 
 import pytest
 
-from switchboard.app import App
-from switchboard.connectors.contacts.service import search
-from switchboard.errors import ConfigError
-from switchboard.policy import Origin, Tier
+from personal_automation_hub.app import App
+from personal_automation_hub.connectors.contacts.service import search
+from personal_automation_hub.errors import ConfigError
+from personal_automation_hub.policy import Origin, Tier
 
 AppFactory = Callable[..., App]
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "contacts"
@@ -74,7 +74,7 @@ def test_results_are_minimal_and_limited() -> None:
 
 def _config(path: Path) -> dict[str, Any]:
     return {
-        "switchboard": {"connectors": ["contacts"]},
+        "personal_automation_hub": {"connectors": ["contacts"]},
         "connectors": {"contacts": {"sources": {"phone": {"type": "vcf_file", "path": str(path)}}}},
     }
 
@@ -137,7 +137,7 @@ def test_invalid_sources_are_rejected_at_startup(
     make_app: AppFactory, source: dict[str, Any], message: str
 ) -> None:
     config = {
-        "switchboard": {"connectors": ["contacts"]},
+        "personal_automation_hub": {"connectors": ["contacts"]},
         "connectors": {"contacts": {"sources": {"bad": source}}},
     }
     with pytest.raises(ConfigError, match=message):

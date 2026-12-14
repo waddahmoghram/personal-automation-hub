@@ -15,8 +15,8 @@ from typing import Any
 
 import pytest
 
-from switchboard.jsonschema import check_schema, validate
-from switchboard.util import canonical_json, json_equal, json_loads
+from personal_automation_hub.jsonschema import check_schema, validate
+from personal_automation_hub.util import canonical_json, json_equal, json_loads
 from tests.fuzz.mutation import SAFE_PATTERNS, generator, iterations, json_value, pattern, text
 
 pytestmark = pytest.mark.fuzz
@@ -52,7 +52,7 @@ SIZE_KEYWORDS = ("minLength", "maxLength", "minItems", "maxItems", "minPropertie
 JUNK: tuple[Any, ...] = (None, True, 0, -1, 2.5, float("nan"), float("inf"), "", "string", [], ["string"], {})
 EXAMPLES = {
     "^[0-9a-f]{8}$": "0123abcd",
-    "^[a-z][a-z0-9_]{0,63}$": "switchboard_status",
+    "^[a-z][a-z0-9_]{0,63}$": "personal_automation_hub_status",
     "^[0-9]{4}-[0-9]{2}-[0-9]{2}$": "2026-11-11",
     "^[A-Z]{3}$": "USD",
     "x": "box",

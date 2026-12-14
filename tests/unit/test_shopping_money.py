@@ -6,7 +6,7 @@ from decimal import Decimal
 
 import pytest
 
-from switchboard.connectors.shopping.money import currency_hint, normalize_currency, parse_price, price_text
+from personal_automation_hub.connectors.shopping.money import currency_hint, normalize_currency, parse_price, price_text
 
 
 @pytest.mark.parametrize(

@@ -11,10 +11,10 @@ from typing import Any
 
 import pytest
 
-from switchboard.connectors import contacts
-from switchboard.connectors.contacts.service import ContactsService
-from switchboard.connectors.contacts.settings import load_settings
-from switchboard.errors import ConfigError
+from personal_automation_hub.connectors import contacts
+from personal_automation_hub.connectors.contacts.service import ContactsService
+from personal_automation_hub.connectors.contacts.settings import load_settings
+from personal_automation_hub.errors import ConfigError
 from tests.conftest import AppFactory
 from tests.fakes import FakeHttp
 
@@ -30,7 +30,7 @@ CARDDAV = {
 
 def _config(sources: dict[str, Any] | None = None, **extra: Any) -> dict[str, Any]:
     table = {"sources": sources or {}, **extra}
-    return {"switchboard": {"connectors": ["contacts"]}, "connectors": {"contacts": table}}
+    return {"personal_automation_hub": {"connectors": ["contacts"]}, "connectors": {"contacts": table}}
 
 
 def test_a_healthy_configuration_has_no_problems_and_calls_no_server(
@@ -127,6 +127,6 @@ def test_doctor_reports_an_invalid_table_as_start_up_would(
     problems = contacts.doctor(make_app({"connectors": {"contacts": table}}).ctx)
 
     with pytest.raises(ConfigError) as raised:
-        make_app({"switchboard": {"connectors": ["contacts"]}, "connectors": {"contacts": table}})
+        make_app({"personal_automation_hub": {"connectors": ["contacts"]}, "connectors": {"contacts": table}})
     assert problems == [str(raised.value)]
     assert message in problems[0]

@@ -12,10 +12,10 @@
 #include <cstdint>
 #include <string>
 
-using switchboard::Error;
-using switchboard::Json;
-using switchboard::fuzz::check;
-using switchboard::fuzz::fail;
+using personal_automation_hub::Error;
+using personal_automation_hub::Json;
+using personal_automation_hub::fuzz::check;
+using personal_automation_hub::fuzz::fail;
 
 namespace
 {
@@ -43,7 +43,7 @@ bool validates(const Json &value, const Json &schema)
 {
     try
     {
-        switchboard::validate(value, schema);
+        personal_automation_hub::validate(value, schema);
         return true;
     }
     catch (const Error &error)
@@ -59,7 +59,7 @@ void check_pair(const Json &value, const Json &schema)
     check(validates(value, schema) == accepted, "validation is not deterministic");
     if (accepted)
     {
-        const auto again = switchboard::fuzz::parsed(value.dump());
+        const auto again = personal_automation_hub::fuzz::parsed(value.dump());
         check(again.has_value() && validates(*again, schema), "a valid value stopped validating after a round trip");
     }
 }
@@ -67,13 +67,13 @@ void check_pair(const Json &value, const Json &schema)
 Json engine_schema(const std::uint8_t selector)
 {
     const std::array<Json, 4> schemas = {
-        switchboard::object_schema({{"id", {{"type", "string"}, {"pattern", "^[0-9a-f]{32}$"}, {"maxLength", 32}}}}, {"id"}),
-        switchboard::object_schema({{"name", {{"type", "string"}, {"pattern", "^[a-z][a-z0-9_]{0,63}$"}, {"maxLength", 64}}},
+        personal_automation_hub::object_schema({{"id", {{"type", "string"}, {"pattern", "^[0-9a-f]{32}$"}, {"maxLength", 32}}}}, {"id"}),
+        personal_automation_hub::object_schema({{"name", {{"type", "string"}, {"pattern", "^[a-z][a-z0-9_]{0,63}$"}, {"maxLength", 64}}},
                                     {"limit", {{"type", "integer"}, {"minimum", 1}, {"maximum", 100}}}},
                                    {"name"}),
-        switchboard::object_schema({{"day", {{"type", "string"}, {"pattern", "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}, {"maxLength", 10}}},
+        personal_automation_hub::object_schema({{"day", {{"type", "string"}, {"pattern", "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}, {"maxLength", 10}}},
                                     {"tags", {{"type", "array"}, {"maxItems", 8}, {"items", {{"type", "string"}, {"maxLength", 32}}}}}}),
-        switchboard::object_schema({{"mode", {{"type", "string"}, {"enum", Json::array({"on", "off"})}}},
+        personal_automation_hub::object_schema({{"mode", {{"type", "string"}, {"enum", Json::array({"on", "off"})}}},
                                     {"level", {{"type", "number"}, {"minimum", 0}, {"maximum", 1}}},
                                     {"note", {{"type", {"string", "null"}}, {"maxLength", 500}}}},
                                    {"mode"})};
@@ -88,19 +88,19 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t *data, const std::size_
         return 0;
     }
     const auto selector = data[0];
-    const auto input = switchboard::fuzz::text(data + 1, size - 1);
+    const auto input = personal_automation_hub::fuzz::text(data + 1, size - 1);
     if ((selector & 1U) != 0)
     {
         const auto schema = engine_schema(data[1]);
         try
         {
-            switchboard::check_schema(schema);
+            personal_automation_hub::check_schema(schema);
         }
         catch (const Error &)
         {
             fail("a fixed engine-style schema was rejected");
         }
-        if (const auto value = switchboard::fuzz::parsed(input.substr(1)))
+        if (const auto value = personal_automation_hub::fuzz::parsed(input.substr(1)))
         {
             check_pair(*value, schema);
         }
@@ -111,15 +111,15 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t *data, const std::size_
     {
         return 0;
     }
-    auto schema = switchboard::fuzz::parsed(input.substr(0, newline));
-    const auto value = switchboard::fuzz::parsed(input.substr(newline + 1));
+    auto schema = personal_automation_hub::fuzz::parsed(input.substr(0, newline));
+    const auto value = personal_automation_hub::fuzz::parsed(input.substr(newline + 1));
     if (!schema)
     {
         return 0;
     }
     try
     {
-        switchboard::check_schema(*schema);
+        personal_automation_hub::check_schema(*schema);
     }
     catch (const Error &error)
     {
@@ -129,7 +129,7 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t *data, const std::size_
     strip_patterns(*schema);
     try
     {
-        switchboard::check_schema(*schema);
+        personal_automation_hub::check_schema(*schema);
     }
     catch (const Error &)
     {

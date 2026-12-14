@@ -1,12 +1,12 @@
 {
-  "switchboard": {
+  "personal_automation_hub": {
     "connectors": ["home"],
-    "data_dir": "~/.local/share/switchboard-native-home-example"
+    "data_dir": "~/.local/share/personal-automation-hub-native-home-example"
   },
   "connectors": {
     "home": {
       "base_url": "https://homeassistant.example.net:8123",
-      "token": "file:~/.config/switchboard-native/secrets/home-assistant",
+      "token": "file:~/.config/personal-automation-hub-native/secrets/home-assistant",
       "allow_http": false,
       "expose": [
         "light.living_lamp",

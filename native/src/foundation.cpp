@@ -1,4 +1,4 @@
-#include "switchboard/native.hpp"
+#include "personal_automation_hub/native.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -22,7 +22,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-namespace switchboard
+namespace personal_automation_hub
 {
 namespace
 {
@@ -1425,4 +1425,4 @@ void write_private_file(const std::filesystem::path &root, const std::string &fi
         throw Error("filesystem", "native private output could not be synchronized to storage");
     }
 }
-}  // namespace switchboard
+}  // namespace personal_automation_hub

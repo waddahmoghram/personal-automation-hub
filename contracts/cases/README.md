@@ -19,13 +19,13 @@ Files use JavaScript Object Notation (JSON), duplicate object keys are refused, 
 
 | Key                 | Meaning                                                                         |
 | ------------------- | ------------------------------------------------------------------------------- |
-| `format`            | `switchboard-contract-cases`                                                    |
+| `format`            | `personal-automation-hub-contract-cases`                                                    |
 | `version`           | Fixture format version, currently `1`; runners refuse versions they do not know |
 | `contract_revision` | Contract revision the cases demonstrate, currently `2`                          |
 | `area`, `summary`   | Description only                                                                |
 | `cases`             | Cases, each with a file-unique `id`, a `summary` and `steps`                    |
 
-A case may add `config`, the configuration both engines accept: `switchboard.connectors` (only `tasks` is shared), `policy.tools.<name or glob>` with `decision` and `max_per_hour` (1 or more), and `mcp.expose`.
+A case may add `config`, the configuration both engines accept: `personal_automation_hub.connectors` (only `tasks` is shared), `policy.tools.<name or glob>` with `decision` and `max_per_hour` (1 or more), and `mcp.expose`.
 Each runner adds its own private temporary data directory.
 Every engine starts with the synthetic tools registered.
 

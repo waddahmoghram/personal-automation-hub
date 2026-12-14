@@ -528,7 +528,7 @@ wheels = [
 ]
 
 [[package]]
-name = "switchboard"
+name = "personal-automation-hub"
 version = "0.1.0"
 source = { editable = "." }
 

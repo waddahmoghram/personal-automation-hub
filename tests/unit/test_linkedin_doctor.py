@@ -11,8 +11,8 @@ from typing import Any
 
 import pytest
 
-from switchboard.connectors import linkedin
-from switchboard.errors import ConfigError
+from personal_automation_hub.connectors import linkedin
+from personal_automation_hub.errors import ConfigError
 from tests.conftest import AppFactory
 from tests.fakes import FakeHttp
 
@@ -27,7 +27,7 @@ NOT_PRIVATE = "the import folder must be a real directory you own with mode 700"
 
 
 def _config(**table: Any) -> dict[str, Any]:
-    return {"switchboard": {"connectors": ["linkedin"]}, "connectors": {"linkedin": table}}
+    return {"personal_automation_hub": {"connectors": ["linkedin"]}, "connectors": {"linkedin": table}}
 
 
 def _private_folder(path: Path) -> Path:

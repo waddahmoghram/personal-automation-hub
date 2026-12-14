@@ -19,16 +19,16 @@ from typing import Any, NoReturn
 
 import pytest
 
-from switchboard import secrets
-from switchboard.app import KNOWN_CONNECTORS, App, build_app
-from switchboard.config import config_from_dict
-from switchboard.errors import ConfigError
-from switchboard.jsonschema import check_schema
-from switchboard.mcp_server import describe_tool
-from switchboard.policy import Tier
+from personal_automation_hub import secrets
+from personal_automation_hub.app import KNOWN_CONNECTORS, App, build_app
+from personal_automation_hub.config import config_from_dict
+from personal_automation_hub.errors import ConfigError
+from personal_automation_hub.jsonschema import check_schema
+from personal_automation_hub.mcp_server import describe_tool
+from personal_automation_hub.policy import Tier
 from tests.fakes import FakeHttp
 
-SECRET_ENV = "SWITCHBOARD_TEST_STARTUP_SECRET"
+SECRET_ENV = "PERSONAL_AUTOMATION_HUB_TEST_STARTUP_SECRET"
 SECRET = f"env:{SECRET_ENV}"
 CANARY = "canary-value-that-must-never-be-printed"
 CONNECTORS = sorted(KNOWN_CONNECTORS)
@@ -177,7 +177,7 @@ def baseline(tmp_path_factory: pytest.TempPathFactory) -> Baseline:
 
 
 def start(names: list[str], tables: Mapping[str, Any], data_dir: Path, http: FakeHttp) -> App:
-    data = {"switchboard": {"connectors": names}, "connectors": dict(tables)}
+    data = {"personal_automation_hub": {"connectors": names}, "connectors": dict(tables)}
     return build_app(config_from_dict(data, data_dir), http=http)
 
 

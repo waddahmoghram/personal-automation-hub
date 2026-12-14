@@ -7,10 +7,10 @@ from decimal import Decimal
 
 import pytest
 
-from switchboard.app import App
-from switchboard.connectors.shopping import store
-from switchboard.connectors.shopping.prices import run_price_checks
-from switchboard.connectors.shopping.robots import (
+from personal_automation_hub.app import App
+from personal_automation_hub.connectors.shopping import store
+from personal_automation_hub.connectors.shopping.prices import run_price_checks
+from personal_automation_hub.connectors.shopping.robots import (
     is_allowed,
     matches,
     parse_retry_after,
@@ -18,7 +18,7 @@ from switchboard.connectors.shopping.robots import (
     robots_url,
     rules_for,
 )
-from switchboard.connectors.shopping.settings import Settings
+from personal_automation_hub.connectors.shopping.settings import Settings
 from tests.conftest import AppFactory
 from tests.fakes import FakeHttp
 
@@ -32,7 +32,7 @@ PAGE = (
     '{"@type": "Product", "name": "Trail Pack 38L", "offers": {"price": "60.00", "priceCurrency": "USD"}}'
     "</script>"
 )
-CONFIG = {"switchboard": {"connectors": ["shopping"]}}
+CONFIG = {"personal_automation_hub": {"connectors": ["shopping"]}}
 
 
 def watch(app: App, url: str = PRODUCT) -> int:
@@ -81,10 +81,10 @@ def test_disallowed_page_is_never_fetched(make_app: AppFactory, fake_http: FakeH
     assert results[0].next_allowed_at == "2026-11-11T18:00:00+00:00"
 
 
-def test_group_for_switchboard_user_agent_is_honored(make_app: AppFactory, fake_http: FakeHttp) -> None:
+def test_group_for_personal_automation_hub_user_agent_is_honored(make_app: AppFactory, fake_http: FakeHttp) -> None:
     app = make_app(CONFIG)
     watch(app)
-    fake_http.add("GET", ROBOTS, body="User-agent: switchboard\nDisallow: /\n\nUser-agent: *\nAllow: /\n")
+    fake_http.add("GET", ROBOTS, body="User-agent: personal-automation-hub\nDisallow: /\n\nUser-agent: *\nAllow: /\n")
     assert [result.outcome for result in run_price_checks(app.ctx, SETTINGS, NOW)] == ["robots_disallowed"]
     assert urls(fake_http) == [ROBOTS]
 
@@ -217,16 +217,16 @@ def test_robots_redirect_to_an_internal_address_is_not_followed(
         ("User-agent: *\nDisallow: /%7euser\n", "/~user/page", False),
         ("User-agent: *\nDisallow: /search # no crawling\n", "/search?q=1", False),
         # Group selection: our product token (any case, any version), else "*", else nothing applies.
-        ("User-agent: Switchboard/2.0\nDisallow: /\n\nUser-agent: *\nAllow: /\n", "/x", False),
-        ("User-agent: switchboard\nUser-agent: other\nDisallow: /cart\n", "/cart", False),
-        ("User-agent: switchboard\nDisallow: /a\n\nUser-agent: switchboard\nDisallow: /b\n", "/b", False),
+        ("User-agent: Personal Automation Hub/2.0\nDisallow: /\n\nUser-agent: *\nAllow: /\n", "/x", False),
+        ("User-agent: personal-automation-hub\nUser-agent: other\nDisallow: /cart\n", "/cart", False),
+        ("User-agent: personal-automation-hub\nDisallow: /a\n\nUser-agent: personal-automation-hub\nDisallow: /b\n", "/b", False),
         ("User-agent: other\nDisallow: /\n", "/x", True),
         ("Disallow: /\nUser-agent: *\nAllow: /\n", "/x", True),
         ("User-agent: *\nDisallow:\n", "/x", True),
     ],
 )
 def test_rules_follow_rfc_9309(robots: str, path: str, allowed: bool) -> None:
-    rules = rules_for(robots, product_token("switchboard/0.1 (self-hosted)"))
+    rules = rules_for(robots, product_token("personal-automation-hub/0.1 (self-hosted)"))
     assert is_allowed(rules, "https://shop.example.com" + path) is allowed
 
 
@@ -256,7 +256,7 @@ def test_a_hostile_pattern_is_decided_in_one_pass() -> None:
 
 @pytest.mark.parametrize(
     ("agent", "token"),
-    [("switchboard/0.1 (x)", "switchboard"), ("Switchboard", "switchboard"), ("*", "*"), ("", "")],
+    [("personal-automation-hub/0.1 (x)", "personal_automation_hub"), ("Personal Automation Hub", "personal_automation_hub"), ("*", "*"), ("", "")],
 )
 def test_product_tokens(agent: str, token: str) -> None:
     assert product_token(agent) == token

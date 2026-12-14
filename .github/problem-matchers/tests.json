@@ -1,7 +1,7 @@
 {
   "problemMatcher": [
     {
-      "owner": "switchboard-pytest",
+      "owner": "personal-automation-hub-pytest",
       "severity": "error",
       "pattern": [
         {
@@ -12,7 +12,7 @@
       ]
     },
     {
-      "owner": "switchboard-ctest",
+      "owner": "personal-automation-hub-ctest",
       "severity": "error",
       "pattern": [
         {
@@ -22,7 +22,7 @@
       ]
     },
     {
-      "owner": "switchboard-native-test",
+      "owner": "personal-automation-hub-native-test",
       "severity": "error",
       "pattern": [
         {

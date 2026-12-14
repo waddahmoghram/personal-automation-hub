@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pytest
 
-from switchboard.connectors.finance.models import Balance, FormatError
-from switchboard.connectors.finance.money import parse_ofx_amount
-from switchboard.connectors.finance.ofx import (
+from personal_automation_hub.connectors.finance.models import Balance, FormatError
+from personal_automation_hub.connectors.finance.money import parse_ofx_amount
+from personal_automation_hub.connectors.finance.ofx import (
     build_tree,
     decode_ofx,
     is_ofx,
@@ -18,7 +18,7 @@ from switchboard.connectors.finance.ofx import (
     parse_ofx_date,
     strip_markup,
 )
-from switchboard.connectors.finance.privacy import last4_of
+from personal_automation_hub.connectors.finance.privacy import last4_of
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "finance"
 

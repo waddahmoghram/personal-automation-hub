@@ -11,8 +11,8 @@ from typing import Any
 
 import pytest
 
-from switchboard.errors import HttpError
-from switchboard.httpclient import (
+from personal_automation_hub.errors import HttpError
+from personal_automation_hub.httpclient import (
     HttpClient,
     HttpResponse,
     _NoRedirectHandler,

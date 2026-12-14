@@ -10,10 +10,10 @@ from typing import Any
 
 import pytest
 
-from switchboard.app import App
-from switchboard.httpclient import HttpResponse
-from switchboard.policy import Origin, Tier
-from switchboard.tools import CallOutcome
+from personal_automation_hub.app import App
+from personal_automation_hub.httpclient import HttpResponse
+from personal_automation_hub.policy import Origin, Tier
+from personal_automation_hub.tools import CallOutcome
 from tests.conftest import AppFactory
 from tests.fakes import FakeHttp, RecordedRequest
 
@@ -34,7 +34,7 @@ def _config(directory: Path | None = None, *, enabled: bool = False) -> dict[str
     }
     if directory is not None:
         settings["import_dir"] = str(directory)
-    return {"switchboard": {"connectors": ["linkedin"]}, "connectors": {"linkedin": settings}}
+    return {"personal_automation_hub": {"connectors": ["linkedin"]}, "connectors": {"linkedin": settings}}
 
 
 def _ok(app: App, tool: str, args: dict[str, Any] | None = None) -> Any:

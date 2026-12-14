@@ -8,10 +8,10 @@ from typing import Any
 
 import pytest
 
-from switchboard.connectors.home import speech
-from switchboard.connectors.home.settings import QuietHours
-from switchboard.errors import ConfigError
-from switchboard.policy import Origin
+from personal_automation_hub.connectors.home import speech
+from personal_automation_hub.connectors.home.settings import QuietHours
+from personal_automation_hub.errors import ConfigError
+from personal_automation_hub.policy import Origin
 from tests.fakes import FakeHttp
 from tests.unit.test_home_support import (
     HA,

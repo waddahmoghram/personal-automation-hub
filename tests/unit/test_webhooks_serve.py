@@ -1,4 +1,4 @@
-"""``switchboard webhooks serve`` and the webhooks doctor, with the HTTP server replaced by a recorder.
+"""``personal-automation-hub webhooks serve`` and the webhooks doctor, with the HTTP server replaced by a recorder.
 
 No socket is opened here; ``tests/integration/test_webhooks_serve_command.py`` runs the command with the
 real server on an ephemeral loopback port.
@@ -12,11 +12,11 @@ from typing import Any
 
 import pytest
 
-from switchboard.app import App
-from switchboard.cli import build_parser
-from switchboard.connectors import webhooks
-from switchboard.connectors.webhooks.receiver import WebhookReceiver
-from switchboard.errors import ConfigError
+from personal_automation_hub.app import App
+from personal_automation_hub.cli import build_parser
+from personal_automation_hub.connectors import webhooks
+from personal_automation_hub.connectors.webhooks.receiver import WebhookReceiver
+from personal_automation_hub.errors import ConfigError
 from tests.conftest import AppFactory
 
 SECRET_ENV = "SB_TEST_HOOK_SECRET"
@@ -27,7 +27,7 @@ HOOKS = {
 }
 BANNER = [
     "listening on http://127.0.0.1:8787/hooks/<name>",
-    "hooks: ci, gh; run 'switchboard run' to process events",
+    "hooks: ci, gh; run 'personal-automation-hub run' to process events",
 ]
 CHOSEN_PORT = 49152
 EVERY_INTERFACE = "0.0.0.0"  # noqa: S104 - the exposed bind is what the warning test checks for
@@ -35,7 +35,7 @@ EVERY_INTERFACE = "0.0.0.0"  # noqa: S104 - the exposed bind is what the warning
 
 def webhooks_config(hooks: dict[str, Any], **extra: Any) -> dict[str, Any]:
     return {
-        "switchboard": {"connectors": ["webhooks"]},
+        "personal_automation_hub": {"connectors": ["webhooks"]},
         "connectors": {"webhooks": {"hooks": hooks, **extra}},
     }
 
@@ -223,7 +223,7 @@ def test_doctor_reports_an_invalid_table_as_start_up_would(
     problems = webhooks.doctor(make_app({"connectors": {"webhooks": table}}).ctx)
 
     with pytest.raises(ConfigError) as raised:
-        make_app({"switchboard": {"connectors": ["webhooks"]}, "connectors": {"webhooks": table}})
+        make_app({"personal_automation_hub": {"connectors": ["webhooks"]}, "connectors": {"webhooks": table}})
     assert problems == [str(raised.value)]
 
 

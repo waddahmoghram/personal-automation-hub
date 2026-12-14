@@ -45,7 +45,7 @@ Argument notes:
 
 * **Job `calendar.refresh`** runs every `refresh_interval_seconds` (default 900).
   It refreshes every source, replaces that source's cached events in one transaction, and then emits `calendar.upcoming`.
-  One failing source never stops the others; its error is kept and shown by `calendar_sources`, `calendar_agenda`, and `switchboard doctor`.
+  One failing source never stops the others; its error is kept and shown by `calendar_sources`, `calendar_agenda`, and `personal-automation-hub doctor`.
 * **Event `calendar.upcoming`**, with payload keys `calendar` (the source name), `uid`, `summary`, `start`, `end`, `location`, and `minutes_until`, for each timed instance starting within `upcoming_minutes` (default 30).
   The dedupe key `cal:<source>:<uid>:<start in UTC>`, with the start in Coordinated Universal Time (UTC), makes it fire once per instance.
   All-day and cancelled events are not announced.
@@ -56,7 +56,7 @@ Argument notes:
 
 ## Setup
 
-Add `"calendar"` to `[switchboard] connectors`, copy the parts you need from [docs/config/calendar.toml](../config/calendar.toml), and run `switchboard doctor`.
+Add `"calendar"` to `[personal_automation_hub] connectors`, copy the parts you need from [docs/config/calendar.toml](../config/calendar.toml), and run `personal-automation-hub doctor`.
 It checks every secret reference and file path without printing values, and reports the last refresh error of each source.
 Set `owner_email` if you want the invitation tools.
 
@@ -73,7 +73,7 @@ Set `owner_email` if you want the invitation tools.
   Google's CalDAV guide requires Hypertext Transfer Protocol Secure (HTTPS) with OAuth 2.0 and says: "Attempting to connect over HTTP or using Basic Authentication results in an HTTP `401 Unauthorized` status code" ([Google CalDAV guide](https://developers.google.com/workspace/calendar/caldav/v2/guide)).
   Google's CardDAV page says Google "does not support any other authentication method" ([Google CardDAV](https://developers.google.com/people/carddav)).
   Both also need a client registered in a Google Cloud project.
-  Switchboard does not implement OAuth, so Google calendars are read through the secret address only.
+  Personal Automation Hub does not implement OAuth, so Google calendars are read through the secret address only.
 * **Adding events to Google without OAuth.**
   `calendar_propose_event` saves a standard invitation (an iCalendar Message-Based Interoperability Protocol, or iMIP, message; RFC 6047) as a draft in your own mailbox through the mail connector.
   You open the draft and send it to yourself or to the attendees.
@@ -87,7 +87,7 @@ Set `owner_email` if you want the invitation tools.
   You can have up to 25, and changing your main Apple Account password revokes them all ([Apple Support 102654](https://support.apple.com/en-us/102654)).
 * Apple's page does not list server names.
   The vdirsyncer project, which is regularly tested against iCloud, uses `https://caldav.icloud.com/` and `https://contacts.icloud.com/` ([vdirsyncer iCloud notes](https://vdirsyncer.pimutils.org/en/stable/tutorials/icloud.html)).
-  Discovery then moves to per-account hosts such as `pNN-caldav.icloud.com`, which Switchboard explicitly permits for iCloud over the standard encrypted port.
+  Discovery then moves to per-account hosts such as `pNN-caldav.icloud.com`, which Personal Automation Hub explicitly permits for iCloud over the standard encrypted port.
   Sharing an arbitrary parent domain is not enough to receive your credentials.
 
 ### Fastmail (checked 2026-11-11)
@@ -116,7 +116,7 @@ Plain `http://` is accepted for `localhost` and, with `allow_http = true`, for a
   A `429` or `503` reply whose `Retry-After` gives a delay in seconds pauses that source until then (at most a day).
 * **Writes** are a single `PUT` of `<calendar>/<uid>.ics` with `If-None-Match: *`, so an existing event is never overwritten.
   New events are written in UTC (or as dates), so no `VTIMEZONE` is needed; their unique identifier (UID) is a random universally unique identifier (UUID), as RFC 7986 recommends.
-  Because each attempt gets a new UID, a repeat after a lost reply would create a second event: a `PUT` whose connection fails, or that is answered with HTTP 408 or 5xx, is recorded as `uncertain`, and an identical request is refused until you check the calendar and run `switchboard actions resolve`.
+  Because each attempt gets a new UID, a repeat after a lost reply would create a second event: a `PUT` whose connection fails, or that is answered with HTTP 408 or 5xx, is recorded as `uncertain`, and an identical request is refused until you check the calendar and run `personal-automation-hub actions resolve`.
   Feed `GET` requests are retried twice on transient failures.
 * **Invitations** follow RFC 5546 and RFC 6047: a `multipart/alternative` message with a `text/plain` part and a `text/calendar; method=REQUEST` part holding `METHOD:REQUEST`, `ORGANIZER`, one `ATTENDEE;RSVP=TRUE` per invitee, `UID`, `DTSTAMP`, and `SEQUENCE:0`.
   Where a draft lands is up to the mail connector; Internet Message Access Protocol (IMAP) servers mark the drafts mailbox with the `\Drafts` special-use attribute of RFC 6154.
@@ -127,7 +127,7 @@ Plain `http://` is accepted for `localhost` and, with `allow_http = true`, for a
 * **A secret feed address is a bearer secret.**
   Anyone holding it can read that calendar, with no password and no log you can see.
   Keep it in a secret reference, never in the configuration file, and reset it in Google Calendar if it leaks.
-  Switchboard never logs, returns, or includes it in an error message.
+  Personal Automation Hub never logs, returns, or includes it in an error message.
 * **Read-only feeds versus CalDAV.**
   A feed is simple and works with Google without OAuth, but it is read-only and only as fresh as the provider makes it; Google does not document how often its secret address updates.
   CalDAV is current and can be written to, but needs an app-specific password and a provider that allows Basic authentication.
@@ -141,7 +141,7 @@ Plain `http://` is accepted for `localhost` and, with `allow_http = true`, for a
   Embedded `VTIMEZONE` definitions are ignored.
   Names that `zoneinfo` does not know, such as Windows names from Outlook, fall back to your configured zone with a warning, so those times can be off by the difference.
 * **Polling, not push.**
-  Sources are polled every `refresh_interval_seconds`, and `calendar.upcoming` is checked at the same moments, so keep `upcoming_minutes` at least as long as the interval (`switchboard doctor` warns otherwise).
+  Sources are polled every `refresh_interval_seconds`, and `calendar.upcoming` is checked at the same moments, so keep `upcoming_minutes` at least as long as the interval (`personal-automation-hub doctor` warns otherwise).
   WebDAV sync tokens (RFC 6578) are not used.
 * **Server-side scheduling.**
   When `calendar_create_event` includes attendees, a server that implements CalDAV scheduling (RFC 6638) may email them on its own.
@@ -164,7 +164,7 @@ Plain `http://` is accepted for `localhost` and, with `allow_http = true`, for a
   The connector never follows links found in events.
 * `ics_file` paths come only from your configuration; assistants cannot choose files.
   Outbox files are created with mode 600 inside the private data directory.
-* Only the act-tier tools change anything outside Switchboard, and the policy asks you first by default.
+* Only the act-tier tools change anything outside Personal Automation Hub, and the policy asks you first by default.
   The connector never edits or deletes existing events.
 
 ## Configuration reference

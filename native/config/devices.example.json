@@ -1,7 +1,7 @@
 {
-  "switchboard": {
+  "personal_automation_hub": {
     "connectors": ["wled", "shelly"],
-    "data_dir": "~/.local/share/switchboard-native"
+    "data_dir": "~/.local/share/personal-automation-hub-native"
   },
   "connectors": {
     "wled": {
@@ -31,7 +31,7 @@
           "expected_model": "SNPL-00112EU",
           "expected_generation": 2,
           "switch_ids": [0],
-          "password": "env:SWITCHBOARD_SHELLY_DESK_PASSWORD",
+          "password": "env:PERSONAL_AUTOMATION_HUB_SHELLY_DESK_PASSWORD",
           "allow_control": false,
           "controls": {}
         }

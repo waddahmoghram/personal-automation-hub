@@ -23,15 +23,15 @@ There is no polling job, webhook, or automatic import on startup.
 For example, these are local file-preparation commands for an operator, not commands run by the connector:
 
 ```bash
-install -d -m 700 "$HOME/.local/share/switchboard/whatsapp-imports"
-install -m 600 "/path/to/your-chat.txt" "$HOME/.local/share/switchboard/whatsapp-imports/your-chat.txt"
+install -d -m 700 "$HOME/.local/share/personal-automation-hub/whatsapp-imports"
+install -m 600 "/path/to/your-chat.txt" "$HOME/.local/share/personal-automation-hub/whatsapp-imports/your-chat.txt"
 ```
 
 The connector-specific settings are:
 
 ```toml
 [connectors.whatsapp]
-import_dir = "~/.local/share/switchboard/whatsapp-imports"
+import_dir = "~/.local/share/personal-automation-hub/whatsapp-imports"
 date_order = "MDY"
 timezone = "America/Los_Angeles"
 ```
@@ -188,7 +188,7 @@ Search/read responses may reach any assistant client you intentionally expose th
 Importing does not automatically contact a model or upload data.
 
 The connector leaves source files unchanged.
-Imported records persist in the shared local `switchboard.sqlite3` database until an operator applies an offline retention plan.
+Imported records persist in the shared local `personal-automation-hub.sqlite3` database until an operator applies an offline retention plan.
 Core event pruning does not delete imported records, import markers, source archives, or audit history.
 There is no connector deletion or retention job.
 Include source files, database journals, and backups in any deletion plan; the shared database also holds other connectors' data.

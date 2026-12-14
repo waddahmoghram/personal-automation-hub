@@ -50,7 +50,7 @@ def disk(**updates: Any) -> dict[str, Any]:
 
 def config(checks: dict[str, Any] | None = None, **settings: Any) -> dict[str, Any]:
     return {
-        "switchboard": {"connectors": ["monitoring"]},
+        "personal_automation_hub": {"connectors": ["monitoring"]},
         "connectors": {
             "monitoring": {
                 "checks": {"server": endpoint(), "backup": backup(), "disk": disk()}

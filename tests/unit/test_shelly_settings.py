@@ -7,8 +7,8 @@ from typing import Any
 
 import pytest
 
-from switchboard.connectors.shelly.settings import MAX_DEVICES, load_settings
-from switchboard.errors import ConfigError
+from personal_automation_hub.connectors.shelly.settings import MAX_DEVICES, load_settings
+from personal_automation_hub.errors import ConfigError
 from tests.fixtures.shelly import BASE, DEVICE_ID, MODEL, REFERENCE, config
 
 

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from switchboard.events import Event
+from personal_automation_hub.events import Event
 from tests.conftest import AppFactory
 
 

@@ -9,8 +9,8 @@ from typing import Any
 
 import pytest
 
-from switchboard.app import App
-from switchboard.policy import Origin, Tier
+from personal_automation_hub.app import App
+from personal_automation_hub.policy import Origin, Tier
 from tests.conftest import AppFactory
 from tests.fakes import FakeHttp
 
@@ -20,7 +20,7 @@ FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "whatsapp"
 
 def _config(inbox: Path, *, date_order: str = "MDY") -> dict[str, Any]:
     return {
-        "switchboard": {"connectors": ["whatsapp"]},
+        "personal_automation_hub": {"connectors": ["whatsapp"]},
         "connectors": {
             "whatsapp": {
                 "import_dir": str(inbox),

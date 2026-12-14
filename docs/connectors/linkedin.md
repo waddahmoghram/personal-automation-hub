@@ -13,7 +13,7 @@ No imported message triggers a live-message event, and nothing follows an export
 
 The following are instructions for your own machine, not a record of commands executed on the development host.
 Merge the [complete configuration example](../config/linkedin.toml) into your private configuration.
-Append `linkedin` to the existing `[switchboard].connectors` list without removing your other connectors.
+Append `linkedin` to the existing `[personal_automation_hub].connectors` list without removing your other connectors.
 
 Request your own data through LinkedIn's **Settings & Privacy > Data Privacy > Download your data**, as described in the [official account-download instructions][account-download].
 Choose connections, messages, or a larger archive.
@@ -24,13 +24,13 @@ Use a dedicated directory you own with mode `700`.
 Files must be owned regular files, not symbolic links,
 and must not be writable by your group or other users; mode `600` is recommended.
 Directory links and file links are refused.
-This boundary comes from the shared [private archive reader](../../src/switchboard/connectors/_archive.py).
+This boundary comes from the shared [private archive reader](../../src/personal_automation_hub/connectors/_archive.py).
 
 ```bash
-mkdir -p -m 700 "$HOME/.local/share/switchboard/imports/linkedin"
-chmod 700 "$HOME/.local/share/switchboard/imports/linkedin"
-cp -- "$HOME/Downloads/Connections.csv" "$HOME/.local/share/switchboard/imports/linkedin/Connections.csv"
-chmod 600 "$HOME/.local/share/switchboard/imports/linkedin/Connections.csv"
+mkdir -p -m 700 "$HOME/.local/share/personal-automation-hub/imports/linkedin"
+chmod 700 "$HOME/.local/share/personal-automation-hub/imports/linkedin"
+cp -- "$HOME/Downloads/Connections.csv" "$HOME/.local/share/personal-automation-hub/imports/linkedin/Connections.csv"
+chmod 600 "$HOME/.local/share/personal-automation-hub/imports/linkedin/Connections.csv"
 ```
 
 Copy `messages.csv` or the downloaded ZIP archive into that same folder in the same manner.
@@ -164,8 +164,8 @@ The approval summary includes the draft identifier, full digest, author, visibil
 Inspect the complete stored arguments, not just that preview, before approving on your own machine:
 
 ```bash
-switchboard approvals show APPROVAL_ID
-switchboard approvals approve APPROVAL_ID
+personal-automation-hub approvals show APPROVAL_ID
+personal-automation-hub approvals approve APPROVAL_ID
 ```
 
 ## Optional official publication setup
@@ -223,7 +223,7 @@ Missing confirmation is never success.
 Every claimed draft is permanently consumed, even after an explicit refusal.
 Unknown delivery must be checked manually in your own profile; do not automatically copy and republish its content.
 This connector intentionally has no live read-back, automatic retry, or reconciliation command of its own.
-The core action journal records an unknown publication as `uncertain`; `switchboard actions resolve` records what you found there, but it does not change the draft's state or publish anything.
+The core action journal records an unknown publication as `uncertain`; `personal-automation-hub actions resolve` records what you found there, but it does not change the draft's state or publish anything.
 An interrupted process may leave `IN_FLIGHT` behind; treat that as uncertain delivery too.
 It blocks other publication attempts until deliberate operator reconciliation, not merely a restart.
 Local reading, imports, and draft creation remain available.

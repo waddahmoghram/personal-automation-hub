@@ -13,17 +13,17 @@ from typing import Any
 
 import pytest
 
-from switchboard import lifecycle
-from switchboard.app import App
-from switchboard.connectors.finance import retention as finance_retention
-from switchboard.connectors.linkedin import retention as linkedin_retention
-from switchboard.connectors.shopping import retention as shopping_retention
-from switchboard.connectors.tasks import retention as tasks_retention
-from switchboard.connectors.telegram import retention as telegram_retention
-from switchboard.connectors.webhooks import retention as webhooks_retention
-from switchboard.connectors.whatsapp import retention as whatsapp_retention
-from switchboard.errors import ToolError
-from switchboard.util import iso, now_iso
+from personal_automation_hub import lifecycle
+from personal_automation_hub.app import App
+from personal_automation_hub.connectors.finance import retention as finance_retention
+from personal_automation_hub.connectors.linkedin import retention as linkedin_retention
+from personal_automation_hub.connectors.shopping import retention as shopping_retention
+from personal_automation_hub.connectors.tasks import retention as tasks_retention
+from personal_automation_hub.connectors.telegram import retention as telegram_retention
+from personal_automation_hub.connectors.webhooks import retention as webhooks_retention
+from personal_automation_hub.connectors.whatsapp import retention as whatsapp_retention
+from personal_automation_hub.errors import ToolError
+from personal_automation_hub.util import iso, now_iso
 from tests.conftest import AppFactory
 from tests.fixtures.telegram import TOKEN
 from tests.fixtures.telegram import config as telegram_config
@@ -99,7 +99,7 @@ def test_telegram_keeps_replies_in_flight_or_of_unknown_outcome(
 
 
 def test_tasks_purges_only_closed_tasks(make_app: AppFactory) -> None:
-    app = make_app({"switchboard": {"connectors": ["tasks"]}})
+    app = make_app({"personal_automation_hub": {"connectors": ["tasks"]}})
     recent = now_iso()
     with app.ctx.db.session() as conn:
         for title, status, updated_at in [
@@ -122,7 +122,7 @@ def test_tasks_purges_only_closed_tasks(make_app: AppFactory) -> None:
 
 
 def test_webhooks_purges_processed_bodies_and_expired_replay_entries(make_app: AppFactory) -> None:
-    app = make_app({"switchboard": {"connectors": ["webhooks"]}})
+    app = make_app({"personal_automation_hub": {"connectors": ["webhooks"]}})
     recent = now_iso()
     with app.ctx.db.session() as conn:
         conn.executemany(
@@ -168,7 +168,7 @@ def _inbox(tmp_path: Path) -> Path:
 def test_finance_removes_only_old_statement_files(make_app: AppFactory, tmp_path: Path) -> None:
     inbox = _inbox(tmp_path)
     app = make_app(
-        {"switchboard": {"connectors": ["finance"]}, "connectors": {"finance": {"import_dir": str(inbox)}}}
+        {"personal_automation_hub": {"connectors": ["finance"]}, "connectors": {"finance": {"import_dir": str(inbox)}}}
     )
     outside = tmp_path / "outside.ofx"
     outside.write_text("not in the inbox", encoding="utf-8")
@@ -201,7 +201,7 @@ def test_finance_removes_only_old_statement_files(make_app: AppFactory, tmp_path
 def test_finance_without_an_inbox_does_nothing_and_an_unsafe_inbox_is_refused(
     make_app: AppFactory, tmp_path: Path
 ) -> None:
-    plain = make_app({"switchboard": {"connectors": ["finance"]}})
+    plain = make_app({"personal_automation_hub": {"connectors": ["finance"]}})
     assert finance_retention.purge(plain.ctx, older_than=CUTOFF, dry_run=False) == {
         "processed_files": 0,
         "failed_files": 0,
@@ -210,14 +210,14 @@ def test_finance_without_an_inbox_does_nothing_and_an_unsafe_inbox_is_refused(
     inbox = _inbox(tmp_path)
     inbox.chmod(0o777)
     unsafe = make_app(
-        {"switchboard": {"connectors": ["finance"]}, "connectors": {"finance": {"import_dir": str(inbox)}}}
+        {"personal_automation_hub": {"connectors": ["finance"]}, "connectors": {"finance": {"import_dir": str(inbox)}}}
     )
     with pytest.raises(ToolError, match="writable by other users"):
         finance_retention.purge(unsafe.ctx, older_than=CUTOFF, dry_run=True)
 
 
 def test_shopping_keeps_each_watchs_newest_observation(make_app: AppFactory) -> None:
-    app = make_app({"switchboard": {"connectors": ["shopping"]}})
+    app = make_app({"personal_automation_hub": {"connectors": ["shopping"]}})
     recent = now_iso()
     with app.ctx.db.session() as conn:
         for watch_id in (1, 2):
@@ -256,7 +256,7 @@ def test_shopping_keeps_each_watchs_newest_observation(make_app: AppFactory) -> 
 def test_imported_snapshots_are_purged_by_import_age(
     make_app: AppFactory, name: str, purge: Callable[..., dict[str, int]], settings: dict[str, Any]
 ) -> None:
-    app = make_app({"switchboard": {"connectors": [name]}, "connectors": {name: settings}})
+    app = make_app({"personal_automation_hub": {"connectors": [name]}, "connectors": {name: settings}})
     recent = now_iso()
     with app.ctx.db.session() as conn:
         for key, imported_at in (("old", OLD), ("recent", recent)):
@@ -280,7 +280,7 @@ def test_imported_snapshots_are_purged_by_import_age(
 
 
 def test_linkedin_drafts_are_never_purged(make_app: AppFactory) -> None:
-    app = make_app({"switchboard": {"connectors": ["linkedin"]}})
+    app = make_app({"personal_automation_hub": {"connectors": ["linkedin"]}})
     with app.ctx.db.session() as conn:
         conn.execute(
             "INSERT INTO linkedin_drafts (id, text, visibility, author_urn, api_version, draft_hash, "
@@ -292,7 +292,7 @@ def test_linkedin_drafts_are_never_purged(make_app: AppFactory) -> None:
 
 
 def test_hooks_compare_against_the_given_cutoff_not_the_current_time(make_app: AppFactory) -> None:
-    app = make_app({"switchboard": {"connectors": ["tasks"]}})
+    app = make_app({"personal_automation_hub": {"connectors": ["tasks"]}})
     moment = iso(CUTOFF - timedelta(days=1))
     with app.ctx.db.session() as conn:
         conn.execute(

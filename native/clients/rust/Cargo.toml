@@ -1,9 +1,9 @@
 [package]
-name = "switchboard-native"
+name = "personal-automation-hub-native"
 version = "0.1.0"
 edition = "2021"
 rust-version = "1.63"
-description = "Safe Rust ownership and error bindings for the C++ Switchboard engine"
+description = "Safe Rust ownership and error bindings for the C++ Personal Automation Hub engine"
 license = "MIT"
 publish = false
 
@@ -11,5 +11,5 @@ publish = false
 path = "src/lib.rs"
 
 [[bin]]
-name = "switchboard-rust"
+name = "personal-automation-hub-rust"
 path = "src/main.rs"

@@ -7,9 +7,9 @@ from typing import Any
 
 import pytest
 
-from switchboard.connectors.finance.alerts import header_date, match_alert, message_key, sender_address
-from switchboard.connectors.finance.models import FormatError
-from switchboard.connectors.finance.settings import load_settings
+from personal_automation_hub.connectors.finance.alerts import header_date, match_alert, message_key, sender_address
+from personal_automation_hub.connectors.finance.models import FormatError
+from personal_automation_hub.connectors.finance.settings import load_settings
 
 TODAY = date(2026, 11, 10)
 PACIFIC = timezone(-timedelta(hours=8))

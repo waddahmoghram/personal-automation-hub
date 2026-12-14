@@ -9,11 +9,11 @@ from typing import Any
 
 import pytest
 
-from switchboard.connectors.mail import smtp as mail_smtp
-from switchboard.connectors.mail.compose import compose
-from switchboard.connectors.mail.imap import Credentials
-from switchboard.connectors.mail.smtp import connect_smtp
-from switchboard.errors import UncertainOutcomeError
+from personal_automation_hub.connectors.mail import smtp as mail_smtp
+from personal_automation_hub.connectors.mail.compose import compose
+from personal_automation_hub.connectors.mail.imap import Credentials
+from personal_automation_hub.connectors.mail.smtp import connect_smtp
+from personal_automation_hub.errors import UncertainOutcomeError
 from tests.fixtures.mail.fakes import FakeSmtp
 
 NOW = datetime(2026, 11, 11, 13, 45, tzinfo=UTC)

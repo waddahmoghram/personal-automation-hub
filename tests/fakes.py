@@ -7,8 +7,8 @@ from dataclasses import dataclass, field
 from email.message import EmailMessage
 from typing import Any
 
-from switchboard.errors import HttpError
-from switchboard.httpclient import HttpResponse, check_url
+from personal_automation_hub.errors import HttpError
+from personal_automation_hub.httpclient import HttpResponse, check_url
 
 
 @dataclass
@@ -35,7 +35,7 @@ class _Route:
 
 
 class FakeHttp:
-    """Stands in for :class:`switchboard.httpclient.HttpClient`.
+    """Stands in for :class:`personal_automation_hub.httpclient.HttpClient`.
 
     Register exact ``(method, url)`` routes; unexpected requests fail the test loudly. The HTTPS rule
     is still enforced so connectors cannot accidentally rely on plain HTTP.

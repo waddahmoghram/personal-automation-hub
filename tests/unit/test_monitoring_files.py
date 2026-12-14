@@ -10,9 +10,9 @@ from typing import Any
 
 import pytest
 
-from switchboard.connectors.monitoring import files
-from switchboard.connectors.monitoring.files import MAX_REPORT_BYTES, CheckError, read_report
-from switchboard.connectors.monitoring.settings import BackupCheck
+from personal_automation_hub.connectors.monitoring import files
+from personal_automation_hub.connectors.monitoring.files import MAX_REPORT_BYTES, CheckError, read_report
+from personal_automation_hub.connectors.monitoring.settings import BackupCheck
 from tests.fixtures.monitoring import PRIVATE_MARKER
 
 CHECK = BackupCheck("backup", Path("/synthetic-private/status"), "backup.json", 3600)

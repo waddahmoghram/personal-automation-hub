@@ -1,4 +1,4 @@
-"""The operator's ``switchboard actions`` commands against a temporary configuration (in process)."""
+"""The operator's ``personal-automation-hub actions`` commands against a temporary configuration (in process)."""
 
 from __future__ import annotations
 
@@ -10,10 +10,10 @@ from typing import cast
 
 import pytest
 
-from switchboard.actions import ActionJournal, Finish
-from switchboard.app import build_app
-from switchboard.cli import main
-from switchboard.config import load_config
+from personal_automation_hub.actions import ActionJournal, Finish
+from personal_automation_hub.app import build_app
+from personal_automation_hub.cli import main
+from personal_automation_hub.config import load_config
 
 pytestmark = pytest.mark.integration
 
@@ -191,4 +191,4 @@ def test_doctor_counts_open_actions_without_failing(config: Path, capsys: pytest
     assert main(["--config", str(config), "doctor"]) == 0
     output = capsys.readouterr().out
     assert "actions: 1 uncertain, 1 in flight" in output
-    assert "switchboard actions list --state uncertain" in output
+    assert "personal-automation-hub actions list --state uncertain" in output

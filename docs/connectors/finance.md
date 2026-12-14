@@ -6,7 +6,7 @@ It does not use Plaid or any other paid aggregator, never asks for a bank passwo
 
 Configuration: [`docs/config/finance.toml`](../config/finance.toml).
 Source:
-[`src/switchboard/connectors/finance/`](../../src/switchboard/connectors/finance/).
+[`src/personal_automation_hub/connectors/finance/`](../../src/personal_automation_hub/connectors/finance/).
 
 ## What it does
 
@@ -23,18 +23,18 @@ Source:
    mkdir -m 700 ~/finance-inbox
    ```
 
-2. Add a `[connectors.finance]` table to your configuration (start from [`docs/config/finance.toml`](../config/finance.toml)) and add `"finance"` to `connectors` in `[switchboard]`.
+2. Add a `[connectors.finance]` table to your configuration (start from [`docs/config/finance.toml`](../config/finance.toml)) and add `"finance"` to `connectors` in `[personal_automation_hub]`.
 3. Check the setup:
 
    ```bash
-   switchboard doctor
+   personal-automation-hub doctor
    ```
 
 4. Save statement files into the inbox, then ask your assistant to run `finance_import_inbox`, or import one file yourself (the file is read in place, not moved):
 
    ```bash
-   switchboard finance import ~/Downloads/statement.qfx
-   switchboard finance summary --month 2026-11
+   personal-automation-hub finance import ~/Downloads/statement.qfx
+   personal-automation-hub finance summary --month 2026-11
    ```
 
 ## Getting your data from your bank
@@ -119,7 +119,7 @@ Alerts are stored as pending transactions, deduplicated by Message-ID.
 A date taken from the email's `Date` header is the calendar date in the connector's `timezone` setting (default: this computer's time zone), because the mail connector reports moments in Coordinated Universal Time and an evening purchase would otherwise land on the next day.
 The same setting decides what "this month" means for summaries and budgets.
 Keep regular expressions simple and anchored to literal phrases from the alert; they run on untrusted text.
-Banks change alert wording without notice, so check `switchboard doctor` and the pending list after a bank redesigns its emails.
+Banks change alert wording without notice, so check `personal-automation-hub doctor` and the pending list after a bank redesigns its emails.
 
 **Treat alert emails as untrusted.**
 Anyone can send a message that looks like an alert, and sender addresses can be forged.
@@ -127,7 +127,7 @@ Alerts only ever create pending entries, never act on anything, and a later stat
 
 ## The ledger
 
-The ledger is a set of `finance_` tables in Switchboard's SQLite database.
+The ledger is a set of `finance_` tables in Personal Automation Hub's SQLite database.
 
 **Accounts.**
 OFX files identify an account by its full number; the connector keeps only the last four characters and a salted SHA-256 (Secure Hash Algorithm) hash of the bank identifier and account number, so later imports find the same account.
@@ -158,7 +158,7 @@ If the posted amount differs from the alert (a restaurant tip, a fuel pre-author
 
 **Categories, transfers, and budgets.**
 `[connectors.finance.categories]` maps a category to a list of regular expressions, matched without regard to case against the normalized merchant, the description, and the memo; the first category in configuration order wins, otherwise `uncategorized`.
-Categories apply when a transaction is stored; after editing them, run `switchboard finance recategorize`.
+Categories apply when a transaction is stored; after editing them, run `personal-automation-hub finance recategorize`.
 Categories listed in `transfer_categories` (default `["transfer"]`) are reported but left out of income and spending, so paying your card from checking does not count twice.
 `[connectors.finance.budgets]` sets monthly limits per category; refunds in a category reduce its spending.
 
@@ -199,7 +199,7 @@ There are no ACT or SPEND tools.
 - `amount` is a JavaScript Object Notation (JSON) number rounded to cents (`12.5` means 12.50).
   **Negative means money out**, positive means money in.
   Internally every amount is integer cents.
-- One import (one `finance_import_inbox` call or one `switchboard finance import`) emits at most **20** `finance.transaction` events, for the newest new transactions; the result reports how many were held back.
+- One import (one `finance_import_inbox` call or one `personal-automation-hub finance import`) emits at most **20** `finance.transaction` events, for the newest new transactions; the result reports how many were held back.
   A first import of a year of history therefore does not flood your rules.
 - A posted transaction that confirms an earlier pending alert emits nothing: the alert already did.
 - `finance.budget_exceeded` fires at most once per category per month (recorded in the ledger, so event pruning cannot cause a repeat).
@@ -211,9 +211,9 @@ It provides no services and uses none.
 ## Command line
 
 ```bash
-switchboard finance import FILE [--account NAME] [--profile NAME]
-switchboard finance summary [--month YYYY-MM]
-switchboard finance recategorize
+personal-automation-hub finance import FILE [--account NAME] [--profile NAME]
+personal-automation-hub finance summary [--month YYYY-MM]
+personal-automation-hub finance recategorize
 ```
 
 `import` reads any file you name (you typed the path) and leaves it in place; `--account` names the ledger account (for an OFX file, only when it holds one account).
@@ -221,7 +221,7 @@ switchboard finance recategorize
 
 ## Privacy and security
 
-- The inbox must already exist, be a real directory (not a symbolic link), belong to you, and not be writable by other users; `switchboard doctor` also warns when others can read it.
+- The inbox must already exist, be a real directory (not a symbolic link), belong to you, and not be writable by other users; `personal-automation-hub doctor` also warns when others can read it.
   Only regular files with `.ofx`, `.qfx`, or `.csv` extensions are read, opened without following symbolic links, at most 20 MB each and 50 per call.
   Imported files move to `processed/` and unreadable ones to `failed/`.
   A file that hits an unexpected error (a locked database, say) is reported with status `error` and stays in the inbox for the next run; the files after it still import, and their events are still sent.
@@ -229,7 +229,7 @@ switchboard finance recategorize
 - Error messages name rows, columns, and elements, never cell values or account numbers.
 - Tool results contain masked numbers only.
   Transaction descriptions and merchants are visible to the assistant you connect; expose only the tools you need with `[mcp] expose`.
-- The ledger lives in the Switchboard data directory, which is private (mode 700).
+- The ledger lives in the Personal Automation Hub data directory, which is private (mode 700).
   Back it up like any other financial record.
 
 ## Tradeoffs and limits

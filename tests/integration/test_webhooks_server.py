@@ -14,11 +14,11 @@ from dataclasses import dataclass
 
 import pytest
 
-from switchboard.app import App
-from switchboard.connectors.webhooks.hooks import load_settings
-from switchboard.connectors.webhooks.receiver import WebhookReceiver
-from switchboard.connectors.webhooks.server import WebhookHandler, WebhookServer
-from switchboard.connectors.webhooks.verify import sign
+from personal_automation_hub.app import App
+from personal_automation_hub.connectors.webhooks.hooks import load_settings
+from personal_automation_hub.connectors.webhooks.receiver import WebhookReceiver
+from personal_automation_hub.connectors.webhooks.server import WebhookHandler, WebhookServer
+from personal_automation_hub.connectors.webhooks.verify import sign
 
 pytestmark = pytest.mark.integration
 
@@ -44,7 +44,7 @@ def running(make_app: AppFactory, monkeypatch: pytest.MonkeyPatch) -> Iterator[R
     }
     app = make_app(
         {
-            "switchboard": {"connectors": ["webhooks"]},
+            "personal_automation_hub": {"connectors": ["webhooks"]},
             "connectors": {"webhooks": {"max_body_bytes": 2048, "hooks": hooks}},
         }
     )
@@ -83,14 +83,14 @@ def test_only_verified_requests_become_events(running: Running) -> None:
     body = b'{"job":"nightly","status":"passed"}'
     headers = {
         "Content-Type": "application/json",
-        "X-Switchboard-Signature": sign(SECRET, int(time.time()), body),
+        "X-Personal-Automation-Hub-Signature": sign(SECRET, int(time.time()), body),
     }
     oversized = b"x" * 4096
 
     signed_status, signed_headers, signed_body = post(hook, body, headers)
     replay_status = post(hook, body, headers)[0]
     unsigned_status = post(hook, body, {"Content-Type": "application/json"})[0]
-    big_headers = {"X-Switchboard-Signature": sign(SECRET, int(time.time()), oversized)}
+    big_headers = {"X-Personal-Automation-Hub-Signature": sign(SECRET, int(time.time()), oversized)}
     oversized_status = post(hook, oversized, big_headers)[0]
     unknown_status = post(f"{running.base}/hooks/nope", body, headers)[0]
 
@@ -105,11 +105,11 @@ def test_only_verified_requests_become_events(running: Running) -> None:
     events = [event for event in running.app.ctx.events.recent(20) if event.type == "webhook.received"]
     assert len(events) == 1
     assert events[0].payload["json"] == {"job": "nightly", "status": "passed"}
-    assert "x-switchboard-signature" not in events[0].payload["headers"]
+    assert "x-personal-automation-hub-signature" not in events[0].payload["headers"]
     reasons = [
         record["reason"] for record in running.app.ctx.audit.tail(50) if record["kind"] == "webhook.rejected"
     ]
-    assert reasons == ["replayed delivery", "missing X-Switchboard-Signature"]
+    assert reasons == ["replayed delivery", "missing X-Personal-Automation-Hub-Signature"]
 
 
 def test_graph_validation_handshake_over_http(running: Running) -> None:

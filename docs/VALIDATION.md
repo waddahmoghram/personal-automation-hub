@@ -1,6 +1,6 @@
 # Validation and packaging
 
-This page describes how Switchboard is checked: a continuous integration (CI) workflow, CodeQL code scanning, a local script that runs the same stages on your own machine, CMake presets, sanitizer, fault and fuzz targets, and pinned dependencies.
+This page describes how Personal Automation Hub is checked: a continuous integration (CI) workflow, CodeQL code scanning, a local script that runs the same stages on your own machine, CMake presets, sanitizer, fault and fuzz targets, and pinned dependencies.
 
 **Status:** every stage has passed in local Linux runs that mirror the CI steps.
 Hosted CI has passed every job at `36c2203`, the macOS and Apple Clang legs included; it has not yet run the commits after that one.
@@ -55,7 +55,7 @@ sudo apt-get install \
   libcurl4-openssl-dev libsqlite3-dev nlohmann-json3-dev libssl-dev
 ```
 
-Environment variables: `SWITCHBOARD_PYTHON` selects a Python version for `uv sync`; `FUZZ_SECONDS` (default 30) bounds each fuzz target; `SWITCHBOARD_SKIP_TSAN=1` skips the ThreadSanitizer half of `sanitizers`; `CMAKE_BUILD_PARALLEL_LEVEL` defaults to the processor count.
+Environment variables: `PERSONAL_AUTOMATION_HUB_PYTHON` selects a Python version for `uv sync`; `FUZZ_SECONDS` (default 30) bounds each fuzz target; `PERSONAL_AUTOMATION_HUB_SKIP_TSAN=1` skips the ThreadSanitizer half of `sanitizers`; `CMAKE_BUILD_PARALLEL_LEVEL` defaults to the processor count.
 The CMake presets can also be used directly from `native/`, which is where `cmake --preset` and `ctest --preset` look for `CMakePresets.json`:
 
 ```bash
@@ -70,7 +70,7 @@ cmake --workflow --preset asan-ubsan
 
 `uv sync --locked` installs the project and the `dev` dependency group from `uv.lock`, then Ruff checks lint and formatting, mypy checks `src` and `tests`, and pytest runs twice: without and with the `integration` marker.
 Both pytest passes run in parallel with pytest-xdist (`-n auto`, one worker per available processor), and pytest-timeout fails any test that runs longer than the `timeout` in `pyproject.toml` (120 seconds).
-Both passes also record line coverage of the `switchboard` package with pytest-cov, and `coverage report` then fails the stage if the two passes together cover less than `fail_under` in `pyproject.toml`, a ratchet to raise as coverage grows.
+Both passes also record line coverage of the `personal-automation-hub` package with pytest-cov, and `coverage report` then fails the stage if the two passes together cover less than `fail_under` in `pyproject.toml`, a ratchet to raise as coverage grows.
 CI measures coverage only in its Ubuntu, Python 3.12 leg; the script writes the data to `build/python-coverage`.
 Integration tests start local servers and subprocesses only.
 The `contracts`, `fuzz` and `faults` markers are registered in `pyproject.toml` and run in the first pytest pass; select one alone with, for example, `pytest -m faults`.
@@ -95,17 +95,17 @@ Test presets print output on failure and treat "no tests" as an error.
 
 | Option                           | Default | Effect                                                                                     |
 | -------------------------------- | ------- | ------------------------------------------------------------------------------------------ |
-| `SWITCHBOARD_BUILD_TESTS`        | `OFF`   | Builds the native test executables and registers them with CTest                           |
-| `SWITCHBOARD_WARNINGS_AS_ERRORS` | `OFF`   | Adds `-Werror` to every Switchboard target (`-Wall -Wextra -Wpedantic` are always on)      |
-| `SWITCHBOARD_SANITIZE`           | empty   | A list from `address`, `undefined`, `leak`, `thread`; `thread` excludes `address`, `leak`  |
-| `SWITCHBOARD_BUILD_FUZZERS`      | `OFF`   | Builds `native-fuzz-<target>`; needs LLVM Clang and an `address` or `undefined` sanitizer  |
-| `SWITCHBOARD_COVERAGE`           | `OFF`   | Compiles and links every target with `--coverage`                                          |
+| `PERSONAL_AUTOMATION_HUB_BUILD_TESTS`        | `OFF`   | Builds the native test executables and registers them with CTest                           |
+| `PERSONAL_AUTOMATION_HUB_WARNINGS_AS_ERRORS` | `OFF`   | Adds `-Werror` to every Personal Automation Hub target (`-Wall -Wextra -Wpedantic` are always on)      |
+| `PERSONAL_AUTOMATION_HUB_SANITIZE`           | empty   | A list from `address`, `undefined`, `leak`, `thread`; `thread` excludes `address`, `leak`  |
+| `PERSONAL_AUTOMATION_HUB_BUILD_FUZZERS`      | `OFF`   | Builds `native-fuzz-<target>`; needs LLVM Clang and an `address` or `undefined` sanitizer  |
+| `PERSONAL_AUTOMATION_HUB_COVERAGE`           | `OFF`   | Compiles and links every target with `--coverage`                                          |
 
 Fuzzer builds instrument the shared library itself; the sanitizer runtime supplies the coverage hooks to the non-fuzzer programs that link it, which is why a sanitizer is required.
 A coverage report could then be made with a tool such as gcovr, for example `gcovr --root . --filter native/src/ build/native-coverage` from the repository root (a suggestion only; gcovr is not a project dependency).
 
 CTest labels: `native` (every native test), `contracts`, `faults`, `concurrency` (broker, recovery and lifecycle, the ThreadSanitizer selection) and `fuzz-corpus` (seed replays).
-`native-contracts` receives `SWITCHBOARD_CONTRACTS_DIR`, the absolute path of `contracts/cases`, as a compile definition.
+`native-contracts` receives `PERSONAL_AUTOMATION_HUB_CONTRACTS_DIR`, the absolute path of `contracts/cases`, as a compile definition.
 Every test executable links `Threads::Threads`.
 
 ## Sanitizers
@@ -129,7 +129,7 @@ Native, in `native/tests/faults.cpp` (label `faults`):
   A write is journaled as `uncertain` or `failed` as `contracts/README.md` classifies it, is not retried, blocks an identical repeat while uncertain, and runs again only after the operator reconciles it.
   The WLED adapter's real read path is checked against the same faults.
 - Storage: a data directory under an unwritable parent, a read-only state file, a state file from a newer schema, a corrupt state file (which must be left byte-for-byte untouched) and a write lock held by another connection.
-  Each must surface as a `switchboard::Error` or an error report through the C interface, and the runtime must work again with a verifiable audit chain once the fault is removed.
+  Each must surface as a `personal_automation_hub::Error` or an error report through the C interface, and the runtime must work again with a verifiable audit chain once the fault is removed.
 
 Native, in `native/tests/alloc_faults.cpp` (label `faults`): global `operator new` and `delete` are replaced by `malloc` and `free` with a countdown.
 `sb_runtime_create`, `sb_runtime_destroy`, `sb_runtime_catalog`, `sb_runtime_call`, `sb_runtime_call_outcome` and `sb_runtime_rpc` run with the failure placed at every allocation (one-shot mode) and at sampled points with every later allocation failing too (sticky mode).
@@ -138,7 +138,7 @@ Every buffer and runtime is released, so LSan can attribute leaks on error paths
 Allocations whose failure no caller could survive are never failed.
 That covers `nlohmann::json` destroying an array or object, whose noexcept destructor allocates a temporary stack, and, with libc++, `std::regex` compiling a pattern, which can delete a node twice when an allocation there fails.
 The test recognizes those frames by their symbol names in a backtrace, which relies on the unoptimized Debug presets in which the tests are built.
-`SWITCHBOARD_ALLOC_FAULT_STRIDE=<n>` samples every nth allocation to shorten a run.
+`PERSONAL_AUTOMATION_HUB_ALLOC_FAULT_STRIDE=<n>` samples every nth allocation to shorten a run.
 Exit code 77, which CTest reports as skipped, means the replacement did not reach the shared library on that platform.
 
 Python, in `tests/faults/` (marker `faults`):
@@ -178,11 +178,11 @@ build/native-fuzz/native-fuzz-schema -max_total_time=3600 \
 ```
 
 Python fuzz tests in `tests/fuzz/` (marker `fuzz`) mutate seeds deterministically from a fixed seed: `json_loads`, `check_schema`, `validate`, `load_rules`, rule matching and rendering, and the protocol request handler.
-`SWITCHBOARD_FUZZ_SEED` and `SWITCHBOARD_FUZZ_ITERATIONS` change the seed and the per-test budget.
+`PERSONAL_AUTOMATION_HUB_FUZZ_SEED` and `PERSONAL_AUTOMATION_HUB_FUZZ_ITERATIONS` change the seed and the per-test budget.
 
 ## Rust
 
-The Rust stage builds `switchboard_native` with the `release` preset, then runs `cargo build` and `cargo test` with `--locked`, the library directory on the link path and as a run-time search path of the Rust programs, and `LD_LIBRARY_PATH` on Linux.
+The Rust stage builds `personal_automation_hub_native` with the `release` preset, then runs `cargo build` and `cargo test` with `--locked`, the library directory on the link path and as a run-time search path of the Rust programs, and `LD_LIBRARY_PATH` on Linux.
 Cargo builds under `build/rust-target`.
 The tests include `tests/lifecycle.rs` and `tests/outcomes.rs`.
 
@@ -192,15 +192,15 @@ The local script does not run the audit, because installing cargo-audit would wr
 
 ## Packaging and install
 
-- The shared library is versioned `0.1.0` with shared object name (SONAME) version 1, which tracks `SB_ABI_VERSION` in `switchboard.h`, the C application binary interface (ABI) version.
+- The shared library is versioned `0.1.0` with shared object name (SONAME) version 1, which tracks `SB_ABI_VERSION` in `personal_automation_hub.h`, the C application binary interface (ABI) version.
   The C++ interface in `native.hpp` has no stable ABI: rebuild C++ embedders against each release.
 - Symbols keep the default visibility: `native.hpp` has no export macros, and `native/tests/broker.cpp` links internal broker functions from `src/broker_internal.hpp` through the shared library.
-- `cmake --install` installs the library, `switchboard-native`, `switchboard-c`, the headers, an exported target `switchboard::native` (also available as an alias inside the build), `SwitchboardNativeConfig.cmake` (which finds nlohmann_json, the only public dependency), a version file with same-minor-version compatibility, and `switchboard-native.pc`, whose paths are relative to its own location when the install directories are relative.
+- `cmake --install` installs the library, `personal-automation-hub-native`, `personal-automation-hub-c`, the headers, an exported target `personal_automation_hub::native` (also available as an alias inside the build), `PersonalAutomationHubNativeConfig.cmake` (which finds nlohmann_json, the only public dependency), a version file with same-minor-version compatibility, and `personal-automation-hub-native.pc`, whose paths are relative to its own location when the install directories are relative.
 - Installed programs find the library through a relative run-time search path, so an install prefix can move.
 
 ```cmake
-find_package(SwitchboardNative 0.1 REQUIRED CONFIG)
-target_link_libraries(my_program PRIVATE switchboard::native)
+find_package(PersonalAutomationHubNative 0.1 REQUIRED CONFIG)
+target_link_libraries(my_program PRIVATE personal_automation_hub::native)
 ```
 
 The `package` stage installs a release build into `build/package-install`, then builds and runs a CMake consumer (`find_package`, C and C++ headers) and, when available, a C99 consumer through `pkg-config`.
@@ -223,7 +223,7 @@ The local script does not run CodeQL.
 | Python lockfile                  | `uv.lock` from uv 0.13.7: exact versions and file hashes of every development package   |
 | uv in CI                         | `0.13.7`                                                                                |
 | vcpkg `builtin-baseline`         | `9eec002df1cd109f8f104cd966a763daf9751489`, release tag `2026.10.16`                    |
-| Rust lockfile                    | `Cargo.lock` version 3, the single dependency-free package `switchboard-native` 0.1.0   |
+| Rust lockfile                    | `Cargo.lock` version 3, the single dependency-free package `personal-automation-hub-native` 0.1.0   |
 | cargo-audit in CI                | `0.23.0`, built by `cargo install --locked` from its published lockfile                 |
 | `actions/checkout`               | `3d3c42e5aac5ba805825da76410c181273ba90b1` (`v7.0.1`)                                   |
 | `astral-sh/setup-uv`             | `68559e99cc807c1eb7e9238fd43a15bba460eec2` (`v10.3.3`)                                  |

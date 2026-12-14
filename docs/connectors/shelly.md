@@ -28,7 +28,7 @@ No device or account endpoint has been contacted.
 
 ## Setup
 
-1. Register `"shelly": "switchboard.connectors.shelly"` in `KNOWN_CONNECTORS` in [the application assembler](../../src/switchboard/app.py).
+1. Register `"shelly": "personal_automation_hub.connectors.shelly"` in `KNOWN_CONNECTORS` in [the application assembler](../../src/personal_automation_hub/app.py).
    This root wiring is a separate merge step; this connector does not modify or dynamically patch the root registry.
 1. In the device's existing local administration interface, verify its identity, generation, model, authentication setting and switch identifiers.
    Reserve its address in your router.
@@ -173,7 +173,7 @@ that the requested output was observed. Control reports separate:
   That flag excludes the bounded negotiation after a definite `401`; it prohibits uncertainty-driven retries.
 - `confirmed` equals `ok`; `effect_unknown` is true when `command_accepted` is `null`. The core action
   journal then records the call as `uncertain` and refuses an identical request until you check the plug
-  and run `switchboard actions resolve`.
+  and run `personal-automation-hub actions resolve`.
 
 After an uncertain write, the connector may read status but never blindly resends the command.
 An output already matching the request does not prove that the command executed. Inspect the state and
@@ -185,10 +185,10 @@ claiming success or composing a follow-on action. No automatic multi-step workfl
 
 ## Architecture, persistence and tradeoffs
 
-[Settings](../../src/switchboard/connectors/shelly/settings.py) validate configuration offline.
-The [client](../../src/switchboard/connectors/shelly/client.py) performs only three fixed methods.
-[Handlers](../../src/switchboard/connectors/shelly/service.py) minimize readings and enforce controls.
-[Registration](../../src/switchboard/connectors/shelly/__init__.py) adds only tools.
+[Settings](../../src/personal_automation_hub/connectors/shelly/settings.py) validate configuration offline.
+The [client](../../src/personal_automation_hub/connectors/shelly/client.py) performs only three fixed methods.
+[Handlers](../../src/personal_automation_hub/connectors/shelly/service.py) minimize readings and enforce controls.
+[Registration](../../src/personal_automation_hub/connectors/shelly/__init__.py) adds only tools.
 
 There are **no connector events, background jobs, subscriptions, named services, telemetry snapshots or energy summaries**, and `MIGRATIONS = []`.
 This deliberately avoids a second control path around the dispatcher and any claim of continuous monitoring or atomic snapshot/event delivery.

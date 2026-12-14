@@ -9,16 +9,16 @@ from urllib.request import parse_http_list, parse_keqv_list
 
 import pytest
 
-from switchboard.connectors.shelly.client import (
+from personal_automation_hub.connectors.shelly.client import (
     MAX_RESPONSE_BYTES,
     ShellyClient,
     ShellyError,
     parse_challenge,
 )
-from switchboard.connectors.shelly.settings import load_settings
-from switchboard.context import AppContext
-from switchboard.errors import SecretError, ToolError
-from switchboard.httpclient import HttpResponse
+from personal_automation_hub.connectors.shelly.settings import load_settings
+from personal_automation_hub.context import AppContext
+from personal_automation_hub.errors import SecretError, ToolError
+from personal_automation_hub.httpclient import HttpResponse
 from tests.conftest import AppFactory
 from tests.fakes import FakeHttp, RecordedRequest
 from tests.fixtures.shelly import (
@@ -36,7 +36,7 @@ from tests.fixtures.shelly import (
 
 
 def client(make_app: AppFactory, *, password: bool = False, controls: bool = False) -> ShellyClient:
-    app = make_app({"switchboard": {"connectors": []}})
+    app = make_app({"personal_automation_hub": {"connectors": []}})
     settings = load_settings(config(password=password, controls=controls)["connectors"]["shelly"])
     return ShellyClient(app.ctx, settings.devices[0], settings.timeout_seconds)
 

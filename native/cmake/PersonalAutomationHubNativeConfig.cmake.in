@@ -1,0 +1,12 @@
+# CMake package configuration for the Personal Automation Hub native engine.
+# Imported target: personal_automation_hub::native (shared library; C interface in personal_automation_hub/personal_automation_hub.h,
+# C++ interface in personal_automation_hub/native.hpp). The C++ header includes nlohmann/json.hpp, so consumers
+# need nlohmann_json; the other dependencies are private to the shared library.
+
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+find_dependency(nlohmann_json 3.10)
+
+include("${CMAKE_CURRENT_LIST_DIR}/PersonalAutomationHubNativeTargets.cmake")
+check_required_components(PersonalAutomationHubNative)

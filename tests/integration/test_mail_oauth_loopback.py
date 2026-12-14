@@ -13,7 +13,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
-from switchboard.connectors.mail.oauth import OAuthError, code_challenge, google_login
+from personal_automation_hub.connectors.mail.oauth import OAuthError, code_challenge, google_login
 from tests.fakes import FakeHttp
 
 pytestmark = pytest.mark.integration

@@ -1,11 +1,11 @@
-#include "switchboard/native.hpp"
+#include "personal_automation_hub/native.hpp"
 
 #include <algorithm>
 #include <map>
 #include <set>
 #include <string>
 
-namespace switchboard
+namespace personal_automation_hub
 {
 namespace
 {
@@ -134,4 +134,4 @@ void validate_digest_challenge(const std::string &header, const std::string &exp
         reject_digest();
     }
 }
-}  // namespace switchboard
+}  // namespace personal_automation_hub

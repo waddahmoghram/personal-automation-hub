@@ -8,12 +8,12 @@ from typing import Any
 
 import pytest
 
-from switchboard.app import App
-from switchboard.connectors.documents import doctor, filesystem, register
-from switchboard.connectors.documents.service import Documents
-from switchboard.errors import ToolError
-from switchboard.policy import Origin, Tier
-from switchboard.tools import ToolRegistry
+from personal_automation_hub.app import App
+from personal_automation_hub.connectors.documents import doctor, filesystem, register
+from personal_automation_hub.connectors.documents.service import Documents
+from personal_automation_hub.errors import ToolError
+from personal_automation_hub.policy import Origin, Tier
+from personal_automation_hub.tools import ToolRegistry
 from tests.conftest import AppFactory
 
 

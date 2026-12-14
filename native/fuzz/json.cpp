@@ -8,14 +8,14 @@
 #include <cstdint>
 #include <string>
 
-using switchboard::Error;
-using switchboard::Json;
-using switchboard::fuzz::check;
-using switchboard::fuzz::fail;
+using personal_automation_hub::Error;
+using personal_automation_hub::Json;
+using personal_automation_hub::fuzz::check;
+using personal_automation_hub::fuzz::fail;
 
 extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t *data, const std::size_t size)
 {
-    const auto value = switchboard::fuzz::parsed(switchboard::fuzz::text(data, size));
+    const auto value = personal_automation_hub::fuzz::parsed(personal_automation_hub::fuzz::text(data, size));
     if (!value)
     {
         return 0;
@@ -23,8 +23,8 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t *data, const std::size_
     std::string digest;
     try
     {
-        switchboard::validate(*value, Json::object());
-        digest = switchboard::hash(*value);
+        personal_automation_hub::validate(*value, Json::object());
+        digest = personal_automation_hub::hash(*value);
     }
     catch (const Error &)
     {
@@ -36,12 +36,12 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t *data, const std::size_
                                                  return (character >= '0' && character <= '9') || (character >= 'a' && character <= 'f');
                                              }),
           "hash is not 64 lowercase hexadecimal digits");
-    const auto again = switchboard::fuzz::parsed(value->dump());
+    const auto again = personal_automation_hub::fuzz::parsed(value->dump());
     check(again.has_value(), "the engine rejected its own serialized JSON");
     check(*again == *value, "dump and parse did not round-trip the value");
     try
     {
-        check(switchboard::hash(*again) == digest, "equal values hashed differently");
+        check(personal_automation_hub::hash(*again) == digest, "equal values hashed differently");
     }
     catch (const Error &)
     {

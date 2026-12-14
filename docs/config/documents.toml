@@ -3,7 +3,7 @@
 # Replace both paths with dedicated folders you own. No expansion of "~" or
 # environment variables occurs in collection paths. No folders are created here.
 
-[switchboard]
+[personal_automation_hub]
 connectors = ["documents"]
 
 [mcp]
@@ -37,10 +37,10 @@ max_return_chars = 8000
 
 [[connectors.documents.collections]]
 name = "work"
-path = "/home/your-user/SwitchboardNotes/work"
+path = "/home/your-user/PersonalAutomationHubNotes/work"
 extensions = [".md", ".markdown", ".txt"]
 
 [[connectors.documents.collections]]
 name = "personal"
-path = "/home/your-user/SwitchboardNotes/personal"
+path = "/home/your-user/PersonalAutomationHubNotes/personal"
 extensions = [".md", ".txt"]

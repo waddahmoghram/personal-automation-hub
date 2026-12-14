@@ -9,12 +9,12 @@
 
 #include <sys/stat.h>
 
-using namespace switchboard;
-using switchboard::test::Directory;
-using switchboard::test::expect;
-using switchboard::test::expect_error_code;
-using switchboard::test::FakeHttp;
-using switchboard::test::ManualClock;
+using namespace personal_automation_hub;
+using personal_automation_hub::test::Directory;
+using personal_automation_hub::test::expect;
+using personal_automation_hub::test::expect_error_code;
+using personal_automation_hub::test::FakeHttp;
+using personal_automation_hub::test::ManualClock;
 
 namespace
 {
@@ -115,31 +115,31 @@ void approval_revalidation_and_budget()
 {
     Directory directory;
     auto configuration = test::configuration(directory, {});
-    configuration["policy"]["tools"]["switchboard_status"] = {{"decision", "ask"}};
+    configuration["policy"]["tools"]["personal_automation_hub_status"] = {{"decision", "ask"}};
     Runtime runtime(configuration, std::make_unique<FakeHttp>());
-    const auto pending = runtime.call("switchboard_status", Json::object());
+    const auto pending = runtime.call("personal_automation_hub_status", Json::object());
     expect(pending["status"] == "pending", "native ask policy did not queue");
     const auto id = pending["approval_id"].get<std::string>();
     expect(runtime.approve(id)["status"] == "ok", "native approval did not execute");
     expect(runtime.approve(id)["status"] == "error", "native approval replay succeeded");
-    const auto second = runtime.call("switchboard_status", Json::object());
-    configuration["policy"]["tools"]["switchboard_status"] = {{"decision", "deny"}};
+    const auto second = runtime.call("personal_automation_hub_status", Json::object());
+    configuration["policy"]["tools"]["personal_automation_hub_status"] = {{"decision", "deny"}};
     Runtime changed(configuration, std::make_unique<FakeHttp>());
     expect(changed.approve(second["approval_id"].get<std::string>())["status"] == "denied", "native approval bypassed current deny");
 
     Directory budget_directory;
     auto budget = test::configuration(budget_directory, {});
-    budget["policy"]["tools"]["switchboard_status"] = {{"max_per_hour", 1}};
+    budget["policy"]["tools"]["personal_automation_hub_status"] = {{"max_per_hour", 1}};
     std::int64_t clock = 1800000000;
     Runtime limited(budget, std::make_unique<FakeHttp>(),
                     [&]
                     {
                         return clock;
                     });
-    expect(limited.call("switchboard_status", Json::object())["status"] == "ok", "native initial budget missing");
-    expect(limited.call("switchboard_status", Json::object())["status"] == "denied", "native budget was exceeded");
+    expect(limited.call("personal_automation_hub_status", Json::object())["status"] == "ok", "native initial budget missing");
+    expect(limited.call("personal_automation_hub_status", Json::object())["status"] == "denied", "native budget was exceeded");
     clock += 3601;
-    expect(limited.call("switchboard_status", Json::object())["status"] == "ok", "native rolling budget did not expire");
+    expect(limited.call("personal_automation_hub_status", Json::object())["status"] == "ok", "native rolling budget did not expire");
 }
 
 void protocol_and_exposure()
@@ -149,7 +149,7 @@ void protocol_and_exposure()
     configuration["mcp"]["expose"] = Json::array();
     Runtime runtime(configuration, std::make_unique<FakeHttp>());
     expect(runtime.catalog()["tools"].empty(), "native empty exposure did not hide tools");
-    expect(runtime.call("switchboard_status", Json::object())["status"] == "invalid", "native unexposed direct assistant call ran");
+    expect(runtime.call("personal_automation_hub_status", Json::object())["status"] == "invalid", "native unexposed direct assistant call ran");
     const auto reply = runtime.rpc(
         {{"jsonrpc", "2.0"}, {"id", 1}, {"method", "tools/list"}, {"params", {{"_meta", {{"io.modelcontextprotocol/protocolVersion", "2026-07-28"}}}}}});
     expect(reply["result"]["tools"].empty(), "native protocol exposure changed");
@@ -157,7 +157,7 @@ void protocol_and_exposure()
     const auto failed = runtime.rpc({{"jsonrpc", "2.0"},
                                      {"id", 2},
                                      {"method", "tools/call"},
-                                     {"params", {{"name", "switchboard_status"}, {"_meta", {{"io.modelcontextprotocol/protocolVersion", "2026-07-28"}}}}}});
+                                     {"params", {{"name", "personal_automation_hub_status"}, {"_meta", {{"io.modelcontextprotocol/protocolVersion", "2026-07-28"}}}}}});
     expect(failed["error"]["code"] == -32602, "native protocol invoked an unexposed tool");
 }
 
@@ -165,7 +165,7 @@ void audit_chain()
 {
     Directory directory;
     Runtime runtime(test::configuration(directory, {}), std::make_unique<FakeHttp>());
-    expect(runtime.call("switchboard_status", Json::object())["status"] == "ok", "native status failed");
+    expect(runtime.call("personal_automation_hub_status", Json::object())["status"] == "ok", "native status failed");
     expect(runtime.call("audit_verify", Json::object())["data"]["chain_matches"] == true, "native audit chain failed");
     Database editor(directory.path / "native-state.sqlite3");
     editor.execute("UPDATE native_audit SET record = '{}' WHERE id = 1");
@@ -187,7 +187,7 @@ void audit_anchors()
 {
     Directory directory;
     Runtime runtime(test::configuration(directory, {}), std::make_unique<FakeHttp>());
-    expect(runtime.call("switchboard_status", Json::object())["status"] == "ok", "native status failed");
+    expect(runtime.call("personal_automation_hub_status", Json::object())["status"] == "ok", "native status failed");
     // The status request, its result and this verification's own request precede the handler: three records.
     const auto first = runtime.call("audit_verify", Json::object())["data"];
     const auto head = first["head"].get<std::string>();
@@ -223,7 +223,7 @@ void audit_anchors()
     expect_audit_error(two, "(2 of 2 anchors failed)", "native audit anchor failures were not counted");
 
     // Rewritten records at or before the anchor keep a valid chain with another hash there.
-    expect(runtime.call("switchboard_status", Json::object())["status"] == "ok", "native status failed");
+    expect(runtime.call("personal_automation_hub_status", Json::object())["status"] == "ok", "native status failed");
     expect_audit_error(verify_with(runtime, Json::array({anchor})), "record 3 has another hash", "native audit rewrite was missed");
 
     // A chain that does not verify reports its anchors as not checked.
@@ -235,16 +235,16 @@ void runtime_settings()
 {
     Directory directory;
     auto configuration = test::configuration(directory, {});
-    configuration["switchboard"]["tool_timeout_seconds"] = 5;
-    configuration["switchboard"]["job_timeout_seconds"] = 3600;
-    configuration["switchboard"]["tick_budget_seconds"] = 30;
+    configuration["personal_automation_hub"]["tool_timeout_seconds"] = 5;
+    configuration["personal_automation_hub"]["job_timeout_seconds"] = 3600;
+    configuration["personal_automation_hub"]["tick_budget_seconds"] = 30;
     configuration["retention"] = {{"tool_calls_days", 1}, {"approvals_days", 3650}, {"actions_days", 180}};
-    configuration["broker"] = {{"client_socket", "/run/switchboard/client.sock"},
-                               {"operator_socket", "/run/switchboard/operator.sock"},
+    configuration["broker"] = {{"client_socket", "/run/personal-automation-hub/client.sock"},
+                               {"operator_socket", "/run/personal-automation-hub/operator.sock"},
                                {"client_uids", Json::array({1001})},
                                {"operator_uids", Json::array({0, 4294967294LL})}};
     Runtime accepted(configuration, std::make_unique<FakeHttp>());
-    expect(accepted.call("switchboard_status", Json::object())["status"] == "ok", "native bounded settings were not accepted");
+    expect(accepted.call("personal_automation_hub_status", Json::object())["status"] == "ok", "native bounded settings were not accepted");
     const auto rejected = [&](const char *section, const char *key, const Json &value, const std::string &code)
     {
         auto changed = configuration;
@@ -256,14 +256,14 @@ void runtime_settings()
             },
             code, std::string("native setting was accepted: ") + section + "." + key + "=" + value.dump());
     };
-    rejected("switchboard", "tool_timeout_seconds", 4, "invalid");
-    rejected("switchboard", "tool_timeout_seconds", 3601, "invalid");
-    rejected("switchboard", "job_timeout_seconds", 4, "invalid");
-    rejected("switchboard", "job_timeout_seconds", 3601, "invalid");
-    rejected("switchboard", "tick_budget_seconds", 29, "invalid");
-    rejected("switchboard", "tick_budget_seconds", 3601, "invalid");
-    rejected("switchboard", "tick_budget_seconds", 60.5, "invalid");
-    rejected("switchboard", "job_workers", 4, "unsupported");
+    rejected("personal_automation_hub", "tool_timeout_seconds", 4, "invalid");
+    rejected("personal_automation_hub", "tool_timeout_seconds", 3601, "invalid");
+    rejected("personal_automation_hub", "job_timeout_seconds", 4, "invalid");
+    rejected("personal_automation_hub", "job_timeout_seconds", 3601, "invalid");
+    rejected("personal_automation_hub", "tick_budget_seconds", 29, "invalid");
+    rejected("personal_automation_hub", "tick_budget_seconds", 3601, "invalid");
+    rejected("personal_automation_hub", "tick_budget_seconds", 60.5, "invalid");
+    rejected("personal_automation_hub", "job_workers", 4, "unsupported");
     rejected("retention", "actions_days", 0, "invalid");
     rejected("retention", "approvals_days", 3651, "invalid");
     rejected("retention", "connectors", Json::object(), "unsupported");
@@ -289,7 +289,7 @@ void runtime_settings()
     try
     {
         auto changed = configuration;
-        changed["switchboard"]["job_workers"] = 2;
+        changed["personal_automation_hub"]["job_workers"] = 2;
         Runtime runtime(changed, std::make_unique<FakeHttp>());
     }
     catch (const Error &error)
@@ -316,7 +316,7 @@ void runtime_settings()
     auto hashed = configuration;
     hashed["audit"] = {{"hash_only", Json(std::vector<std::string>(64, "message"))}};
     Runtime most(hashed, std::make_unique<FakeHttp>());
-    expect(most.call("switchboard_status", Json::object())["status"] == "ok", "native audit.hash_only refused 64 names");
+    expect(most.call("personal_automation_hub_status", Json::object())["status"] == "ok", "native audit.hash_only refused 64 names");
 }
 
 // Audit records and journal arguments are redacted by the shared rules; only audit records apply audit.hash_only.
@@ -374,7 +374,7 @@ void journal_tool_and_status()
         expect(tool["name"].get<std::string>().find("reconcile") == std::string::npos, "assistants must not receive a reconciliation tool");
     }
     expect(listed, "native action journal tool is missing or not read-only");
-    const auto status = runtime.call("switchboard_status", Json::object());
+    const auto status = runtime.call("personal_automation_hub_status", Json::object());
     expect(status["data"]["open_actions"] == Json{{"in_flight", 0}, {"uncertain", 0}} && status["data"]["schema_version"] == STATE_SCHEMA_VERSION &&
                !status.contains("action"),
            "native status must report open journal counts and must not journal reads");
@@ -388,7 +388,7 @@ void journal_tool_and_status()
     expect(runtime.call("actions_recent", {{"state", "succeeded"}})["data"]["actions"].empty(), "native journal state filter failed");
     expect(runtime.call("actions_recent", {{"state", "unknown"}})["status"] == "invalid", "native journal accepted an unknown state");
     expect(runtime.call("actions_recent", {{"limit", 101}})["status"] == "invalid", "native journal accepted an unbounded limit");
-    expect(runtime.call("switchboard_status", Json::object())["data"]["open_actions"]["uncertain"] == 1, "native status missed an uncertain action");
+    expect(runtime.call("personal_automation_hub_status", Json::object())["data"]["open_actions"]["uncertain"] == 1, "native status missed an uncertain action");
     const auto reply = runtime.rpc({{"jsonrpc", "2.0"},
                                     {"id", 7},
                                     {"method", "tools/call"},
@@ -405,8 +405,8 @@ void bounded_tick_and_backoff()
     ManualClock clock;
     const auto start = clock.now();
     auto configuration = test::configuration(directory, {});
-    configuration["switchboard"]["tick_budget_seconds"] = 30;
-    configuration["switchboard"]["job_timeout_seconds"] = 5;
+    configuration["personal_automation_hub"]["tick_budget_seconds"] = 30;
+    configuration["personal_automation_hub"]["job_timeout_seconds"] = 5;
     std::vector<std::string> order;
     bool slow_first = true;
     bool flaky_fails = true;

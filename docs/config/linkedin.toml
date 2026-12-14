@@ -1,6 +1,6 @@
-# Append "linkedin" to your existing [switchboard] connectors list; do not replace other connectors.
+# Append "linkedin" to your existing [personal_automation_hub] connectors list; do not replace other connectors.
 [connectors.linkedin]
-import_dir = "~/.local/share/switchboard/imports/linkedin"
+import_dir = "~/.local/share/personal-automation-hub/imports/linkedin"
 publishing_enabled = false
 access_token = "env:LINKEDIN_ACCESS_TOKEN"
 # Empty means local-only drafts. Set your actual app-authorized person identifier before drafting to publish.

@@ -1,4 +1,4 @@
-"""``python -m switchboard`` as a real process: the module entry point and its exit codes."""
+"""``python -m personal_automation_hub`` as a real process: the module entry point and its exit codes."""
 
 from __future__ import annotations
 
@@ -19,12 +19,12 @@ def run(tmp_path: Path, *args: str) -> subprocess.CompletedProcess[str]:
     env = {
         **os.environ,
         "PYTHONPATH": os.pathsep.join(filter(None, [str(SRC), os.environ.get("PYTHONPATH")])),
-        "SWITCHBOARD_CONFIG": str(tmp_path / "config" / "switchboard.toml"),
+        "PERSONAL_AUTOMATION_HUB_CONFIG": str(tmp_path / "config" / "personal_automation_hub.toml"),
         "XDG_CONFIG_HOME": str(tmp_path / "config"),
         "XDG_DATA_HOME": str(tmp_path / "data"),
     }
     return subprocess.run(
-        [sys.executable, "-m", "switchboard", *args],
+        [sys.executable, "-m", "personal_automation_hub", *args],
         capture_output=True,
         text=True,
         env=env,
@@ -38,7 +38,7 @@ def test_help_lists_the_commands_and_exits_zero(tmp_path: Path) -> None:
     completed = run(tmp_path, "--help")
 
     assert completed.returncode == 0, completed.stderr
-    assert completed.stdout.startswith("usage: switchboard ")
+    assert completed.stdout.startswith("usage: personal-automation-hub ")
     assert {"init", "doctor", "tools", "serve-mcp"} <= set(completed.stdout.split())
     assert completed.stderr == ""
 

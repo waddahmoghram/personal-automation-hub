@@ -14,7 +14,7 @@ Knowing a reachable address can be enough to control the lights.
 A settings password is not a substitute for authenticating this interface.
 The connector deliberately has no token, password, or secret-reference setting; it cannot authenticate a reverse proxy that requires credentials.
 
-Keep the device and Switchboard on your own isolated network.
+Keep the device and Personal Automation Hub on your own isolated network.
 Restrict network access with firewall rules; do not forward the device's ports or expose it to the Internet.
 Plain Hypertext Transfer Protocol (HTTP) requests are unencrypted and require `allow_http = true` on **each** device, including loopback endpoints.
 Use HTTP over Transport Layer Security where a local endpoint supports it; certificate validation remains enabled.
@@ -24,7 +24,7 @@ Do not disable certificate checks.
    Record its fixed private address and the segment identifiers you actually intend to expose.
    Start with one harmless segment and low brightness.
 1. Review and merge [the example configuration](../config/wled.toml) into your own configuration.
-   Merely having a `[connectors.wled]` table does not activate anything: add `wled` to `[switchboard].connectors` explicitly, preserving other enabled connectors.
+   Merely having a `[connectors.wled]` table does not activate anything: add `wled` to `[personal_automation_hub].connectors` explicitly, preserving other enabled connectors.
 1. Leave `allow_global = false` initially.
    When true, whole-device controls affect **all** segments, including segments omitted from `segments`.
    The segment list limits segment-targeted writes and the segment details returned to assistants; it is not a global-action filter.
@@ -34,7 +34,7 @@ Do not disable certificate checks.
    Keep approvals enabled.
 1. Ensure local traffic bypasses any configured environment proxy, for example by setting `NO_PROXY` and `no_proxy` for the chosen address on every process host.
    The connector uses the shared transport and does not introduce a separate proxy policy.
-1. Restart every Switchboard process after configuration changes.
+1. Restart every Personal Automation Hub process after configuration changes.
    Configuration is loaded per process, not watched or hot-reloaded.
    Old processes retain their original fixed targets; newly loaded configuration rejects approvals bound to the old configuration.
 
@@ -48,9 +48,9 @@ Public addresses, discovery, and model-supplied addresses are refused.
 The following are **recommended user-run steps, not commands executed during implementation**:
 
 ```bash
-switchboard doctor
-switchboard call wled_devices
-switchboard call wled_status --args '{"device":"desk"}'
+personal-automation-hub doctor
+personal-automation-hub call wled_devices
+personal-automation-hub call wled_status --args '{"device":"desk"}'
 ```
 
 WLED's `doctor` checks settings offline only.
@@ -71,7 +71,7 @@ Copy the value exactly into a proposed action:
 
 Use those arguments with `wled_set_power`.
 Assistant and rule calls wait for approval by default; review the exact device, segment, operation, and values before approving.
-A direct `switchboard call` is a human invocation and treats typing an action as approval.
+A direct `personal-automation-hub call` is a human invocation and treats typing an action as approval.
 Do not use it as an approval-queue demonstration.
 
 Settings reject unknown fields.
@@ -254,5 +254,5 @@ Official references inspected for this implementation:
 
 - [WLED JSON API](https://kno.wled.ge/interfaces/json-api/): `/json/si`, state fields, per-segment `seglc`, color slots, `transition`/`tt`, `udpn.nn`, and acknowledgement behavior.
 - [WLED presets](https://kno.wled.ge/features/presets/): `/presets.json`, identifiers 1-250, and the ability to store general commands or playlists.
-- [Switchboard connector contract](../CONNECTOR_GUIDE.md): offline registration, policy tiers,
+- [Personal Automation Hub connector contract](../CONNECTOR_GUIDE.md): offline registration, policy tiers,
   bounded validation, transport safety, and event persistence.

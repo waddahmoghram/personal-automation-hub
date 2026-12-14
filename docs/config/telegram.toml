@@ -1,6 +1,6 @@
-# Add "telegram" to [switchboard] connectors only after filling both identifier lists.
+# Add "telegram" to [personal_automation_hub] connectors only after filling both identifier lists.
 [connectors.telegram]
-bot_token = "file:~/.config/switchboard/telegram-bot-token"
+bot_token = "file:~/.config/personal-automation-hub/telegram-bot-token"
 allowed_user_ids = []
 allowed_chat_ids = []
 allow_groups = false

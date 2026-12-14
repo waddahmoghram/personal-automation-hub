@@ -7,8 +7,8 @@ from typing import Any
 
 import pytest
 
-from switchboard.mcp_server import META_PROTOCOL_VERSION, MODERN_VERSIONS, McpServer
-from switchboard.policy import Origin
+from personal_automation_hub.mcp_server import META_PROTOCOL_VERSION, MODERN_VERSIONS, McpServer
+from personal_automation_hub.policy import Origin
 from tests.conftest import AppFactory
 from tests.fakes import FakeHttp
 
@@ -19,7 +19,7 @@ def _settings(tmp_path: Path) -> dict[str, Any]:
     notes = tmp_path / "personal-notes"
     notes.mkdir(mode=0o700)
     return {
-        "switchboard": {"connectors": ["documents", "tasks", "shelly"]},
+        "personal_automation_hub": {"connectors": ["documents", "tasks", "shelly"]},
         "connectors": {
             "documents": {
                 "collections": [{"name": "personal", "path": str(notes), "extensions": [".md", ".txt"]}],
@@ -50,7 +50,7 @@ def test_local_documents_tasks_and_disabled_device_controls_register_offline(
     monkeypatch.delenv("SB_TEST_SHELLY_PASSWORD", raising=False)
     app = make_app(_settings(tmp_path))
     assert {tool.name for tool in app.registry.all()} == {
-        "switchboard_status",
+        "personal_automation_hub_status",
         "approvals_pending",
         "approvals_status",
         "actions_recent",
@@ -112,7 +112,7 @@ def test_native_lighting_metadata_and_action_schemas_do_not_contact_devices(
 ) -> None:
     app = make_app(
         {
-            "switchboard": {"connectors": ["wled"]},
+            "personal_automation_hub": {"connectors": ["wled"]},
             "connectors": {
                 "wled": {
                     "timeout_seconds": 5,
@@ -133,7 +133,7 @@ def test_native_lighting_metadata_and_action_schemas_do_not_contact_devices(
     )
     assert app.call("wled_devices", {}, Origin.ASSISTANT).status == "ok"
     assert {tool.name for tool in app.registry.all()} == {
-        "switchboard_status",
+        "personal_automation_hub_status",
         "approvals_pending",
         "approvals_status",
         "actions_recent",
@@ -155,7 +155,7 @@ def test_monitoring_status_is_cached_and_does_not_probe_health_on_registration(
     monkeypatch.delenv("SB_TEST_HEALTH_KEY", raising=False)
     app = make_app(
         {
-            "switchboard": {"connectors": ["monitoring"]},
+            "personal_automation_hub": {"connectors": ["monitoring"]},
             "connectors": {
                 "monitoring": {
                     "checks": {
@@ -182,7 +182,7 @@ def test_all_six_local_families_assemble_without_device_or_account_calls(
     monkeypatch.delenv("SB_TEST_HOME_TOKEN", raising=False)
     monkeypatch.delenv("SB_TEST_SHELLY_PASSWORD", raising=False)
     settings = _settings(tmp_path)
-    settings["switchboard"]["connectors"] += ["home", "wled", "monitoring"]
+    settings["personal_automation_hub"]["connectors"] += ["home", "wled", "monitoring"]
     settings["connectors"]["home"] = {
         "base_url": "https://homeassistant.example.invalid:8123",
         "token": "env:SB_TEST_HOME_TOKEN",
@@ -221,7 +221,7 @@ def test_all_six_local_families_assemble_without_device_or_account_calls(
         "monitoring_status",
         "monitoring_check",
     } <= names
-    assert app.call("switchboard_status", {}, Origin.ASSISTANT).data["tools"] == len(names)
+    assert app.call("personal_automation_hub_status", {}, Origin.ASSISTANT).data["tools"] == len(names)
     assert app.ctx.events.pending() == []
     assert fake_http.requests == []
 
@@ -232,7 +232,7 @@ def test_minimal_home_configuration_keeps_new_profiles_polling_and_speech_inert(
     monkeypatch.delenv("SB_TEST_HOME_TOKEN", raising=False)
     app = make_app(
         {
-            "switchboard": {"connectors": ["home"]},
+            "personal_automation_hub": {"connectors": ["home"]},
             "connectors": {
                 "home": {
                     "base_url": "https://homeassistant.example.invalid:8123",
@@ -243,7 +243,7 @@ def test_minimal_home_configuration_keeps_new_profiles_polling_and_speech_inert(
         }
     )
     assert {tool.name for tool in app.registry.all()} == {
-        "switchboard_status",
+        "personal_automation_hub_status",
         "approvals_pending",
         "approvals_status",
         "actions_recent",

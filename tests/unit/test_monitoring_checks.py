@@ -9,12 +9,12 @@ from typing import Any
 
 import pytest
 
-from switchboard.app import App
-from switchboard.connectors.monitoring import checks
-from switchboard.connectors.monitoring.files import MAX_REPORT_BYTES, CheckError
-from switchboard.connectors.monitoring.service import MonitoringService
-from switchboard.errors import SecretError, ToolError
-from switchboard.httpclient import HttpResponse
+from personal_automation_hub.app import App
+from personal_automation_hub.connectors.monitoring import checks
+from personal_automation_hub.connectors.monitoring.files import MAX_REPORT_BYTES, CheckError
+from personal_automation_hub.connectors.monitoring.service import MonitoringService
+from personal_automation_hub.errors import SecretError, ToolError
+from personal_automation_hub.httpclient import HttpResponse
 from tests.conftest import AppFactory
 from tests.fakes import FakeHttp, RecordedRequest
 from tests.fixtures.monitoring import (
