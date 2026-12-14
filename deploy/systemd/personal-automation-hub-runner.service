@@ -14,7 +14,7 @@ Group=personal-automation-hub
 ExecStart=/opt/personal-automation-hub/.venv/bin/personal-automation-hub --config /etc/personal-automation-hub/config.toml run
 Restart=on-failure
 RestartSec=30
-# Running jobs may finish within [personal-automation-hub] job_timeout_seconds (300 by default) after SIGTERM.
+# Running jobs may finish within [personal_automation_hub] job_timeout_seconds (300 by default) after SIGTERM.
 TimeoutStopSec=360
 Environment=PERSONAL_AUTOMATION_HUB_LOG=INFO
 

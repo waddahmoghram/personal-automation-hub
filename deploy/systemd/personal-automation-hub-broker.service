@@ -17,7 +17,7 @@ SupplementaryGroups=personal-automation-hub-client personal-automation-hub-opera
 ExecStart=/opt/personal-automation-hub/.venv/bin/personal-automation-hub --config /etc/personal-automation-hub/config.toml broker serve --client-group personal-automation-hub-client --operator-group personal-automation-hub-operator
 Restart=on-failure
 RestartSec=10
-# On SIGTERM the broker lets a running tool call finish for [personal-automation-hub] tool_timeout_seconds plus 30
+# On SIGTERM the broker lets a running tool call finish for [personal_automation_hub] tool_timeout_seconds plus 30
 # seconds (150 by default). Raise this if you raise the tool timeout.
 TimeoutStopSec=180
 Environment=PERSONAL_AUTOMATION_HUB_LOG=INFO

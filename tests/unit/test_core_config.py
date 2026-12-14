@@ -39,7 +39,7 @@ def test_malformed_nested_connector_settings_are_not_silently_empty(tmp_path: Pa
 
 def test_invalid_file_configuration_reports_a_configuration_error(tmp_path: Path) -> None:
     path = tmp_path / "config.toml"
-    path.write_text('personal-automation-hub = "invalid"\n', encoding="utf-8")
+    path.write_text('personal_automation_hub = "invalid"\n', encoding="utf-8")
     with pytest.raises(ConfigError, match=r"\[personal_automation_hub\]"):
         load_config(path)
 
