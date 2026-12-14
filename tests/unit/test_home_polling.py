@@ -9,9 +9,9 @@ from typing import Any
 
 import pytest
 
-from switchboard.connectors.home import poll
-from switchboard.connectors.home.state import observation
-from switchboard.policy import Origin
+from personal_automation_hub.connectors.home import poll
+from personal_automation_hub.connectors.home.state import observation
+from personal_automation_hub.policy import Origin
 from tests.fakes import FakeHttp
 from tests.unit.test_home_support import (
     HA,

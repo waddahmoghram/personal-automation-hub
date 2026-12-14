@@ -7,9 +7,9 @@ from typing import Any
 
 import pytest
 
-from switchboard.app import App
-from switchboard.connectors.telegram.service import TelegramService
-from switchboard.policy import Origin
+from personal_automation_hub.app import App
+from personal_automation_hub.connectors.telegram.service import TelegramService
+from personal_automation_hub.policy import Origin
 from tests.conftest import AppFactory
 from tests.fakes import FakeHttp
 from tests.fixtures.telegram import BASE, CHAT_ID, TOKEN, config, identity, respond, update

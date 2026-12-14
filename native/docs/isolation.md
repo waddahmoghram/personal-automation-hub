@@ -12,7 +12,7 @@ No broker or shim has been installed under separate accounts, and no service uni
 
 | Principal | Account                              | Reaches                                       | Holds                                    |
 | --------- | ------------------------------------ | --------------------------------------------- | ---------------------------------------- |
-| Broker    | Dedicated, for example `switchboard` | Configuration, credentials, database, sockets | Everything the engine can do             |
+| Broker    | Dedicated, for example `personal-automation-hub` | Configuration, credentials, database, sockets | Everything the engine can do             |
 | Assistant | Its own account                      | The client socket, normally through the shim  | Nothing secret; it can only ask          |
 | Operator  | Your account                         | The operator socket                           | Approval, reconciliation and kill switch |
 | `root`    | Not contained                        | Everything                                    | Everything; no design here constrains it |
@@ -54,7 +54,7 @@ A response is `{"ok": true, "op": ..., "request_id": ..., "result": <engine repo
 `ok` means the broker processed the request; the engine report's own `status` still says whether, for example, an approval ran.
 
 A malformed request, a malformed or unknown approval identifier, and a status the engine cannot report are error responses.
-The status comes from the engine's `switchboard_status` tool as operator, so a policy must not deny that tool.
+The status comes from the engine's `personal_automation_hub_status` tool as operator, so a policy must not deny that tool.
 Review `approval` before `approve`: approving executes exactly the stored arguments.
 
 ## Peer checks
@@ -107,7 +107,7 @@ A second signal ends the process at once; a socket file left behind that way is 
 The assistant's Model Context Protocol (MCP) client starts the shim under the assistant's account:
 
 ```bash
-switchboard-native serve-mcp --broker /run/switchboard-native/client/client.sock
+personal-automation-hub-native serve-mcp --broker /run/personal-automation-hub-native/client/client.sock
 ```
 
 It relays standard input to the socket and replies to standard output, reads no configuration, and holds no credentials.
@@ -118,8 +118,8 @@ It exits with status 1 when the broker closes first, for example because the acc
 ## Dedicated-user service example
 
 These are unexecuted instructions for a Linux host with systemd.
-Create the `switchboard` account and the `switchboard-client` and `switchboard-operator` groups, for example with [the sysusers file](../../deploy/systemd/switchboard-sysusers.conf).
-Add the assistant's account only to `switchboard-client` and your account only to `switchboard-operator`.
+Create the `personal-automation-hub` account and the `personal-automation-hub-client` and `personal-automation-hub-operator` groups, for example with [the sysusers file](../../deploy/systemd/personal-automation-hub-sysusers.conf).
+Add the assistant's account only to `personal-automation-hub-client` and your account only to `personal-automation-hub-operator`.
 Never add one account to both.
 
 Give the broker its own configuration, readable by the broker account, with a `broker` section.
@@ -127,35 +127,35 @@ Replace the example user identifiers with the output of `id -u` for each account
 
 ```json
 {
-  "switchboard": {"connectors": [], "data_dir": "/var/lib/switchboard-native"},
-  "mcp": {"expose": ["switchboard_status", "approvals_pending"]},
+  "personal_automation_hub": {"connectors": [], "data_dir": "/var/lib/personal-automation-hub-native"},
+  "mcp": {"expose": ["personal_automation_hub_status", "approvals_pending"]},
   "broker": {
-    "client_socket": "/run/switchboard-native/client/client.sock",
-    "operator_socket": "/run/switchboard-native/operator/operator.sock",
+    "client_socket": "/run/personal-automation-hub-native/client/client.sock",
+    "operator_socket": "/run/personal-automation-hub-native/operator/operator.sock",
     "client_uids": [1001],
     "operator_uids": [1000]
   }
 }
 ```
 
-Install the [service unit](../../deploy/systemd/switchboard-native-broker.service) as `/etc/systemd/system/switchboard-native-broker.service`.
-It runs `switchboard-native --config /etc/switchboard/native.json broker` and creates two socket directories, each owned by the broker, set-group-identifier and restricted to one group:
+Install the [service unit](../../deploy/systemd/personal-automation-hub-native-broker.service) as `/etc/systemd/system/personal-automation-hub-native-broker.service`.
+It runs `personal-automation-hub-native --config /etc/personal-automation-hub/native.json broker` and creates two socket directories, each owned by the broker, set-group-identifier and restricted to one group:
 
 | Directory                          | Mode   | Group                  | Socket          |
 | ---------------------------------- | ------ | ---------------------- | --------------- |
-| `/run/switchboard-native`          | `0711` | `switchboard`          | None            |
-| `/run/switchboard-native/client`   | `2750` | `switchboard-client`   | `client.sock`   |
-| `/run/switchboard-native/operator` | `2750` | `switchboard-operator` | `operator.sock` |
+| `/run/personal-automation-hub-native`          | `0711` | `personal-automation-hub`          | None            |
+| `/run/personal-automation-hub-native/client`   | `2750` | `personal-automation-hub-client`   | `client.sock`   |
+| `/run/personal-automation-hub-native/operator` | `2750` | `personal-automation-hub-operator` | `operator.sock` |
 
 Credential files named by `file:` references must belong to the broker account and be private to it.
-Polling jobs do not run in the broker; if you need them, run `switchboard-native --config ... run` as a separate service under the broker account.
+Polling jobs do not run in the broker; if you need them, run `personal-automation-hub-native --config ... run` as a separate service under the broker account.
 
 As the operator, any line-oriented local socket client works.
 The shim relays any lines, so it can also carry operator requests:
 
 ```bash
 printf '%s\n' '{"op":"approvals"}' |
-  switchboard-native serve-mcp --broker /run/switchboard-native/operator/operator.sock
+  personal-automation-hub-native serve-mcp --broker /run/personal-automation-hub-native/operator/operator.sock
 ```
 
 Read each pending approval with `{"op":"approval","id":"..."}` before deciding: its summary and arguments are text the assistant influenced, and approving executes exactly those arguments.

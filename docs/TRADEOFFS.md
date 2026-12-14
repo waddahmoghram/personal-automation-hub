@@ -9,7 +9,7 @@ Its request and tool schemas were checked against the official specification; no
 
 ## The big trade: do it yourself versus pay an intermediary
 
-| Need                     | What a paid intermediary gives you                                 | What Switchboard does instead                                                          | What it costs you                                                     |
+| Need                     | What a paid intermediary gives you                                 | What Personal Automation Hub does instead                                                          | What it costs you                                                     |
 | ------------------------ | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
 | Bank data                | Live balances and transactions from thousands of institutions      | Imports `.ofx`, `.qfx`, or `.csv` downloads and bank alert emails                      | No live balances; periodic downloads; per-bank alert rules            |
 | Automation across apps   | Thousands of maintained integrations and a hosted workflow runner  | Open protocols, a local event queue, and `[[rules]]`                                   | You maintain connectors; far fewer integrations                       |
@@ -38,7 +38,7 @@ A hosted assistant still receives the tool results you expose.
 
 ## Calendars and contacts
 
-* **Secret iCalendar addresses** need no OAuth and work with Google, but they are read-only and act like passwords: anyone holding the address can read the calendar, so Switchboard stores them as secret references.
+* **Secret iCalendar addresses** need no OAuth and work with Google, but they are read-only and act like passwords: anyone holding the address can read the calendar, so Personal Automation Hub stores them as secret references.
 * **Calendar and contact synchronization** works with app passwords on iCloud and eligible Fastmail plans.
   The calendar connector can create events; the contacts connector only reads.
   Direct authenticated Google calendar and contact access needs the OAuth authorization framework, which those two connectors do not implement yet; use secret calendar feeds and exported contact files instead.
@@ -53,7 +53,7 @@ A hosted assistant still receives the tool results you expose.
 
 * **Files and alerts, not scraping.**
   Logging in to your bank's website with your password from a script breaks most banks' terms, trips multi-factor prompts, and puts your credentials in a program.
-  Switchboard never does it.
+  Personal Automation Hub never does it.
 * **No live balances.**
   A statement file is as fresh as your last download.
   Alert emails fill the gap with pending entries that later match the posted transaction, so each purchase counts once.
@@ -74,7 +74,7 @@ Reasons:
 * There is no implemented retailer checkout integration.
   Each would need an authorized interface, carefully scoped payment access, and its own error and refund handling; arbitrary browser automation is not a safe substitute.
 * In [Visa's benchmark published November 5, 2026](https://usa.visa.com/about-visa/newsroom/press-releases.releaseId.22936.html), tested models passed 57.2% of shopping scenarios, and about 54% of failed runs still made a purchase decision.
-  These are results for that benchmark, not a measured failure rate for Switchboard or a certification of real checkout execution.
+  These are results for that benchmark, not a measured failure rate for Personal Automation Hub or a certification of real checkout execution.
 * Approving each purchase in a terminal would be no faster than buying it yourself.
 
 What you get instead: price watches that respect `robots.txt`, `Retry-After`, and a minimum interval per page,
@@ -84,7 +84,7 @@ Details: [shopping](./connectors/shopping.md#why-there-is-no-buy-tool).
 
 ## Notifications, webhooks, and home
 
-* **ntfy on the public server** has a free tier, but an unprotected topic name is effectively a password; Switchboard treats it as a secret.
+* **ntfy on the public server** has a free tier, but an unprotected topic name is effectively a password; Personal Automation Hub treats it as a secret.
   Self-hosting moves that trust to your own server.
   Telegram puts the bot token in the request path, so the connector avoids logging request addresses.
 * **Provider webhooks need a public encrypted endpoint.**
@@ -131,7 +131,7 @@ The synthetic tests are not live-provider verification.
 * **Local control is not automatically encrypted or authenticated.**
   Some devices expect plain local requests or provide limited authentication.
   Explicit transport settings, network isolation and model-specific setup still matter.
-  No listening device-control port is opened by Switchboard.
+  No listening device-control port is opened by Personal Automation Hub.
 * **Physical results need evidence.**
   A device can accept a command without reaching the requested state.
   Returned observations have scope and time limits.
@@ -169,11 +169,11 @@ Neither passing synthetic tests nor shared interfaces prove hardware compatibili
 | Standard library only          | No third-party Python runtime dependency tree                      | Hand-written parsers; still maintain Python, system libraries, and development dependencies           |
 | MCP over standard input/output | No listening port; the assistant starts and stops the server       | One process per assistant; calls are handled one at a time                                            |
 | Dual-era MCP                   | Targets `2026-07-28`, `2025-11-25`, `2025-06-18`, and `2025-03-26` | Two paths to maintain; real-client conformance is untested                                            |
-| One SQLite file                | Simple backups; write-ahead logging lets processes share it        | Events are not claimed across processes; a lock file allows one `switchboard run` per data directory  |
+| One SQLite file                | Simple backups; write-ahead logging lets processes share it        | Events are not claimed across processes; a lock file allows one `personal-automation-hub run` per data directory  |
 | Approvals in the terminal      | Nothing new to expose; exact arguments are bound                   | You must be at a terminal; phone approvals are future work and need careful design                    |
 | Hash-chained audit log         | Edits, interior deletions, and reordering can be detected          | Cuts after the newest external anchor go unnoticed, as does a rewrite that also replaces the anchors  |
 | Polling with long intervals    | Polite to providers; no public endpoint                            | Minutes of delay instead of seconds                                                                   |
-| Python 3.11+ on Linux or macOS | `tomllib`, `zoneinfo`, and `fcntl` in the standard library         | Windows is unsupported: without `fcntl`, Switchboard refuses to start before it writes anything       |
+| Python 3.11+ on Linux or macOS | `tomllib`, `zoneinfo`, and `fcntl` in the standard library         | Windows is unsupported: without `fcntl`, Personal Automation Hub refuses to start before it writes anything       |
 | Unknown outcomes stay unknown  | A possibly delivered write is never repeated blindly               | A dropped connection or 5xx reply blocks an identical request until you check and reconcile it        |
 | Deadlines in the web client    | Calls and job runs stop waiting on a slow provider                 | Other handler code cannot be interrupted; a stuck job holds its connector's lane until it returns     |
 | Worker lanes per connector     | One slow connector no longer delays every other job                | Services shared between connectors must be thread-safe; separate processes are not serialized         |

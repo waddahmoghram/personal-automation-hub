@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import pytest
 
-from switchboard.connectors.calendar import ics
+from personal_automation_hub.connectors.calendar import ics
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "calendar"
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from switchboard.connectors.mail.parse import html_to_text, parse_headers, parse_message
+from personal_automation_hub.connectors.mail.parse import html_to_text, parse_headers, parse_message
 from tests.fixtures.mail.fakes import load
 
 

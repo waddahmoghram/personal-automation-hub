@@ -1,11 +1,11 @@
 # Home connector example, for YOUR machine. All entity names are fictional; replace them after review.
-# Append "home" to the existing [switchboard] connectors list; do not replace other enabled connectors.
+# Append "home" to the existing [personal_automation_hub] connectors list; do not replace other enabled connectors.
 # Polling and speech remain OFF until you explicitly enable them. Registration never contacts a device.
 # Secrets are references, never literal tokens. Read docs/connectors/home.md before enabling actions.
 
 [connectors.home]
 base_url = "https://homeassistant.example.net:8123"
-token = "file:~/.config/switchboard/secrets/home-assistant"
+token = "file:~/.config/personal-automation-hub/secrets/home-assistant"
 allow_http = false
 expose = [
   "light.living_lamp",

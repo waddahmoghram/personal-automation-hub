@@ -1,9 +1,9 @@
 # Merge these entries with existing tables and connector/tool lists.
-[switchboard]
+[personal_automation_hub]
 connectors = ["whatsapp"]
 
 [connectors.whatsapp]
-import_dir = "~/.local/share/switchboard/whatsapp-imports"
+import_dir = "~/.local/share/personal-automation-hub/whatsapp-imports"
 date_order = "MDY" # Required: month/day/year; alternatives are DMY and YMD.
 # Optional context only; never used to infer an offset or convert a timestamp.
 timezone = "America/Los_Angeles"

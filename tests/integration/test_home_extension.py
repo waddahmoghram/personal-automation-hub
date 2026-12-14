@@ -9,9 +9,9 @@ from typing import Any
 
 import pytest
 
-from switchboard.connectors.home import controls, speech
-from switchboard.connectors.home.settings import load_settings
-from switchboard.policy import Origin
+from personal_automation_hub.connectors.home import controls, speech
+from personal_automation_hub.connectors.home.settings import load_settings
+from personal_automation_hub.policy import Origin
 from tests.fakes import FakeHttp
 from tests.unit.test_home_support import (
     HA,
@@ -336,7 +336,7 @@ def test_legacy_tool_refuses_a_new_profile_added_while_an_old_generic_approval_w
     home_app: AppFactory, fake_http: FakeHttp
 ) -> None:
     legacy: dict[str, Any] = {
-        "switchboard": {"connectors": ["home"]},
+        "personal_automation_hub": {"connectors": ["home"]},
         "connectors": {
             "home": {"base_url": HA, "token": "env:SB_HOME_EXTENSION_TOKEN", "expose": ["climate.*"]}
         },

@@ -1,6 +1,6 @@
 # Data lifecycle: backups, exports, retention, and audit archives
 
-The data directory (`~/.local/share/switchboard` by default, `/var/lib/switchboard` under [the broker](./ISOLATION.md)) holds the SQLite database `switchboard.sqlite3` with its write-ahead log companions, the hash-chained `audit.jsonl`, rotated audit segments in `audit-archive/`, `runner.lock`, an optional `KILL_SWITCH` file, and connector files such as the mail connector's token files.
+The data directory (`~/.local/share/personal-automation-hub` by default, `/var/lib/personal-automation-hub` under [the broker](./ISOLATION.md)) holds the SQLite database `personal-automation-hub.sqlite3` with its write-ahead log companions, the hash-chained `audit.jsonl`, rotated audit segments in `audit-archive/`, `runner.lock`, an optional `KILL_SWITCH` file, and connector files such as the mail connector's token files.
 The commands below back it up, check and restore those backups, export it, apply retention, and rotate and anchor the audit log, while the runner and assistants keep working.
 
 **Status.**
@@ -9,23 +9,23 @@ Nothing in this guide is a measured result.
 
 | Command                                                    | Loads the configuration       | Effect                                                                        |
 | ---------------------------------------------------------- | ----------------------------- | ----------------------------------------------------------------------------- |
-| `switchboard backup create DIR`                            | Yes                           | Copies the database, audit log, and archives into a new private directory     |
-| `switchboard backup verify DIR [--expect-audit-head HASH]` | No                            | Checks a backup read-only                                                     |
-| `switchboard backup restore DIR [--target DATA_DIR]`       | Only for the default target   | Verifies, then restores into a new or empty directory with the kill switch on |
-| `switchboard data export FILE`                             | Yes                           | Writes a private JavaScript Object Notation (JSON) export                     |
-| `switchboard data purge [--dry-run]`                       | Yes                           | Applies `[retention]`, or counts what it would remove                         |
-| `switchboard audit-archive rotate`                         | Yes                           | Archives the audit log and starts a new, linked one                           |
-| `switchboard audit-archive verify`                         | Yes                           | Verifies the live log and every archive it links                              |
-| `switchboard audit anchor [--notify]`                      | Yes                           | Prints the latest record's position and hash; `--notify` also sends them      |
-| `switchboard audit verify --anchor SEQ:HASH`               | Yes                           | Verifies the linked chain and fails if an anchored record is gone or changed  |
+| `personal-automation-hub backup create DIR`                            | Yes                           | Copies the database, audit log, and archives into a new private directory     |
+| `personal-automation-hub backup verify DIR [--expect-audit-head HASH]` | No                            | Checks a backup read-only                                                     |
+| `personal-automation-hub backup restore DIR [--target DATA_DIR]`       | Only for the default target   | Verifies, then restores into a new or empty directory with the kill switch on |
+| `personal-automation-hub data export FILE`                             | Yes                           | Writes a private JavaScript Object Notation (JSON) export                     |
+| `personal-automation-hub data purge [--dry-run]`                       | Yes                           | Applies `[retention]`, or counts what it would remove                         |
+| `personal-automation-hub audit-archive rotate`                         | Yes                           | Archives the audit log and starts a new, linked one                           |
+| `personal-automation-hub audit-archive verify`                         | Yes                           | Verifies the live log and every archive it links                              |
+| `personal-automation-hub audit anchor [--notify]`                      | Yes                           | Prints the latest record's position and hash; `--notify` also sends them      |
+| `personal-automation-hub audit verify --anchor SEQ:HASH`               | Yes                           | Verifies the linked chain and fails if an anchored record is gone or changed  |
 
 `backup verify` and `backup restore` never build the application, because building it creates a database in the data directory a restore needs empty.
 Under the broker, run these commands as the service account, for example:
 
 ```bash
-sudo -u switchboard install -d -m 700 /var/lib/switchboard/backups
-sudo -u switchboard /opt/switchboard/.venv/bin/switchboard --config /etc/switchboard/config.toml \
-    backup create /var/lib/switchboard/backups/2026-11-11
+sudo -u personal-automation-hub install -d -m 700 /var/lib/personal-automation-hub/backups
+sudo -u personal-automation-hub /opt/personal-automation-hub/.venv/bin/personal-automation-hub --config /etc/personal-automation-hub/config.toml \
+    backup create /var/lib/personal-automation-hub/backups/2026-11-11
 ```
 
 ## Backups
@@ -55,18 +55,18 @@ Its Secure Hash Algorithm 256 (SHA-256) entries are lowercase hexadecimal; this 
   "files": {
     "audit-archive/audit-20261101T000000Z-1a2b3c4d5e6f7a8b.jsonl": {"bytes": 524288, "sha256": "9e1d…"},
     "audit.jsonl": {"bytes": 2048, "sha256": "c4a7…"},
-    "switchboard.sqlite3": {"bytes": 1048576, "sha256": "07b2…"}
+    "personal-automation-hub.sqlite3": {"bytes": 1048576, "sha256": "07b2…"}
   },
-  "format": "switchboard-backup",
+  "format": "personal-automation-hub-backup",
   "format_version": 1,
   "kill_switch": false,
   "schema_versions": {"core": 2, "tasks": 1},
-  "switchboard_version": "0.1.0"
+  "personal_automation_hub_version": "0.1.0"
 }
 ```
 
 `backup create` prints the audit head and the manifest's own SHA-256 digest.
-Keep both somewhere the Switchboard accounts cannot write, so a rewritten backup can be detected later.
+Keep both somewhere the Personal Automation Hub accounts cannot write, so a rewritten backup can be detected later.
 A backup holds message text, approval arguments, the ledger, and other personal data in clear text: encrypt it before it leaves the machine, and delete old backups deliberately, because retention never reaches them.
 
 ## Verifying a backup
@@ -78,7 +78,7 @@ It checks that:
 2. `manifest.json` is a backup manifest of a supported format version;
 3. only the database, the audit log, and archive-named regular files are present, with none missing, none unlisted, and no links;
 4. every file matches its SHA-256 digest and size in the manifest;
-5. the database opens read-only, `PRAGMA integrity_check` reports `ok`, `PRAGMA foreign_key_check` finds nothing, and its schema versions match the manifest and are all known to this Switchboard;
+5. the database opens read-only, `PRAGMA integrity_check` reports `ok`, `PRAGMA foreign_key_check` finds nothing, and its schema versions match the manifest and are all known to this Personal Automation Hub;
 6. the audit copy's chain verifies and ends at the recorded head and record count, and at `--expect-audit-head` when you pass one;
 7. each archive the audit log links exists, matches the recorded digest, verifies, and ends at the head the link records.
    Archives that nothing links are reported as warnings.
@@ -102,20 +102,20 @@ Without `--target`, the restore uses the configured `data_dir`.
 To replace the live data directory under the broker:
 
 ```bash
-sudo systemctl stop switchboard-broker.service switchboard-runner.service
-sudo mv /var/lib/switchboard /var/lib/switchboard.before-restore
-sudo install -d -m 700 -o switchboard -g switchboard /var/lib/switchboard
-sudo -u switchboard /opt/switchboard/.venv/bin/switchboard \
-    backup restore /srv/switchboard-backups/2026-11-11 --target /var/lib/switchboard
-sudo systemctl start switchboard-broker.service switchboard-runner.service
-switchboard operator approvals list
-switchboard operator actions list --state uncertain
-switchboard operator kill-switch off
+sudo systemctl stop personal-automation-hub-broker.service personal-automation-hub-runner.service
+sudo mv /var/lib/personal-automation-hub /var/lib/personal-automation-hub.before-restore
+sudo install -d -m 700 -o personal-automation-hub -g personal-automation-hub /var/lib/personal-automation-hub
+sudo -u personal-automation-hub /opt/personal-automation-hub/.venv/bin/personal-automation-hub \
+    backup restore /srv/personal-automation-hub-backups/2026-11-11 --target /var/lib/personal-automation-hub
+sudo systemctl start personal-automation-hub-broker.service personal-automation-hub-runner.service
+personal-automation-hub operator approvals list
+personal-automation-hub operator actions list --state uncertain
+personal-automation-hub operator kill-switch off
 ```
 
 Restore the configuration and secrets separately.
 Copy `mail/oauth/` back from the old directory, or authorize the mail accounts again.
-A backup written by a newer Switchboard is refused, because its schema versions are newer than this code understands; an older backup is migrated when the restored directory is first opened.
+A backup written by a newer Personal Automation Hub is refused, because its schema versions are newer than this code understands; an older backup is migrated when the restored directory is first opened.
 
 ## Exporting your data
 
@@ -140,7 +140,7 @@ It contains message text and other personal data, and writing it is recorded as 
 | `[retention] tool_calls_days`        | 30      | Finished tool-call budget rows                                                                       | Rows still marked running                              |
 | `[retention] approvals_days`         | 90      | Denied, expired, executed, or failed approvals, and pending ones that expired; by decision or expiry | Approvals that can still be approved, or are executing |
 | `[retention] actions_days`           | 180     | Succeeded, failed, and reconciled journal entries                                                    | `in_flight` and `uncertain` entries                    |
-| `[switchboard] event_retention_days` | 14      | Processed events; one with a deduplication key keeps the key and loses its payload                   | Unprocessed events                                     |
+| `[personal_automation_hub] event_retention_days` | 14      | Processed events; one with a deduplication key keeps the key and loses its payload                   | Unprocessed events                                     |
 | `[retention.connectors] <name>`      | Not set | Whatever that connector's hook removes, below                                                        | Every connector without an entry                       |
 
 `data purge --dry-run` runs the same statements inside transactions that it rolls back, so its counts match an apply made at that moment; the finance hook counts files instead of deleting them.
@@ -173,7 +173,7 @@ A configured entry for an unknown connector, or for an enabled connector without
 
 ### Writing a retention hook
 
-A connector opts in by adding `switchboard/connectors/<name>/retention.py`; copy the imports from [the tasks hook](../src/switchboard/connectors/tasks/retention.py):
+A connector opts in by adding `personal_automation_hub/connectors/<name>/retention.py`; copy the imports from [the tasks hook](../src/personal_automation_hub/connectors/tasks/retention.py):
 
 ```python
 EXPORT_TABLES = ("example_items",)  # optional; only the connector's own tables
@@ -188,14 +188,14 @@ def purge(ctx: AppContext, *, older_than: datetime, dry_run: bool) -> dict[str, 
 ```
 
 A hook must not contact the network, must leave open or in-progress work alone, must count without changing anything when `dry_run` is true, and returns whole-number counts.
-`purge_transaction` comes from `switchboard.lifecycle`; it commits, or rolls back for a dry run.
+`purge_transaction` comes from `personal_automation_hub.lifecycle`; it commits, or rolls back for a dry run.
 Database hooks run in one transaction; a hook that removes files, like finance, removes them one at a time and counts failures.
 
 ## What audit records keep
 
 An audit record keeps the fields its event passes, such as a tool call's arguments or an approval's summary, after `audit.py` redacts them.
 The rules apply as a record is written, so changing them never alters existing records or their hashes, and older logs still verify.
-A tool without its own `summarize` gets an approval summary quoting its arguments after the same redaction, while `switchboard approvals show` still prints the exact arguments.
+A tool without its own `summarize` gets an approval summary quoting its arguments after the same redaction, while `personal-automation-hub approvals show` still prints the exact arguments.
 
 * **Credential keys.**
   A value under a key that contains `pass`, `secret`, `token`, `authorization` or `authorisation`, `cookie`, `api_key`, `credential`, or `private_key` (with `_`, `-`, or nothing between the words) becomes `[redacted]`.
@@ -255,13 +255,13 @@ Rotation then truncates the live log and writes one record:
 {"archive": "audit-20261111T233000Z-5f0c1d2e3f4a5b6c.jsonl", "archive_bytes": 524288, "archive_sha256": "9e1d…", "hash": "…", "kind": "audit.rotated", "prev": "000…", "previous_head": "5f0c…", "previous_records": 1234, "ts": "2026-11-11T23:30:00+00:00"}
 ```
 
-Its `prev` is the genesis value, so `switchboard audit verify` checks the new log on its own.
+Its `prev` is the genesis value, so `personal-automation-hub audit verify` checks the new log on its own.
 The link to the archive lives in `previous_head`, `previous_records`, and `archive_sha256`, all covered by the record's hash.
 Appends from other processes wait on the lock and continue the new chain.
 
 `audit-archive verify` verifies the live log, then follows each rotation record to its archive, checking the digest, the archive's own chain, its final head, and its record count, and reports archives that nothing links as warnings.
 A crash during rotation leaves the complete archive in place.
-Before truncation, the live log still holds every record; after it, the live log restarts without a linking record, or rarely ends in an incomplete line that `switchboard audit verify` reports.
+Before truncation, the live log still holds every record; after it, the live log restarts without a linking record, or rarely ends in an incomplete line that `personal-automation-hub audit verify` reports.
 Verification reports the unlinked archive.
 
 Rotation keeps the same tamper evidence as before: whoever can rewrite the live log and its archives can recompute every hash.
@@ -274,7 +274,7 @@ The hash chain reveals changed, reordered, and deleted records everywhere except
 An anchor closes that gap up to the record it names.
 It is the position and hash of one record, kept where the accounts that can write the log cannot.
 
-`switchboard audit anchor` verifies the live log and every archive it links while appends wait, then prints the latest record as `SEQ:HASH`, alone on standard output:
+`personal-automation-hub audit anchor` verifies the live log and every archive it links while appends wait, then prints the latest record as `SEQ:HASH`, alone on standard output:
 
 ```text
 1234:5f0c1d2e3f4a5b6c7d8e9fa0b1c2d3e4f5061728394a5b6c7d8e9fa0b1c2d3e4
@@ -284,33 +284,33 @@ It is the position and hash of one record, kept where the accounts that can writ
 The command refuses a chain that does not verify or has no records, and it writes nothing to the audit log.
 With `--notify`, it also sends the anchor at low priority to every channel of the [notify connector](./connectors/notify.md), and exits with status 1 when no channel accepts it.
 
-`switchboard audit verify --anchor SEQ:HASH` verifies the same linked chain, then checks each anchor; repeat `--anchor` to check several.
+`personal-automation-hub audit verify --anchor SEQ:HASH` verifies the same linked chain, then checks each anchor; repeat `--anchor` to check several.
 It fails when the chain has fewer than `SEQ` records, because records were cut from its end or the log was replaced, and when record `SEQ` has a different hash, because the chain was rewritten at or before that record.
 A chain that does not verify, for example because a linked archive is missing, fails without its anchors being checked.
 Without `--anchor`, `audit verify` checks only the live log, whose record count restarts at each rotation, so take anchors from `audit anchor` rather than from its output.
 
 ### Keeping and checking anchors
 
-Keep anchors where neither the account that runs Switchboard nor the assistant's account can change or delete them.
-In the direct setup these are the same account, so send anchors off the machine: to your phone with `--notify`, or to an inbox that Switchboard is not configured to read.
+Keep anchors where neither the account that runs Personal Automation Hub nor the assistant's account can change or delete them.
+In the direct setup these are the same account, so send anchors off the machine: to your phone with `--notify`, or to an inbox that Personal Automation Hub is not configured to read.
 Under [the broker](./ISOLATION.md), the service account can add entries to the system journal but cannot change them, so the journal qualifies too, as do files only you can write and a remote syslog server.
-A notify channel's history is only as far out of reach as the credentials Switchboard holds for it: the Telegram Bot API, for example, lets a bot delete messages it sent less than 48 hours ago.
+A notify channel's history is only as far out of reach as the credentials Personal Automation Hub holds for it: the Telegram Bot API, for example, lets a bot delete messages it sent less than 48 hours ago.
 
-Under the broker, `/etc/cron.d/switchboard-anchor` can record an anchor in the journal every hour:
+Under the broker, `/etc/cron.d/personal-automation-hub-anchor` can record an anchor in the journal every hour:
 
 ```text
-17 * * * * switchboard /opt/switchboard/.venv/bin/switchboard --config /etc/switchboard/config.toml audit anchor 2>&1 | logger -t switchboard-anchor
+17 * * * * personal-automation-hub /opt/personal-automation-hub/.venv/bin/personal-automation-hub --config /etc/personal-automation-hub/config.toml audit anchor 2>&1 | logger -t personal-automation-hub-anchor
 ```
 
 The job's errors, such as a chain that does not verify, land in the journal under the same tag.
 To check every anchor the service account recorded, run this as root or as a member of a group that may read the system journal, such as `systemd-journal`:
 
 ```bash
-journalctl --identifier=switchboard-anchor _UID="$(id -u switchboard)" --output=cat \
+journalctl --identifier=personal-automation-hub-anchor _UID="$(id -u personal-automation-hub)" --output=cat \
     | grep -E '^[0-9]+:[0-9a-f]{64}$' \
     | sed 's/^/--anchor=/' \
-    | sudo -u switchboard xargs /opt/switchboard/.venv/bin/switchboard \
-        --config /etc/switchboard/config.toml audit verify
+    | sudo -u personal-automation-hub xargs /opt/personal-automation-hub/.venv/bin/personal-automation-hub \
+        --config /etc/personal-automation-hub/config.toml audit verify
 ```
 
 The `_UID` match keeps only entries the service account wrote, so other accounts cannot add false alarms.
@@ -319,10 +319,10 @@ The journal drops its oldest entries at its size and age limits, which a flood o
 In the direct setup on Linux, a line in your own crontab (`crontab -e`) sends an anchor every hour:
 
 ```text
-17 * * * * $HOME/switchboard/.venv/bin/switchboard audit anchor --notify
+17 * * * * $HOME/personal-automation-hub/.venv/bin/personal-automation-hub audit anchor --notify
 ```
 
-On macOS, save this as `~/Library/LaunchAgents/local.switchboard.anchor.plist`, replacing `you` with your account name:
+On macOS, save this as `~/Library/LaunchAgents/local.personal-automation-hub.anchor.plist`, replacing `you` with your account name:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -330,10 +330,10 @@ On macOS, save this as `~/Library/LaunchAgents/local.switchboard.anchor.plist`, 
 <plist version="1.0">
 <dict>
     <key>Label</key>
-    <string>local.switchboard.anchor</string>
+    <string>local.personal-automation-hub.anchor</string>
     <key>ProgramArguments</key>
     <array>
-        <string>/Users/you/switchboard/.venv/bin/switchboard</string>
+        <string>/Users/you/personal-automation-hub/.venv/bin/personal-automation-hub</string>
         <string>audit</string>
         <string>anchor</string>
         <string>--notify</string>
@@ -347,10 +347,10 @@ On macOS, save this as `~/Library/LaunchAgents/local.switchboard.anchor.plist`, 
 Then load it:
 
 ```bash
-launchctl bootstrap "gui/$(id -u)" ~/Library/LaunchAgents/local.switchboard.anchor.plist
+launchctl bootstrap "gui/$(id -u)" ~/Library/LaunchAgents/local.personal-automation-hub.anchor.plist
 ```
 
-To check anchors you received, pass them to `switchboard audit verify`, one `--anchor` each.
+To check anchors you received, pass them to `personal-automation-hub audit verify`, one `--anchor` each.
 Check every anchor, or at least the newest one that passed your previous check and every anchor recorded since.
 A matching anchor shows that every record up to it is unchanged, because each record's hash covers the one before it, and each rotation record covers its archive.
 A forged anchor, such as a `notify_self` note with the same title, can only make a check fail; it cannot hide a cut while the genuine anchors are checked too.

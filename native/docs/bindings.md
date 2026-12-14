@@ -5,8 +5,8 @@ C99 and Rust are first-class clients of one policy/storage/connector engine, not
 They require the native shared library, not a Python interpreter.
 
 The C application binary interface (ABI) is version 1, revision 2.
-Its public contract is [switchboard.h](../include/switchboard/switchboard.h); the C++ implementation is [c_api.cpp](../src/c_api.cpp).
-C++ callers can use [Runtime](../include/switchboard/native.hpp) directly.
+Its public contract is [personal_automation_hub.h](../include/personal_automation_hub/personal_automation_hub.h); the C++ implementation is [c_api.cpp](../src/c_api.cpp).
+C++ callers can use [Runtime](../include/personal_automation_hub/native.hpp) directly.
 These are source contracts; binary compatibility across compiler/platform/version combinations is untested.
 The cross-engine rules for outcomes, the action journal and isolation are in the [contract](../../contracts/README.md).
 
@@ -49,7 +49,7 @@ Invalid encoding/JSON and duplicate keys are errors, not repaired content.
 `sb_runtime_call` takes a request like:
 
 ```json
-{"tool":"switchboard_status","arguments":{}}
+{"tool":"personal_automation_hub_status","arguments":{}}
 ```
 
 `sb_origin` distinguishes assistant, rule and explicit operator calls.
@@ -66,7 +66,7 @@ Allocation failure can return only the numeric status.
 C++ exceptions never cross the C boundary.
 Expected errors have bounded public messages; unexpected failures do not expose raw exception/credential contents.
 
-C++ callers receive JSON operation outcomes, with expected state/transport/configuration failures also able to raise `switchboard::Error`.
+C++ callers receive JSON operation outcomes, with expected state/transport/configuration failures also able to raise `personal_automation_hub::Error`.
 Destruction does not throw.
 Policy/schema checks, private state and audit recording remain in C++; callers do not implement weaker copies of the gate.
 

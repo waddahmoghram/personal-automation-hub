@@ -8,8 +8,8 @@ import zipfile
 
 import pytest
 
-from switchboard.connectors._archive import ImportFormatError
-from switchboard.connectors.whatsapp.service import MAX_MEMBER_NAME_CHARS, select_export_text
+from personal_automation_hub.connectors._archive import ImportFormatError
+from personal_automation_hub.connectors.whatsapp.service import MAX_MEMBER_NAME_CHARS, select_export_text
 
 CHAT = b"11/10/26, 10:00 - Example Sender: synthetic text"
 

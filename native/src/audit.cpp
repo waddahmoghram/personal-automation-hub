@@ -7,11 +7,11 @@
 
 #include <openssl/sha.h>
 
-// Each value pattern of src/switchboard/audit.py is a scanner below that makes the same decisions as the regular
+// Each value pattern of src/personal_automation_hub/audit.py is a scanner below that makes the same decisions as the regular
 // expression, backtracking included, in one forward pass. The comment above each scanner quotes the expression.
 // Classes are ASCII: \s is tab, line feed, vertical tab, form feed, carriage return, 0x1C-0x1F and space, \b uses
 // [A-Za-z0-9_], and (?i) folds only A-Z. contracts/README.md lists where Python's Unicode classes differ.
-namespace switchboard::audit
+namespace personal_automation_hub::audit
 {
 namespace
 {
@@ -1165,4 +1165,4 @@ Json redact(const Json &value, const std::vector<std::string> &hash_only)
     }
     return redact_value(value, 0, names, false, false);
 }
-}  // namespace switchboard::audit
+}  // namespace personal_automation_hub::audit

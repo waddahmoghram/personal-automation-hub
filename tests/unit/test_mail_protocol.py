@@ -6,7 +6,7 @@ from datetime import date
 
 import pytest
 
-from switchboard.connectors.mail.protocol import (
+from personal_automation_hub.connectors.mail.protocol import (
     build_search,
     decode_mailbox,
     encode_mailbox,
@@ -18,7 +18,7 @@ from switchboard.connectors.mail.protocol import (
     parse_search,
     quote,
 )
-from switchboard.errors import ToolError
+from personal_automation_hub.errors import ToolError
 
 
 def test_quote_escapes_backslash_and_double_quote() -> None:

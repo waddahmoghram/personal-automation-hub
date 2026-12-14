@@ -1,6 +1,6 @@
 # Root-merge example: merge "shelly" into your existing connector list rather than replacing it.
 # Synthetic addresses and identity: replace them with a verified device on your own network.
-[switchboard]
+[personal_automation_hub]
 connectors = ["shelly"]
 
 [connectors.shelly]
@@ -13,7 +13,7 @@ expected_device_id = "shellyplusplugs-000000000001"
 expected_model = "SNPL-00112EU"
 expected_generation = 2
 switch_ids = [0]
-password = "env:SWITCHBOARD_SHELLY_DESK_PASSWORD"
+password = "env:PERSONAL_AUTOMATION_HUB_SHELLY_DESK_PASSWORD"
 allow_control = false
 
 # Only after physically verifying a nonessential lighting load rated at most 60 watts:

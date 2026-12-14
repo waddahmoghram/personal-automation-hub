@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from switchboard.connectors.contacts import vcard
+from personal_automation_hub.connectors.contacts import vcard
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "contacts"
 

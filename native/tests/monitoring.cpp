@@ -5,7 +5,7 @@
 #include <fstream>
 #include <limits>
 
-namespace switchboard::monitoring_detail
+namespace personal_automation_hub::monitoring_detail
 {
 Json disk_capacity(std::uintmax_t capacity, std::uintmax_t free, std::uintmax_t available, std::optional<std::int64_t> min_bytes,
                    std::optional<double> min_percent);
@@ -13,9 +13,9 @@ Json disk_capacity(std::uintmax_t capacity, std::uintmax_t free, std::uintmax_t 
 
 namespace
 {
-using namespace switchboard;
-using switchboard::test::expect;
-using switchboard::test::FakeHttp;
+using namespace personal_automation_hub;
+using personal_automation_hub::test::expect;
+using personal_automation_hub::test::FakeHttp;
 
 constexpr std::int64_t BASE_TIME = 1700000000;
 const std::string ENDPOINT = "https://service.example/ready";
@@ -122,7 +122,7 @@ struct Session
     Registry registry;
 
     Session(Fixture &fixture, Json settings = options(), const bool enabled = true)
-        : configuration{{"switchboard", {{"connectors", enabled ? Json::array({"monitoring"}) : Json::array()}, {"data_dir", fixture.directory.path.string()}}},
+        : configuration{{"personal_automation_hub", {{"connectors", enabled ? Json::array({"monitoring"}) : Json::array()}, {"data_dir", fixture.directory.path.string()}}},
                         {"connectors", {{"monitoring", std::move(settings)}}}},
           context(configuration, fixture.directory.path, fixture.database, fixture.http,
                   [&fixture]()
@@ -589,7 +589,7 @@ void endpoint_configuration_fingerprints()
                        {"readiness_field", "other"},
                        {"readiness_equals", false},
                        {"allow_http", true},
-                       {"bearer_token", "env:SWITCHBOARD_SYNTHETIC_UNRESOLVED"}};
+                       {"bearer_token", "env:PERSONAL_AUTOMATION_HUB_SYNTHETIC_UNRESOLVED"}};
     for (const auto &[key, value] : changes.items())
     {
         auto check = endpoint();

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from switchboard.connectors.calendar import ics, imip
+from personal_automation_hub.connectors.calendar import ics, imip
 
 STAMP = datetime(2026, 11, 11, 13, 0, tzinfo=UTC)
 

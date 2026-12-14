@@ -1,5 +1,5 @@
-#include "switchboard/native.hpp"
-#include "switchboard/switchboard.h"
+#include "personal_automation_hub/native.hpp"
+#include "personal_automation_hub/personal_automation_hub.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -15,13 +15,13 @@
 
 struct sb_runtime
 {
-    std::unique_ptr<switchboard::Runtime> value;
+    std::unique_ptr<personal_automation_hub::Runtime> value;
 };
 
 namespace
 {
-using switchboard::Error;
-using switchboard::Json;
+using personal_automation_hub::Error;
+using personal_automation_hub::Json;
 
 constexpr std::size_t IDENTIFIER_LENGTH = 32;
 static_assert(sizeof(sb_outcome{}.approval_id) == IDENTIFIER_LENGTH + 1 && sizeof(sb_outcome{}.action_id) == IDENTIFIER_LENGTH + 1);
@@ -43,7 +43,7 @@ std::string input(const uint8_t *data, const size_t length)
 void write(sb_buffer *output, const Json &value)
 {
     const auto text = value.dump();
-    if (text.size() > 8 * switchboard::MAX_REQUEST_BYTES)
+    if (text.size() > 8 * personal_automation_hub::MAX_REQUEST_BYTES)
     {
         throw Error("limit", "native C result exceeds its output limit");
     }
@@ -108,7 +108,7 @@ template <typename Function> sb_status guarded(sb_buffer *output, Function funct
     }
 }
 
-switchboard::Runtime &runtime_value(sb_runtime *runtime)
+personal_automation_hub::Runtime &runtime_value(sb_runtime *runtime)
 {
     if (runtime == nullptr || !runtime->value)
     {
@@ -121,24 +121,24 @@ struct CallRequest
 {
     std::string name;
     Json arguments;
-    switchboard::Origin origin;
+    personal_automation_hub::Origin origin;
 };
 
 CallRequest call_request(const uint8_t *request, const size_t length, const sb_origin origin)
 {
-    const auto message = switchboard::parse_json(input(request, length));
-    switchboard::check_object(message, {"tool", "arguments"}, {"tool"});
-    CallRequest result{switchboard::string_field(message, "tool", 64, true, 1), message.value("arguments", Json::object()), switchboard::Origin::assistant};
+    const auto message = personal_automation_hub::parse_json(input(request, length));
+    personal_automation_hub::check_object(message, {"tool", "arguments"}, {"tool"});
+    CallRequest result{personal_automation_hub::string_field(message, "tool", 64, true, 1), message.value("arguments", Json::object()), personal_automation_hub::Origin::assistant};
     switch (origin)
     {
     case SB_ASSISTANT:
-        result.origin = switchboard::Origin::assistant;
+        result.origin = personal_automation_hub::Origin::assistant;
         break;
     case SB_RULE:
-        result.origin = switchboard::Origin::rule;
+        result.origin = personal_automation_hub::Origin::rule;
         break;
     case SB_HUMAN:
-        result.origin = switchboard::Origin::human;
+        result.origin = personal_automation_hub::Origin::human;
         break;
     default:
         throw Error("invalid", "native C origin is invalid");
@@ -149,7 +149,7 @@ CallRequest call_request(const uint8_t *request, const size_t length, const sb_o
 // Paths become bounded UTF-8 text without NUL bytes, so engine reports can quote them as JSON text.
 std::filesystem::path path_input(const uint8_t *data, const size_t length)
 {
-    return std::filesystem::path(switchboard::string_field(Json{{"path", input(data, length)}}, "path", 4096, true, 1));
+    return std::filesystem::path(personal_automation_hub::string_field(Json{{"path", input(data, length)}}, "path", 4096, true, 1));
 }
 
 const Json *member(const Json &object, const char *key) noexcept
@@ -283,7 +283,7 @@ extern "C"
                     throw Error("invalid", "native C creation requires an initially null output handle");
                 }
                 auto handle = std::make_unique<sb_runtime>();
-                handle->value = std::make_unique<switchboard::Runtime>(switchboard::parse_json(input(configuration, length)));
+                handle->value = std::make_unique<personal_automation_hub::Runtime>(personal_automation_hub::parse_json(input(configuration, length)));
                 *output = handle.release();
                 return nullptr;
             },
@@ -409,7 +409,7 @@ extern "C"
         return guarded(output,
                        [&]
                        {
-                           return runtime_value(runtime).rpc(switchboard::parse_json(input(request, length)));
+                           return runtime_value(runtime).rpc(personal_automation_hub::parse_json(input(request, length)));
                        });
     }
 
@@ -419,7 +419,7 @@ extern "C"
                        [&]
                        {
                            const auto text = input(filter, length);
-                           const auto selection = text.empty() ? Json::object() : switchboard::parse_json(text);
+                           const auto selection = text.empty() ? Json::object() : personal_automation_hub::parse_json(text);
                            if (!selection.is_object())
                            {
                                throw Error("invalid", "native C action filter must be a JSON object");
@@ -433,11 +433,11 @@ extern "C"
         return guarded(output,
                        [&]
                        {
-                           const auto message = switchboard::parse_json(input(request, length));
-                           switchboard::check_object(message, {"id", "resolution", "note"}, {"id", "resolution", "note"});
-                           const auto id = switchboard::string_field(message, "id", 64, true, 1);
-                           const auto resolution = switchboard::string_field(message, "resolution", 32, true, 1);
-                           const auto note = switchboard::string_field(message, "note", 4096);
+                           const auto message = personal_automation_hub::parse_json(input(request, length));
+                           personal_automation_hub::check_object(message, {"id", "resolution", "note"}, {"id", "resolution", "note"});
+                           const auto id = personal_automation_hub::string_field(message, "id", 64, true, 1);
+                           const auto resolution = personal_automation_hub::string_field(message, "resolution", 32, true, 1);
+                           const auto note = personal_automation_hub::string_field(message, "note", 4096);
                            return runtime_value(runtime).reconcile(id, resolution, note);
                        });
     }
@@ -493,7 +493,7 @@ extern "C"
         return guarded(output,
                        [&]
                        {
-                           return switchboard::Runtime::verify_backup(path_input(path, length));
+                           return personal_automation_hub::Runtime::verify_backup(path_input(path, length));
                        });
     }
 

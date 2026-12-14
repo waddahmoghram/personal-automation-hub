@@ -82,36 +82,36 @@ There is no account login, external subscription, paid aggregator, document conv
    set -eu
    set -C
    umask 077
-   install -d -m 700 "$HOME/SwitchboardNotes/work"
-   install -d -m 700 "$HOME/SwitchboardNotes/personal"
+   install -d -m 700 "$HOME/PersonalAutomationHubNotes/work"
+   install -d -m 700 "$HOME/PersonalAutomationHubNotes/personal"
    printf '%s\n' '# Example note' 'Release checklist: check the draft.' \
-       > "$HOME/SwitchboardNotes/work/example.md"
-   chmod 600 "$HOME/SwitchboardNotes/work/example.md"
+       > "$HOME/PersonalAutomationHubNotes/work/example.md"
+   chmod 600 "$HOME/PersonalAutomationHubNotes/work/example.md"
    ```
 
-1. Merge [the complete example configuration](../config/documents.toml) into your private Switchboard configuration.
+1. Merge [the complete example configuration](../config/documents.toml) into your private Personal Automation Hub configuration.
    Replace `/home/your-user` with your actual absolute home path.
    Keep existing connector, assistant-exposure, instructions, and policy settings; do not paste a second copy of an existing table.
    The example names two collections.
    Remove the `personal` collection if you do not want to expose it.
    No configured folder is created automatically.
-1. Ensure the application knows the connector mapping `"documents": "switchboard.connectors.documents"` in `KNOWN_CONNECTORS`, and include `documents` in `[switchboard].connectors`.
+1. Ensure the application knows the connector mapping `"documents": "personal_automation_hub.connectors.documents"` in `KNOWN_CONNECTORS`, and include `documents` in `[personal_automation_hub].connectors`.
    Application registration is a separate core integration change.
    There are no connector migrations to apply, services to provide, events to wire, or jobs to start.
-1. Restart any running Switchboard process after changing the configuration file.
+1. Restart any running Personal Automation Hub process after changing the configuration file.
    A process reads its file at startup; this connector does not watch or reload it.
    Every request rereads the already loaded configuration table, so an in-memory root removal is honored, but a disk edit alone does not revoke a running process.
 1. Later, with runtime execution approved, inspect tools and roots and try a deliberately harmless note:
 
    ```bash
-   switchboard tools
-   switchboard doctor
-   switchboard call documents_collections
-   switchboard call documents_list \
+   personal-automation-hub tools
+   personal-automation-hub doctor
+   personal-automation-hub call documents_collections
+   personal-automation-hub call documents_list \
        --args '{"collection":"work","limit":10}'
-   switchboard call documents_search \
+   personal-automation-hub call documents_search \
        --args '{"collection":"work","query":"Release checklist","limit":5}'
-   switchboard call documents_read \
+   personal-automation-hub call documents_read \
        --args '{"collection":"work","filename":"example.md","max_chars":1000}'
    ```
 

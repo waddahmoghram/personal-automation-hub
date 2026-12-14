@@ -1,5 +1,5 @@
 {
-  "format": "switchboard-contract-cases",
+  "format": "personal-automation-hub-contract-cases",
   "version": 1,
   "contract_revision": 2,
   "area": "approvals",
@@ -21,7 +21,7 @@
           "tool": "approvals_pending",
           "expect": {"status": "ok", "action": null, "data": [{"id": {"$saved": "approval"}, "tool": "contract_act"}]}
         },
-        {"op": "call", "tool": "switchboard_status", "expect": {"status": "ok", "data": {"pending_approvals": 1}}},
+        {"op": "call", "tool": "personal_automation_hub_status", "expect": {"status": "ok", "data": {"pending_approvals": 1}}},
         {"op": "handler_calls", "expect": {"contract_act": 0}},
         {
           "op": "approve",

@@ -6,8 +6,8 @@ from typing import Any
 
 import pytest
 
-from switchboard.policy import Origin, Tier
-from switchboard.tools import Tool
+from personal_automation_hub.policy import Origin, Tier
+from personal_automation_hub.tools import Tool
 from tests.conftest import AppFactory
 from tests.fakes import FakeHttp
 from tests.fixtures.tasks import PAST, configured
@@ -94,7 +94,7 @@ def test_reminder_is_consumed_by_rules_but_is_not_itself_delivery(make_app: AppF
             lambda args: captured.append(args),
         )
     )
-    from switchboard.rules import RuleEngine, load_rules
+    from personal_automation_hub.rules import RuleEngine, load_rules
 
     app.rules = RuleEngine(
         load_rules(

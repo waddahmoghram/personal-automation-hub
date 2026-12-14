@@ -38,7 +38,7 @@ mod ffi {
         pub action_id: [u8; 33],
     }
 
-    #[link(name = "switchboard_native")]
+    #[link(name = "personal_automation_hub_native")]
     extern "C" {
         pub fn sb_abi_version() -> u32;
         pub fn sb_abi_revision() -> u32;

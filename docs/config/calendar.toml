@@ -1,5 +1,5 @@
 # Calendar connector: secret iCalendar feeds, CalDAV calendars, and local .ics files.
-# Add "calendar" to [switchboard] connectors, keep the sources you use, then run `switchboard doctor`.
+# Add "calendar" to [personal_automation_hub] connectors, keep the sources you use, then run `personal-automation-hub doctor`.
 # Secrets are references (env:NAME, file:~/path with mode 600, or cmd:program args), never values.
 # Details and provider notes: docs/connectors/calendar.md
 
@@ -15,7 +15,7 @@ owner_email = "you@example.com"                 # organizer of invitations; prop
 # in a file with mode 600 and reference the file. Reset the address in Google Calendar if it leaks.
 [connectors.calendar.sources.google]
 type = "ics_url"
-url = "file:~/.config/switchboard/secrets/google-calendar-address"
+url = "file:~/.config/personal-automation-hub/secrets/google-calendar-address"
 # allow_http = false                            # feeds should always be https:// (webcal:// works too)
 
 # iCloud or Fastmail over CalDAV with an app-specific password (your normal password will not work).
@@ -24,7 +24,7 @@ url = "file:~/.config/switchboard/secrets/google-calendar-address"
 type = "caldav"
 url = "https://caldav.icloud.com/"              # Fastmail: https://caldav.fastmail.com/
 username = "you@example.com"                    # your Apple Account or Fastmail login
-password = "cmd:/usr/bin/pass show switchboard/icloud-app-password"
+password = "cmd:/usr/bin/pass show personal-automation-hub/icloud-app-password"
 writable = false                                # true lets calendar_create_event add (never change) events
 
 # A self-hosted server on your own network.
@@ -32,7 +32,7 @@ writable = false                                # true lets calendar_create_even
 # type = "caldav"
 # url = "http://calendar.home.example:5232/you/personal/"
 # username = "you"
-# password = "file:~/.config/switchboard/secrets/radicale-password"
+# password = "file:~/.config/personal-automation-hub/secrets/radicale-password"
 # allow_http = true                             # only for a server you run on your own network
 # writable = true
 

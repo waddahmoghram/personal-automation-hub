@@ -1,4 +1,4 @@
-# Mail connector: merge into your configuration and add "mail" to [switchboard] connectors.
+# Mail connector: merge into your configuration and add "mail" to [personal_automation_hub] connectors.
 # Setup per provider, tool tiers, and tradeoffs: docs/connectors/mail.md
 #
 # Reading uses the Internet Message Access Protocol (IMAP) and never marks mail as read; sending uses
@@ -20,7 +20,7 @@ send_enabled = false          # mail_send refuses this account until true
 # drafts_mailbox = "[Gmail]/Drafts"   # normally detected from the server's \Drafts flag
 
 # Outlook.com: OAuth only. Register a free app (personal accounts, public client flows on),
-# then run: switchboard mail oauth-login hotmail
+# then run: personal-automation-hub mail oauth-login hotmail
 # [connectors.mail.accounts.hotmail]
 # provider = "outlook"
 # address = "alex@example.org"
@@ -73,5 +73,5 @@ send_enabled = false          # mail_send refuses this account until true
 #
 # Drafts are safe to allow (they only land in your Drafts mailbox); to hide sending from assistants
 # entirely, leave mail_send out of [mcp] expose:
-# expose = ["switchboard_status", "approvals_*", "actions_recent", "mail_accounts", "mail_mailboxes",
+# expose = ["personal_automation_hub_status", "approvals_*", "actions_recent", "mail_accounts", "mail_mailboxes",
 #           "mail_search", "mail_read", "mail_draft"]

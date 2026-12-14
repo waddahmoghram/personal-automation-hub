@@ -14,11 +14,11 @@ from typing import Any
 
 import pytest
 
-from switchboard import broker, cli_broker
-from switchboard.actions import ActionJournal
-from switchboard.app import App
-from switchboard.policy import Origin, Tier
-from switchboard.tools import Tool
+from personal_automation_hub import broker, cli_broker
+from personal_automation_hub.actions import ActionJournal
+from personal_automation_hub.app import App
+from personal_automation_hub.policy import Origin, Tier
+from personal_automation_hub.tools import Tool
 from tests.conftest import AppFactory
 
 PEER = broker.PeerCredentials(uid=1000, gid=1000, pid=4242)
@@ -69,7 +69,7 @@ class ScriptedChannel:
 
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="switchboard")
+    parser = argparse.ArgumentParser(prog="personal-automation-hub")
     parser.add_argument("--config", type=Path)
     cli_broker.add_commands(parser.add_subparsers(dest="command", metavar="<command>"))
     return parser
@@ -148,7 +148,7 @@ def test_parsers_register_broker_serve_and_the_operator_commands() -> None:
         ["operator", "kill-switch", "maybe"],
         ["operator", "actions", "list", "--state", "done"],
         ["operator", "approvals", "list", "--all"],
-        ["broker", "serve", "--client-group", "no-such-group-for-switchboard-tests"],
+        ["broker", "serve", "--client-group", "no-such-group-for-personal-automation-hub-tests"],
     ],
 )
 def test_parsers_refuse_ambiguous_operator_input(argv: list[str]) -> None:
@@ -178,9 +178,9 @@ def test_operator_commands_never_load_the_application(argv: list[str]) -> None:
     ("argv", "expected"),
     [
         (["operator", "status"], True),
-        (["--config", "/etc/switchboard/config.toml", "operator", "kill-switch", "on"], True),
-        (["serve-mcp", "--broker", "/run/switchboard/client.sock"], True),
-        (["serve-mcp", "--broker=/run/switchboard/client.sock"], True),
+        (["--config", "/etc/personal-automation-hub/config.toml", "operator", "kill-switch", "on"], True),
+        (["serve-mcp", "--broker", "/run/personal-automation-hub/client.sock"], True),
+        (["serve-mcp", "--broker=/run/personal-automation-hub/client.sock"], True),
         (["serve-mcp"], False),
         (["broker", "serve"], False),
         (["backup", "create", "/tmp/backup"], False),
@@ -200,8 +200,8 @@ def test_serve_mcp_via_broker_only_runs_the_shim(monkeypatch: pytest.MonkeyPatch
         return 0
 
     monkeypatch.setattr(broker, "run_shim", shim)
-    assert cli_broker.serve_mcp_via_broker(Path("/run/switchboard/client.sock")) == 0
-    assert seen == [Path("/run/switchboard/client.sock")]
+    assert cli_broker.serve_mcp_via_broker(Path("/run/personal-automation-hub/client.sock")) == 0
+    assert seen == [Path("/run/personal-automation-hub/client.sock")]
 
 
 def test_the_operator_socket_comes_from_the_flag_the_environment_or_the_default(
@@ -219,7 +219,7 @@ def test_operator_status_and_kill_switch(
 ) -> None:
     assert _run(["operator", "--socket", "/run/t/o.sock", "status"]) == 0
     status = json.loads(capsys.readouterr().out)
-    assert (status["tool"], status["data"]["kill_switch"]) == ("switchboard_status", False)
+    assert (status["tool"], status["data"]["kill_switch"]) == ("personal_automation_hub_status", False)
     assert connected == [Path("/run/t/o.sock")]
     assert _run(["operator", "kill-switch", "on"]) == 0
     assert "ON" in capsys.readouterr().out

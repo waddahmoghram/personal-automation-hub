@@ -12,13 +12,13 @@ from typing import Any
 
 import pytest
 
-from switchboard.util import canonical_json, json_equal, json_loads
+from personal_automation_hub.util import canonical_json, json_equal, json_loads
 from tests.fuzz.mutation import generator, iterations, mutate
 
 pytestmark = pytest.mark.fuzz
 
 SEEDS: tuple[bytes, ...] = (
-    b'{"tool":"switchboard_status","arguments":{"limit":5,"tags":["a","b"],"nested":{"ok":true,"none":null}}}',
+    b'{"tool":"personal_automation_hub_status","arguments":{"limit":5,"tags":["a","b"],"nested":{"ok":true,"none":null}}}',
     b"[0,-0,1.5,-2.25e10,9007199254740991,18446744073709551615,-9223372036854775808,1e-300,0.1]",
     b'{"text":"caf\\u00e9 \\ud83d\\ude00 \\u0000 tab\\t quote\\" slash\\/","empty":""}',
     b'{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"x","arguments":{}}}',

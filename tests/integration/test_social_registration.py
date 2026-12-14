@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from switchboard.mcp_server import McpServer
-from switchboard.policy import Tier
+from personal_automation_hub.mcp_server import McpServer
+from personal_automation_hub.policy import Tier
 from tests.conftest import AppFactory
 from tests.fakes import FakeHttp
 from tests.fixtures.telegram import TOKEN, config
@@ -24,7 +24,7 @@ def test_social_connectors_register_and_list_tools_without_account_calls(
     linkedin.mkdir(mode=0o700)
     whatsapp.mkdir(mode=0o700)
     settings = config()
-    settings["switchboard"]["connectors"] = ["telegram", "linkedin", "whatsapp"]
+    settings["personal_automation_hub"]["connectors"] = ["telegram", "linkedin", "whatsapp"]
     settings["connectors"]["linkedin"] = {
         "import_dir": str(linkedin),
         "publishing_enabled": False,
@@ -54,7 +54,7 @@ def test_social_connectors_register_and_list_tools_without_account_calls(
     assert response is not None
     names = {tool["name"] for tool in response["result"]["tools"]}
     assert {
-        "switchboard_status",
+        "personal_automation_hub_status",
         "approvals_pending",
         "approvals_status",
         "actions_recent",

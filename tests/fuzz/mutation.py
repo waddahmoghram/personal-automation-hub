@@ -1,8 +1,8 @@
 """Deterministic generators and byte mutators shared by the seeded fuzz tests.
 
 Each test draws from its own ``random.Random`` seeded from a fixed default, so a failure reproduces exactly
-and adding a test never changes another test's inputs. ``SWITCHBOARD_FUZZ_SEED`` and
-``SWITCHBOARD_FUZZ_ITERATIONS`` override the seed and the per-test budget for longer local runs.
+and adding a test never changes another test's inputs. ``PERSONAL_AUTOMATION_HUB_FUZZ_SEED`` and
+``PERSONAL_AUTOMATION_HUB_FUZZ_ITERATIONS`` override the seed and the per-test budget for longer local runs.
 """
 
 from __future__ import annotations
@@ -88,15 +88,15 @@ TEXT_ALPHABET = "abcxyz0123456789-_ .:/\u00e9\u4e2d\U0001f600"
 
 
 def seed() -> int:
-    raw = os.environ.get("SWITCHBOARD_FUZZ_SEED", "")
+    raw = os.environ.get("PERSONAL_AUTOMATION_HUB_FUZZ_SEED", "")
     return int(raw) if raw else DEFAULT_SEED
 
 
 def iterations(default: int = DEFAULT_ITERATIONS) -> int:
-    raw = os.environ.get("SWITCHBOARD_FUZZ_ITERATIONS", "")
+    raw = os.environ.get("PERSONAL_AUTOMATION_HUB_FUZZ_ITERATIONS", "")
     value = int(raw) if raw else default
     if value < 1:
-        raise ValueError("SWITCHBOARD_FUZZ_ITERATIONS must be a positive integer")
+        raise ValueError("PERSONAL_AUTOMATION_HUB_FUZZ_ITERATIONS must be a positive integer")
     return value
 
 

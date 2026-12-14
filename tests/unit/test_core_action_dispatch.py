@@ -12,13 +12,13 @@ from typing import Any
 
 import pytest
 
-from switchboard import execution
-from switchboard.actions import ActionJournal
-from switchboard.app import App
-from switchboard.errors import HttpError, ToolError, UncertainOutcomeError
-from switchboard.mcp_server import McpServer
-from switchboard.policy import Origin, Tier
-from switchboard.tools import Tool
+from personal_automation_hub import execution
+from personal_automation_hub.actions import ActionJournal
+from personal_automation_hub.app import App
+from personal_automation_hub.errors import HttpError, ToolError, UncertainOutcomeError
+from personal_automation_hub.mcp_server import McpServer
+from personal_automation_hub.policy import Origin, Tier
+from personal_automation_hub.tools import Tool
 from tests.conftest import AppFactory
 
 TEXT: dict[str, Any] = {
@@ -59,7 +59,7 @@ def scripted(calls: list[dict[str, Any]]) -> Callable[[dict[str, Any]], Any]:
 
 @pytest.fixture
 def app_and_calls(make_app: AppFactory) -> tuple[App, list[dict[str, Any]]]:
-    app = make_app({"switchboard": {"tool_timeout_seconds": 30}})
+    app = make_app({"personal_automation_hub": {"tool_timeout_seconds": 30}})
     calls: list[dict[str, Any]] = []
     app.registry.add(
         Tool(
@@ -120,7 +120,7 @@ def test_uncertain_outcomes_tell_the_assistant_how_the_user_reconciles(
     app, _ = app_and_calls
     outcome = app.call("demo_write", {"text": text}, Origin.HUMAN)
     assert outcome.action is not None
-    assert f"switchboard actions resolve {outcome.action['id']}" in outcome.message
+    assert f"personal-automation-hub actions resolve {outcome.action['id']}" in outcome.message
 
 
 def test_succeeded_and_failed_outcomes_keep_their_plain_messages(
@@ -342,7 +342,7 @@ def test_unexpected_exception_text_is_not_journaled(app_and_calls: tuple[App, li
 
 
 def test_handlers_run_under_the_tool_deadline(make_app: AppFactory) -> None:
-    app = make_app({"switchboard": {"tool_timeout_seconds": 30}})
+    app = make_app({"personal_automation_hub": {"tool_timeout_seconds": 30}})
     seen: list[execution.Deadline | None] = []
     app.registry.add(
         Tool("demo_write", "Write.", Tier.ACT, TEXT, lambda _args: seen.append(execution.current()))
@@ -448,7 +448,7 @@ def test_an_unrecordable_result_stays_in_flight_for_the_sweep(
     assert outcome.status == "ok"
     assert outcome.action is not None
     assert outcome.action["state"] == "in_flight"
-    assert "switchboard actions resolve" in outcome.message
+    assert "personal-automation-hub actions resolve" in outcome.message
 
 
 def test_rule_audit_records_name_the_action(make_app: AppFactory) -> None:

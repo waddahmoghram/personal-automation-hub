@@ -30,17 +30,17 @@
 
 #include <fnmatch.h>
 
-#ifndef SWITCHBOARD_CONTRACTS_DIR
-#error "SWITCHBOARD_CONTRACTS_DIR must name the contracts/cases directory"
+#ifndef PERSONAL_AUTOMATION_HUB_CONTRACTS_DIR
+#error "PERSONAL_AUTOMATION_HUB_CONTRACTS_DIR must name the contracts/cases directory"
 #endif
 
 namespace
 {
-using switchboard::Json;
+using personal_automation_hub::Json;
 
 const char *const ENGINE = "native";
-const char *const CASE_FORMAT = "switchboard-contract-cases";
-const char *const TOOLS_FORMAT = "switchboard-contract-tools";
+const char *const CASE_FORMAT = "personal-automation-hub-contract-cases";
+const char *const TOOLS_FORMAT = "personal-automation-hub-contract-tools";
 const char *const TOOLS_FILE = "synthetic-tools.json";
 const char *const PROTOCOL_VERSION = "2026-07-28";
 constexpr std::int64_t FORMAT_VERSION = 1;
@@ -86,7 +86,7 @@ Json load(const std::filesystem::path &path)
     std::ostringstream text;
     text << file.rdbuf();
     // The engine's strict parser also refuses duplicate keys and non-finite numbers.
-    return switchboard::parse_json(text.str(), MAX_FIXTURE_BYTES);
+    return personal_automation_hub::parse_json(text.str(), MAX_FIXTURE_BYTES);
 }
 
 // Comparison
@@ -237,7 +237,7 @@ std::optional<Json> lookup(const Json &value, const std::string &path)
 std::int64_t instant(const Json &value)
 {
     check(value.is_string(), "expected a timestamp, got " + shown(value));
-    return switchboard::parse_timestamp(value.get<std::string>());
+    return personal_automation_hub::parse_timestamp(value.get<std::string>());
 }
 
 bool glob(const std::string &pattern, const std::string &name)
@@ -428,7 +428,7 @@ void check_rpc(const Json &reply, const Json &expected)
     {
         const auto content = lookup(result, "content.0.text");
         check(content && content->is_string(), "expected text content in " + text);
-        check_envelope(switchboard::parse_json(content->get<std::string>()), expected.at("outcome"));
+        check_envelope(personal_automation_hub::parse_json(content->get<std::string>()), expected.at("outcome"));
     }
     if (std::any_of(LISTING_KEYS.begin(), LISTING_KEYS.end(),
                     [&](const std::string &key)
@@ -472,9 +472,9 @@ bool schema_accepted(const Json &schema)
 {
     try
     {
-        switchboard::check_schema(schema);
+        personal_automation_hub::check_schema(schema);
     }
-    catch (const switchboard::Error &)
+    catch (const personal_automation_hub::Error &)
     {
         return false;
     }
@@ -485,9 +485,9 @@ bool value_accepted(const Json &value, const Json &schema)
 {
     try
     {
-        switchboard::validate(value, schema);
+        personal_automation_hub::validate(value, schema);
     }
-    catch (const switchboard::Error &)
+    catch (const personal_automation_hub::Error &)
     {
         return false;
     }
@@ -496,11 +496,11 @@ bool value_accepted(const Json &value, const Json &schema)
 
 bool registration_accepted(const Json &item)
 {
-    switchboard::Registry registry;
-    switchboard::Tool tool;
+    personal_automation_hub::Registry registry;
+    personal_automation_hub::Tool tool;
     tool.name = item.at("name").get<std::string>();
     tool.description = "Contract probe.";
-    tool.tier = switchboard::Tier::read;
+    tool.tier = personal_automation_hub::Tier::read;
     tool.schema = item.at("schema");
     tool.handler = [](const Json &)
     {
@@ -510,43 +510,43 @@ bool registration_accepted(const Json &item)
     {
         registry.add(std::move(tool));
     }
-    catch (const switchboard::Error &)
+    catch (const personal_automation_hub::Error &)
     {
         return false;
     }
     return true;
 }
 
-switchboard::Origin origin_of(const std::string &name)
+personal_automation_hub::Origin origin_of(const std::string &name)
 {
     if (name == "assistant")
     {
-        return switchboard::Origin::assistant;
+        return personal_automation_hub::Origin::assistant;
     }
     if (name == "rule")
     {
-        return switchboard::Origin::rule;
+        return personal_automation_hub::Origin::rule;
     }
     check(name == "human", "unknown origin " + name);
-    return switchboard::Origin::human;
+    return personal_automation_hub::Origin::human;
 }
 
-switchboard::Tier tier_of(const std::string &name)
+personal_automation_hub::Tier tier_of(const std::string &name)
 {
     if (name == "read")
     {
-        return switchboard::Tier::read;
+        return personal_automation_hub::Tier::read;
     }
     if (name == "draft")
     {
-        return switchboard::Tier::draft;
+        return personal_automation_hub::Tier::draft;
     }
     if (name == "act")
     {
-        return switchboard::Tier::act;
+        return personal_automation_hub::Tier::act;
     }
     check(name == "spend", "unknown tier " + name);
-    return switchboard::Tier::spend;
+    return personal_automation_hub::Tier::spend;
 }
 
 // The native engine behind the neutral step model.
@@ -579,8 +579,8 @@ public:
         }
         runtime_.reset();
         auto configuration = config;
-        configuration["switchboard"]["data_dir"] = directory_->path.string();
-        runtime_ = std::make_unique<switchboard::Runtime>(configuration, std::make_unique<switchboard::test::FakeHttp>(), switchboard::Clock{}, extension());
+        configuration["personal_automation_hub"]["data_dir"] = directory_->path.string();
+        runtime_ = std::make_unique<personal_automation_hub::Runtime>(configuration, std::make_unique<personal_automation_hub::test::FakeHttp>(), personal_automation_hub::Clock{}, extension());
     }
 
     Json call(const std::string &tool, const Json &arguments, const std::string &origin)
@@ -651,10 +651,10 @@ public:
         std::ostringstream id;
         id << std::hex << std::setw(32) << std::setfill('0') << ++inserted_;
         const std::int64_t now = std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count();
-        switchboard::Database editor(directory_->path / "native-state.sqlite3");
+        personal_automation_hub::Database editor(directory_->path / "native-state.sqlite3");
         editor.execute("INSERT INTO native_actions(id, tool, args_digest, args, origin, approval_id, state, owner, started_at, deadline_at) "
                        "VALUES (?, ?, ?, ?, 'assistant', NULL, 'in_flight', 'contract:ended-process', ?, ?)",
-                       {id.str(), tool, switchboard::hash(arguments), arguments.dump(-1, ' ', true), now + started, now + deadline});
+                       {id.str(), tool, personal_automation_hub::hash(arguments), arguments.dump(-1, ' ', true), now + started, now + deadline});
         return id.str();
     }
 
@@ -664,19 +664,19 @@ public:
     }
 
 private:
-    switchboard::Runtime &runtime()
+    personal_automation_hub::Runtime &runtime()
     {
         check(runtime_ != nullptr, "the engine has not started");
         return *runtime_;
     }
 
-    switchboard::Extension extension()
+    personal_automation_hub::Extension extension()
     {
-        return [this](switchboard::Context &, switchboard::Registry &registry)
+        return [this](personal_automation_hub::Context &, personal_automation_hub::Registry &registry)
         {
             for (const auto &spec : tools_.at("tools"))
             {
-                switchboard::Tool tool;
+                personal_automation_hub::Tool tool;
                 tool.name = spec.at("name").get<std::string>();
                 tool.description = "Contract synthetic " + spec.at("tier").get<std::string>() + " tool.";
                 tool.tier = tier_of(spec.at("tier").get<std::string>());
@@ -699,11 +699,11 @@ private:
             const auto kind = mode.at("raises").get<std::string>();
             if (kind == "failed")
             {
-                throw switchboard::Error("contract_rejected", "the contract provider refused the change before applying it");
+                throw personal_automation_hub::Error("contract_rejected", "the contract provider refused the change before applying it");
             }
             if (kind == "uncertain")
             {
-                throw switchboard::Error("uncertain", "the contract change may have been applied");
+                throw personal_automation_hub::Error("uncertain", "the contract change may have been applied");
             }
             throw std::runtime_error("contract handler failed unexpectedly");
         }
@@ -711,8 +711,8 @@ private:
     }
 
     Json tools_;
-    std::optional<switchboard::test::Directory> directory_;
-    std::unique_ptr<switchboard::Runtime> runtime_;
+    std::optional<personal_automation_hub::test::Directory> directory_;
+    std::unique_ptr<personal_automation_hub::Runtime> runtime_;
     std::uint64_t inserted_ = 0;
 };
 
@@ -863,7 +863,7 @@ private:
             {
                 names.push_back(name.get<std::string>());
             }
-            const auto result = switchboard::audit::redact(step.at("value"), names);
+            const auto result = personal_automation_hub::audit::redact(step.at("value"), names);
             const auto &want = expected.at("result");
             check(subset(want, result) && subset(result, want), "expected " + shown(want) + ", got " + shown(result));
             return;
@@ -1000,7 +1000,7 @@ std::optional<std::string> known_violation(const Json &item)
 
 int main()
 {
-    const std::filesystem::path root = SWITCHBOARD_CONTRACTS_DIR;
+    const std::filesystem::path root = PERSONAL_AUTOMATION_HUB_CONTRACTS_DIR;
     Json tools;
     std::vector<std::filesystem::path> files;
     try

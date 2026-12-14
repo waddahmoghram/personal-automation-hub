@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from switchboard.connectors.shopping.tracking import find_tracking
+from personal_automation_hub.connectors.shopping.tracking import find_tracking
 
 UPS = "1ZEX4MPLE012345678"
 USPS = "9400100000000000000000"

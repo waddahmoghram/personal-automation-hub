@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 
-from switchboard.connectors.mail.compose import (
+from personal_automation_hub.connectors.mail.compose import (
     Thread,
     check_addresses,
     choose_drafts_mailbox,
@@ -18,10 +18,10 @@ from switchboard.connectors.mail.compose import (
     reply_thread,
     to_bytes,
 )
-from switchboard.connectors.mail.imap import ImapSession
-from switchboard.connectors.mail.protocol import MailboxInfo
-from switchboard.connectors.mail.service import store_draft
-from switchboard.errors import ToolError
+from personal_automation_hub.connectors.mail.imap import ImapSession
+from personal_automation_hub.connectors.mail.protocol import MailboxInfo
+from personal_automation_hub.connectors.mail.service import store_draft
+from personal_automation_hub.errors import ToolError
 from tests.fixtures.mail.fakes import FakeImap, FakeMailbox, make_account
 
 NOW = datetime(2026, 11, 11, 13, 45, tzinfo=UTC)

@@ -1,0 +1,57 @@
+# Personal Automation Hub broker: owns the configuration, credentials, database, and audit log under a dedicated
+# account. The assistant's account reaches only the client socket and your account only the operator
+# socket; see docs/ISOLATION.md for the accounts, groups, and configuration this unit expects.
+# Install as /etc/systemd/system/personal-automation-hub-broker.service.
+
+[Unit]
+Description=Personal Automation Hub broker (assistant and operator sockets)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=personal-automation-hub
+Group=personal-automation-hub
+# The broker must be a member of both socket groups to hand each socket to its group.
+SupplementaryGroups=personal-automation-hub-client personal-automation-hub-operator
+ExecStart=/opt/personal-automation-hub/.venv/bin/personal-automation-hub --config /etc/personal-automation-hub/config.toml broker serve --client-group personal-automation-hub-client --operator-group personal-automation-hub-operator
+Restart=on-failure
+RestartSec=10
+# On SIGTERM the broker lets a running tool call finish for [personal_automation_hub] tool_timeout_seconds plus 30
+# seconds (150 by default). Raise this if you raise the tool timeout.
+TimeoutStopSec=180
+Environment=PERSONAL_AUTOMATION_HUB_LOG=INFO
+
+UMask=0077
+StateDirectory=personal-automation-hub
+StateDirectoryMode=0700
+# /run/personal-automation-hub: traversable, not listable; each socket is mode 660 and owned by its own group.
+RuntimeDirectory=personal-automation-hub
+RuntimeDirectoryMode=0711
+
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+CapabilityBoundingSet=
+AmbientCapabilities=
+RemoveIPC=yes
+
+[Install]
+WantedBy=multi-user.target

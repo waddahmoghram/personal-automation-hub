@@ -13,8 +13,8 @@ from typing import Any
 
 import pytest
 
-from switchboard.app import App
-from switchboard.mcp_server import McpServer, serve_stdio
+from personal_automation_hub.app import App
+from personal_automation_hub.mcp_server import McpServer, serve_stdio
 
 pytestmark = pytest.mark.faults
 

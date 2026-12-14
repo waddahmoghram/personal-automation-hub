@@ -42,7 +42,7 @@ When the server refuses every recipient, the call fails and nothing is sent.
 
 A server reply that refuses the message, or a failure while connecting or signing in, is a definite failure.
 A connection that drops or times out while the message is being submitted is not: the server may already have accepted it.
-The call then reports an error whose action is `uncertain`, and an identical send is refused until you check the Sent folder or a recipient and record the result with `switchboard actions resolve`.
+The call then reports an error whose action is `uncertain`, and an identical send is refused until you check the Sent folder or a recipient and record the result with `personal-automation-hub actions resolve`.
 Nothing is resent.
 `mail_draft` follows the same rule when the connection fails during `APPEND`.
 Other connectors that send through `mail.sender`, such as calendar invitations and email notifications, pass the unknown outcome on.
@@ -127,8 +127,8 @@ Secrets are references (`env:`, `file:`, `cmd:`) resolved only when a connection
 Check a new account with:
 
 ```bash
-switchboard doctor
-switchboard mail check personal
+personal-automation-hub doctor
+personal-automation-hub mail check personal
 ```
 
 `doctor` reports configuration problems, secret references that do not resolve, and missing OAuth sign-ins, without connecting anywhere and without printing secret values.
@@ -150,12 +150,12 @@ Since January 2025, IMAP is always on for personal accounts ([Google](https://su
 3. Configure `provider = "gmail"`, `auth = "password"`, and `password = "cmd:…"`.
 
 Google labels app passwords "not recommended" and prefers "Sign in with Google".
-Switchboard supports that too (`auth = "oauth2"`), but read the [tradeoffs](#app-passwords-versus-oauth) first.
+Personal Automation Hub supports that too (`auth = "oauth2"`), but read the [tradeoffs](#app-passwords-versus-oauth) first.
 
 **OAuth sign-in.**
 Create a project in the Google Cloud console, configure the OAuth consent screen for an external audience with yourself as a test user, and create an OAuth client of type **Desktop app** ([Google](https://developers.google.com/identity/protocols/oauth2/native-app)).
 Set `client_id` and, if the console gave you one, `client_secret` as a secret reference.
-Then run `switchboard mail oauth-login <account>`: it opens your browser, listens once on `http://127.0.0.1:<random port>` for the redirect, and uses Proof Key for Code Exchange (PKCE) with the S256 method.
+Then run `personal-automation-hub mail oauth-login <account>`: it opens your browser, listens once on `http://127.0.0.1:<random port>` for the redirect, and uses Proof Key for Code Exchange (PKCE) with the S256 method.
 The scope is `https://mail.google.com/`, the only scope that covers IMAP and SMTP ([Google](https://developers.google.com/workspace/gmail/imap/xoauth2-protocol)).
 IMAP and SMTP then sign in with the token through the XOAUTH2 mechanism of the Simple Authentication and Security Layer (SASL).
 
@@ -176,7 +176,7 @@ Microsoft ended basic authentication (signing in by sending a user name and pass
    No client secret is needed.
 3. Under **Authentication > Advanced settings**, set **Allow public client flows** to **Yes**; the device flow needs it ([Microsoft](https://learn.microsoft.com/en-us/entra/identity-platform/scenario-desktop-app-registration)).
 
-Then run `switchboard mail oauth-login <account>`.
+Then run `personal-automation-hub mail oauth-login <account>`.
 It uses the device authorization grant (RFC 8628): it prints a short code and a web page; you sign in there (on any device) within 15 minutes, and the command stores the tokens.
 The requested scopes are `https://outlook.office.com/IMAP.AccessAsUser.All`, `https://outlook.office.com/SMTP.Send`, and `offline_access` for a refresh token ([Microsoft](https://learn.microsoft.com/en-us/exchange/client-developer/legacy-protocols/how-to-authenticate-an-imap-pop-smtp-application-by-using-oauth)).
 `tenant` defaults to `consumers`; `common` also works for personal accounts ([Microsoft](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-device-code)).
@@ -185,7 +185,7 @@ The requested scopes are `https://outlook.office.com/IMAP.AccessAsUser.All`, `ht
 
 Servers ([Apple](https://support.apple.com/en-us/102525)): IMAP `imap.mail.me.com:993` with implicit TLS; SMTP `smtp.mail.me.com:587`, used here with STARTTLS.
 Apple says the IMAP user name is usually the part of your iCloud address before the `@` (try the full address if that fails), while SMTP needs the full address.
-Switchboard uses the full address for both by default; if IMAP sign-in fails, set `username = "<name part>"` and `smtp_username = "<full address>"`.
+Personal Automation Hub uses the full address for both by default; if IMAP sign-in fails, set `username = "<name part>"` and `smtp_username = "<full address>"`.
 
 Create an app-specific password at <https://account.apple.com> under **Sign-In and Security > App-Specific Passwords**.
 It needs two-factor authentication on your Apple Account; you can have up to 25, and changing your Apple Account password revokes them all ([Apple](https://support.apple.com/en-us/102654)).
@@ -273,7 +273,7 @@ Mailbox names are converted to and from IMAP's modified UTF-7 encoding, so you s
   Results set `untrusted_content: true`; HTML is reduced to text without rendering, links are never followed, scripts and styles are dropped, and control characters (terminal escape sequences) are removed from headers and text.
 * Every IMAP argument is quoted, and carriage returns, line feeds, and NUL characters are refused in search terms, mailbox names, and subjects, which prevents command and header injection.
 * OAuth sign-in uses PKCE and a random `state` compared in constant time; the loopback listener binds only to 127.0.0.1, serves one request, and never logs the request line, which carries the code.
-* Sign-in failures and refresh errors name the problem (for example an expired refresh token) and tell you to run `switchboard mail oauth-login` again; they never include tokens.
+* Sign-in failures and refresh errors name the problem (for example an expired refresh token) and tell you to run `personal-automation-hub mail oauth-login` again; they never include tokens.
 
 ## Sources
 

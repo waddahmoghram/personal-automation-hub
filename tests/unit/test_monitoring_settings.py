@@ -7,14 +7,14 @@ from typing import Any
 
 import pytest
 
-from switchboard.connectors.monitoring.settings import (
+from personal_automation_hub.connectors.monitoring.settings import (
     BackupCheck,
     DiskCheck,
     EndpointCheck,
     configuration_key,
     load_settings,
 )
-from switchboard.errors import ConfigError
+from personal_automation_hub.errors import ConfigError
 from tests.fixtures.monitoring import backup, config, disk, endpoint
 
 

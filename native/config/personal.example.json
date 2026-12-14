@@ -1,7 +1,7 @@
 {
-  "switchboard": {
+  "personal_automation_hub": {
     "connectors": ["documents", "tasks"],
-    "data_dir": "~/.local/share/switchboard-native",
+    "data_dir": "~/.local/share/personal-automation-hub-native",
     "event_retention_days": 14
   },
   "policy": {
@@ -28,7 +28,7 @@
       "collections": [
         {
           "name": "notes",
-          "path": "/home/your-user/SwitchboardNativeNotes",
+          "path": "/home/your-user/PersonalAutomationHubNativeNotes",
           "extensions": [".md", ".markdown", ".txt"]
         }
       ],

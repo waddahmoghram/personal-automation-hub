@@ -9,10 +9,10 @@ import time
 
 import pytest
 
-from switchboard import cli
-from switchboard.cli import RunnerStop, cmd_run, serve
-from switchboard.errors import ToolError
-from switchboard.scheduler import Scheduler
+from personal_automation_hub import cli
+from personal_automation_hub.cli import RunnerStop, cmd_run, serve
+from personal_automation_hub.errors import ToolError
+from personal_automation_hub.scheduler import Scheduler
 from tests.conftest import AppFactory
 
 pytestmark = pytest.mark.integration

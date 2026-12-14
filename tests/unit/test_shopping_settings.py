@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from switchboard.connectors.shopping.settings import (
+from personal_automation_hub.connectors.shopping.settings import (
     DEFAULT_CHECK_INTERVAL,
     DEFAULT_MIN_FETCH_INTERVAL,
     MIN_CHECK_INTERVAL,
@@ -107,7 +107,7 @@ def test_intervals_fall_back_or_clamp_and_are_reported() -> None:
 def test_doctor_reports_problems_while_the_app_still_starts(make_app: AppFactory) -> None:
     app = make_app(
         {
-            "switchboard": {"connectors": ["shopping"]},
+            "personal_automation_hub": {"connectors": ["shopping"]},
             "connectors": {"shopping": {"merchant_rules": [BROKEN_RULE], "allowed_domains": ["localhost"]}},
         }
     )
@@ -120,7 +120,7 @@ def test_doctor_reports_problems_while_the_app_still_starts(make_app: AppFactory
 def test_doctor_is_quiet_for_a_good_configuration(make_app: AppFactory) -> None:
     app = make_app(
         {
-            "switchboard": {"connectors": ["shopping"]},
+            "personal_automation_hub": {"connectors": ["shopping"]},
             "connectors": {"shopping": {"merchant_rules": [GOOD_RULE], "allowed_domains": ["example.com"]}},
         }
     )

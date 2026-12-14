@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from switchboard.httpclient import HttpResponse
+from personal_automation_hub.httpclient import HttpResponse
 from tests.fakes import FakeHttp, RecordedRequest
 
 BASE = "http://192.168.10.40"
@@ -40,14 +40,14 @@ def config(*, controls: bool = False, password: bool = False, **overrides: Any) 
         }
     device.update(overrides)
     return {
-        "switchboard": {"connectors": ["shelly"]},
+        "personal_automation_hub": {"connectors": ["shelly"]},
         "connectors": {"shelly": {"devices": {"desk_lamp": device}}},
     }
 
 
 def rpc_frame(request: RecordedRequest, result: Any, /, **overrides: Any) -> HttpResponse:
     payload = json.loads(request.body or b"{}")
-    frame = {"id": payload["id"], "src": DEVICE_ID, "dst": "switchboard", "result": result}
+    frame = {"id": payload["id"], "src": DEVICE_ID, "dst": "personal-automation-hub", "result": result}
     frame.update(overrides)
     return HttpResponse(200, request.url, {"content-type": "application/json"}, json.dumps(frame).encode())
 
@@ -56,7 +56,7 @@ def respond(http: FakeHttp, method: str, result: Any, *, params: dict[str, Any] 
     def handler(request: RecordedRequest) -> HttpResponse:
         payload = json.loads(request.body or b"{}")
         assert payload["method"] == method
-        assert payload["src"] == "switchboard"
+        assert payload["src"] == "personal-automation-hub"
         assert set(payload) == {"id", "src", "method", "params"}
         if params is not None:
             assert payload["params"] == params

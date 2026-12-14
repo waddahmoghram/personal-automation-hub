@@ -14,9 +14,9 @@ from typing import Any
 
 import pytest
 
-from switchboard.app import App
-from switchboard.mcp_server import McpServer
-from switchboard.util import json_loads
+from personal_automation_hub.app import App
+from personal_automation_hub.mcp_server import McpServer
+from personal_automation_hub.util import json_loads
 from tests.fuzz.mutation import generator, iterations, mutate
 
 pytestmark = pytest.mark.fuzz
@@ -30,7 +30,7 @@ SEEDS: tuple[dict[str, Any], ...] = (
         "jsonrpc": "2.0",
         "id": 2,
         "method": "tools/call",
-        "params": {"name": "switchboard_status", "_meta": MODERN},
+        "params": {"name": "personal_automation_hub_status", "_meta": MODERN},
     },
     {
         "jsonrpc": "2.0",

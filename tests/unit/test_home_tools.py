@@ -9,10 +9,10 @@ from typing import Any
 
 import pytest
 
-from switchboard.app import App
-from switchboard.connectors import home
-from switchboard.errors import ConfigError
-from switchboard.policy import Origin, Tier
+from personal_automation_hub.app import App
+from personal_automation_hub.connectors import home
+from personal_automation_hub.errors import ConfigError
+from personal_automation_hub.policy import Origin, Tier
 from tests.fakes import FakeHttp
 
 AppFactory = Callable[..., App]
@@ -30,7 +30,7 @@ def home_config(**overrides: Any) -> dict[str, Any]:
         "expose": ["light.*", "climate.*", "sensor.*"],
     }
     table.update(overrides)
-    return {"switchboard": {"connectors": ["home"]}, "connectors": {"home": table}}
+    return {"personal_automation_hub": {"connectors": ["home"]}, "connectors": {"home": table}}
 
 
 @pytest.fixture(autouse=True)

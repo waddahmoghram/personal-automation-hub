@@ -1,4 +1,4 @@
-#include "switchboard/native.hpp"
+#include "personal_automation_hub/native.hpp"
 
 #include <algorithm>
 #include <array>
@@ -13,7 +13,7 @@
 
 #include <arpa/inet.h>
 
-namespace switchboard
+namespace personal_automation_hub
 {
 namespace
 {
@@ -474,7 +474,7 @@ Json wled_configuration(const WledSettings &settings, const WledDevice &device)
     {
         presets.push_back({{"name", preset.name}, {"id", preset.id}, {"sha256", preset.sha256}});
     }
-    return {{"engine", "switchboard_cpp_wled_static_v1"},
+    return {{"engine", "personal_automation_hub_cpp_wled_static_v1"},
             {"device", device.name},
             {"base_url", device.base_url},
             {"allow_http", device.allow_http},
@@ -1285,7 +1285,7 @@ ShellySettings shelly_settings(const Json &settings)
 
 std::string shelly_binding(const ShellySettings &settings, const ShellyDevice &device)
 {
-    return hash({{"engine", "switchboard_cpp_shelly_plug_v1"},
+    return hash({{"engine", "personal_automation_hub_cpp_shelly_plug_v1"},
                  {"device", device.name},
                  {"base_url", device.base_url},
                  {"device_id", device.expected_id},
@@ -1414,7 +1414,7 @@ private:
     Json rpc(const std::string &method, const Json &params, const bool action)
     {
         const auto id = ++next_id_;
-        const Json payload = {{"id", id}, {"src", "switchboard-native"}, {"method", method}, {"params", params}};
+        const Json payload = {{"id", id}, {"src", "personal-automation-hub-native"}, {"method", method}, {"params", params}};
         auto request = request_for(device_.base_url + "/rpc", "POST", &payload, settings_.timeout, SHELLY_BYTES, device_.allow_http);
         if (action)
         {
@@ -1449,7 +1449,7 @@ private:
         }
         const auto frame = decode(response);
         if (!frame.is_object() || !frame.contains("id") || !integer_in(frame.at("id"), id, id) || !frame.contains("src") ||
-            frame.at("src") != device_.expected_id || (frame.contains("dst") && frame.at("dst") != Json("switchboard-native")) ||
+            frame.at("src") != device_.expected_id || (frame.contains("dst") && frame.at("dst") != Json("personal-automation-hub-native")) ||
             frame.contains("result") == frame.contains("error"))
         {
             reject("protocol");
@@ -1721,4 +1721,4 @@ void register_devices(Context &context, Registry &registry)
         register_shelly(context, registry);
     }
 }
-}  // namespace switchboard
+}  // namespace personal_automation_hub

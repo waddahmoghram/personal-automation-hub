@@ -19,13 +19,13 @@ from typing import Any, cast
 
 import pytest
 
-from switchboard import broker
-from switchboard.actions import ActionJournal
-from switchboard.app import App
-from switchboard.config import config_from_dict
-from switchboard.errors import ConfigError, UncertainOutcomeError
-from switchboard.policy import Origin, Tier
-from switchboard.tools import Tool
+from personal_automation_hub import broker
+from personal_automation_hub.actions import ActionJournal
+from personal_automation_hub.app import App
+from personal_automation_hub.config import config_from_dict
+from personal_automation_hub.errors import ConfigError, UncertainOutcomeError
+from personal_automation_hub.policy import Origin, Tier
+from personal_automation_hub.tools import Tool
 from tests.conftest import AppFactory
 
 MODERN = {"_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28"}}
@@ -180,7 +180,7 @@ def test_encoded_frames_are_single_ascii_lines() -> None:
 
 
 def test_client_sessions_list_only_exposed_tools_and_call_as_the_assistant(make_app: AppFactory) -> None:
-    app = make_app({"mcp": {"expose": ["switchboard_status", "demo_send"]}})
+    app = make_app({"mcp": {"expose": ["personal_automation_hub_status", "demo_send"]}})
     calls: list[dict[str, Any]] = []
     _register_send(app, calls)
     gateway = broker.Gateway(app)
@@ -192,7 +192,10 @@ def test_client_sessions_list_only_exposed_tools_and_call_as_the_assistant(make_
         _request("tools/call", {**MODERN, "name": "approvals_pending", "arguments": {}}, 3),
     )
 
-    assert {tool["name"] for tool in replies[0]["result"]["tools"]} == {"switchboard_status", "demo_send"}
+    assert {tool["name"] for tool in replies[0]["result"]["tools"]} == {
+        "personal_automation_hub_status",
+        "demo_send",
+    }
     assert replies[1]["result"]["structuredContent"]["status"] == "pending"
     assert replies[2]["error"]["code"] == -32602
     assert calls == []
@@ -207,7 +210,7 @@ def test_the_gateway_forces_the_assistant_origin_and_exposure(make_app: AppFacto
     gateway = broker.Gateway(app)
 
     claimed_human = gateway.call_tool("demo_send", {"to": "a@example.invalid"}, Origin.HUMAN)
-    hidden = gateway.call_tool("switchboard_status", {}, Origin.HUMAN)
+    hidden = gateway.call_tool("personal_automation_hub_status", {}, Origin.HUMAN)
 
     assert claimed_human.status == "pending"
     assert calls == []
@@ -222,23 +225,26 @@ def test_hints_behind_a_broker_name_the_operator_client(make_app: AppFactory) ->
     pending = gateway.call_tool("demo_send", {"to": "a@example.invalid"}, Origin.ASSISTANT)
 
     assert pending.approval_id is not None
-    assert f"'switchboard operator approvals approve {pending.approval_id}'" in pending.message
-    assert "'switchboard approvals approve" not in pending.message
-    assert "'switchboard operator approvals approve <id>'" in gateway.instructions
-    assert "'switchboard operator actions resolve <id>'" in gateway.instructions
-    assert "'switchboard actions resolve" not in gateway.instructions
+    assert f"'personal-automation-hub operator approvals approve {pending.approval_id}'" in pending.message
+    assert "'personal-automation-hub approvals approve" not in pending.message
+    assert "'personal-automation-hub operator approvals approve <id>'" in gateway.instructions
+    assert "'personal-automation-hub operator actions resolve <id>'" in gateway.instructions
+    assert "'personal-automation-hub actions resolve" not in gateway.instructions
 
 
 def test_operator_hint_rewriting_is_exact_and_idempotent() -> None:
-    direct = "run 'switchboard approvals approve 0123abcd' or 'switchboard actions resolve " + "a" * 32 + "'"
+    direct = (
+        "run 'personal-automation-hub approvals approve 0123abcd' or "
+        "'personal-automation-hub actions resolve " + "a" * 32 + "'"
+    )
     once = broker.operator_hints(direct)
     assert once == (
-        "run 'switchboard operator approvals approve 0123abcd' or "
-        "'switchboard operator actions resolve " + "a" * 32 + "'"
+        "run 'personal-automation-hub operator approvals approve 0123abcd' or "
+        "'personal-automation-hub operator actions resolve " + "a" * 32 + "'"
     )
     assert broker.operator_hints(once) == once
-    assert broker.operator_hints("switchboard approvals approve without quotes") == (
-        "switchboard approvals approve without quotes"
+    assert broker.operator_hints("personal-automation-hub approvals approve without quotes") == (
+        "personal-automation-hub approvals approve without quotes"
     )
 
 
@@ -269,9 +275,9 @@ def test_errors_stored_with_an_approval_behind_a_broker_name_the_operator_client
 
     action_id = approved["action"]["id"]
     assert approved["action"]["state"] == "uncertain"
-    assert f"'switchboard operator actions resolve {action_id}'" in approved["message"]
-    assert f"'switchboard operator actions resolve {action_id}'" in status.data["error"]
-    assert "'switchboard actions resolve" not in status.data["error"]
+    assert f"'personal-automation-hub operator actions resolve {action_id}'" in approved["message"]
+    assert f"'personal-automation-hub operator actions resolve {action_id}'" in status.data["error"]
+    assert "'personal-automation-hub actions resolve" not in status.data["error"]
 
 
 def test_operator_requests_on_the_client_socket_are_protocol_errors(make_app: AppFactory) -> None:
@@ -361,7 +367,7 @@ def test_a_draining_gateway_waits_for_the_running_operation_then_refuses_new_one
 
 def test_operator_status_reports_the_engine_counts_and_the_peer(make_app: AppFactory) -> None:
     result = _ok(broker.OperatorApi(broker.Gateway(make_app())), "status")
-    assert (result["status"], result["tool"]) == ("ok", "switchboard_status")
+    assert (result["status"], result["tool"]) == ("ok", "personal_automation_hub_status")
     data = result["data"]
     assert data["backend"] == "python"
     assert data["pending_approvals"] == 0
@@ -813,8 +819,8 @@ def test_run_shim_needs_no_configuration_and_reports_an_unreachable_broker(
     def forbidden(*_args: Any, **_kwargs: Any) -> Any:
         raise AssertionError("the shim must not load configuration")
 
-    monkeypatch.setattr("switchboard.config.load_config", forbidden)
-    monkeypatch.setenv("SWITCHBOARD_CONFIG", str(tmp_path / "absent.toml"))
+    monkeypatch.setattr("personal_automation_hub.config.load_config", forbidden)
+    monkeypatch.setenv("PERSONAL_AUTOMATION_HUB_CONFIG", str(tmp_path / "absent.toml"))
     channel = EchoChannel()
     output = io.BytesIO()
     shim = broker.run_shim(

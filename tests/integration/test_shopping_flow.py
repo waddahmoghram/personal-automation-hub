@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 
-from switchboard.policy import Origin
+from personal_automation_hub.policy import Origin
 from tests.conftest import AppFactory
 from tests.fakes import FakeHttp
 
@@ -19,7 +19,7 @@ ROBOTS = "https://shop.example.com/robots.txt"
 PRODUCT = "https://shop.example.com/products/trail-pack-38l"
 UPS = "1ZEX4MPLE012345678"
 CONFIG: dict[str, Any] = {
-    "switchboard": {"connectors": ["shopping"]},
+    "personal_automation_hub": {"connectors": ["shopping"]},
     "connectors": {
         "shopping": {
             "allowed_domains": ["example.com"],

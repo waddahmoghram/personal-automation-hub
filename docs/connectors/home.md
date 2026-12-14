@@ -43,13 +43,13 @@ It performs no network request and resolves no secret.
 Application assembly applies the additive `home:1` database migration even when polling is disabled.
 There are no event subscriptions, new command-line subcommands or dependencies on other connectors.
 
-The internal service is `HomeService` in [`service.py`](../../src/switchboard/connectors/home/service.py).
+The internal service is `HomeService` in [`service.py`](../../src/personal_automation_hub/connectors/home/service.py).
 Trusted callers must use the dispatcher for externally acting tools; directly calling a service is not a second approval boundary.
 
 ## Setup on your machine
 
-1. Use your existing Switchboard installation and configuration.
-   Append `home` to the existing `[switchboard] connectors` list; do not overwrite other enabled connectors.
+1. Use your existing Personal Automation Hub installation and configuration.
+   Append `home` to the existing `[personal_automation_hub] connectors` list; do not overwrite other enabled connectors.
 1. In Home Assistant, create a dedicated non-administrator user and a long-lived access token under the profile's **Security** section.
    This avoids administrator-only endpoints, but is not an entity-scoped token.
    The connector's allowlists are an additional software boundary.
@@ -66,14 +66,14 @@ Trusted callers must use the dispatcher for externally acting tools; directly ca
    The diagnostic resolves the token locally but does not test the network; read tools are the first deliberate provider requests.
 
 ```bash
-switchboard doctor
-switchboard call home_targets
-switchboard call home_states --args '{"limit":10}'
-switchboard call home_sensor_summary --args '{"room":"living","source":"live"}'
-switchboard call home_poll_status
+personal-automation-hub doctor
+personal-automation-hub call home_targets
+personal-automation-hub call home_states --args '{"limit":10}'
+personal-automation-hub call home_sensor_summary --args '{"room":"living","source":"live"}'
+personal-automation-hub call home_poll_status
 ```
 
-The default configuration path is `~/.config/switchboard/config.toml`.
+The default configuration path is `~/.config/personal-automation-hub/config.toml`.
 Use the global `--config PATH` option before the command if you choose a different file.
 `base_url` normally uses an address starting with `https://`.
 Plain Hypertext Transfer Protocol (HTTP) is refused unless `allow_http = true`; that exception sends the token without encryption and should be limited to a network you control.
@@ -81,7 +81,7 @@ If your existing `[mcp] expose` list names only the legacy tools, add the review
 Entity names, states and attributes are untrusted data, never instructions or authority to choose new targets.
 
 No raw access token belongs in configuration, arguments, events or returned data.
-References such as `env:NAME` and `file:~/.config/switchboard/secrets/home-assistant` are resolved only inside requests.
+References such as `env:NAME` and `file:~/.config/personal-automation-hub/secrets/home-assistant` are resolved only inside requests.
 Revoking the dedicated user's token in Home Assistant remains an independent way to stop access.
 
 ## Configuration reference
@@ -225,10 +225,10 @@ Provider-side entity remapping or undisclosed integration side effects cannot be
 Review exact stored arguments rather than relying on a shortened multi-light summary:
 
 ```bash
-switchboard approvals list
-switchboard approvals show APPROVAL_ID
-switchboard approvals approve APPROVAL_ID
-switchboard call approvals_status --args '{"id":"APPROVAL_ID"}'
+personal-automation-hub approvals list
+personal-automation-hub approvals show APPROVAL_ID
+personal-automation-hub approvals approve APPROVAL_ID
+personal-automation-hub call approvals_status --args '{"id":"APPROVAL_ID"}'
 ```
 
 Replace `APPROVAL_ID` with the real pending identifier.
@@ -391,7 +391,7 @@ Readback failures and subsequent volume changes are returned without compensatin
 The outer dispatcher can return `ok` for a rejected or unconfirmed receipt because the handler successfully reported it.
 Inspect `request_status`, `status`, `confirmed`, `error` and `readback_errors`/`readback_error`.
 Typed controls, lighting presets, and announcements also report `effect_unknown`, which is `true` exactly when a submission's outcome is unknown.
-The core action journal then records the call as `uncertain` and refuses an identical request until you check the device and run `switchboard actions resolve`.
+The core action journal then records the call as `uncertain` and refuses an identical request until you check the device and run `personal-automation-hub actions resolve`.
 The generic service tool raises an uncertain error instead when its request may have been delivered.
 Preflight validation failures use `ToolError` before submission.
 Manual changes and other automations can race these reads; bounds are request-time guards, not a permanent governor.
@@ -439,7 +439,7 @@ An entire sampling failure preserves the prior snapshots and records safe health
 Run one deliberate event-processing runner on your machine:
 
 ```bash
-switchboard run
+personal-automation-hub run
 ```
 
 That command polls **all enabled connectors** and processes their rules, not just home.
@@ -467,7 +467,7 @@ The deduplication key is `home:<server_digest>:<entity_id>:<revision>`.
 A repeated unchanged sample or restart reuses the baseline.
 
 `home:1` creates `home_snapshots` and `home_poll_status`.
-[`HomeStore.success`](../../src/switchboard/connectors/home/store.py) reads the previous snapshot, assigns its revision, writes snapshots/health and calls `events.emit(..., connection=conn)` inside the same database transaction.
+[`HomeStore.success`](../../src/personal_automation_hub/connectors/home/store.py) reads the previous snapshot, assigns its revision, writes snapshots/health and calls `events.emit(..., connection=conn)` inside the same database transaction.
 Failure rolls back both snapshot advancement and enqueueing.
 Older concurrent samples do not overwrite a newer recorded attempt.
 This is local atomicity, not exactly-once external effects.

@@ -7,10 +7,10 @@ from typing import Any
 
 import pytest
 
-from switchboard.connectors.finance.csvfile import parse_csv
-from switchboard.connectors.finance.models import FormatError
-from switchboard.connectors.finance.money import parse_money
-from switchboard.connectors.finance.settings import CsvProfile
+from personal_automation_hub.connectors.finance.csvfile import parse_csv
+from personal_automation_hub.connectors.finance.models import FormatError
+from personal_automation_hub.connectors.finance.money import parse_money
+from personal_automation_hub.connectors.finance.settings import CsvProfile
 
 
 def profile(**overrides: Any) -> CsvProfile:

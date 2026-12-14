@@ -1,4 +1,4 @@
-"""``switchboard webhooks serve`` with the real HTTP server on an ephemeral 127.0.0.1 port."""
+"""``personal-automation-hub webhooks serve`` with the real HTTP server on an ephemeral 127.0.0.1 port."""
 
 from __future__ import annotations
 
@@ -8,9 +8,9 @@ import urllib.request
 
 import pytest
 
-from switchboard.cli import build_parser
-from switchboard.connectors import webhooks
-from switchboard.connectors.webhooks.server import WebhookServer
+from personal_automation_hub.cli import build_parser
+from personal_automation_hub.connectors import webhooks
+from personal_automation_hub.connectors.webhooks.server import WebhookServer
 from tests.conftest import AppFactory
 
 pytestmark = pytest.mark.integration
@@ -28,7 +28,10 @@ def test_serve_turns_a_verified_delivery_into_an_event_and_closes_its_socket_whe
     monkeypatch.setenv("SB_TEST_HOOK_SECRET", SECRET)
     hook = {"verify": "token-header", "header": "X-Backup-Token", "secret": "env:SB_TEST_HOOK_SECRET"}
     app = make_app(
-        {"switchboard": {"connectors": ["webhooks"]}, "connectors": {"webhooks": {"hooks": {"backup": hook}}}}
+        {
+            "personal_automation_hub": {"connectors": ["webhooks"]},
+            "connectors": {"webhooks": {"hooks": {"backup": hook}}},
+        }
     )
     started = threading.Event()
     built: list[WebhookServer] = []

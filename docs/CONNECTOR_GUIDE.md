@@ -1,6 +1,6 @@
 # Connector guide
 
-A connector is a package at `src/switchboard/connectors/<name>/` that turns one family of services (mail, calendars, money, …) into **tools**, **events**, **jobs**, and **services**.
+A connector is a package at `src/personal_automation_hub/connectors/<name>/` that turns one family of services (mail, calendars, money, …) into **tools**, **events**, **jobs**, and **services**.
 Connectors never import each other.
 They cooperate only through the core: events on the bus and named services.
 
@@ -12,7 +12,7 @@ Here, tier names such as `READ` and `ACT` are literal policy identifiers.
 
 | Name                              | Required | Meaning                                                                                        |
 | --------------------------------- | -------- | ---------------------------------------------------------------------------------------------- |
-| `NAME: str`                       | Yes      | Equals the key in `switchboard.app.KNOWN_CONNECTORS`.                                          |
+| `NAME: str`                       | Yes      | Equals the key in `personal_automation_hub.app.KNOWN_CONNECTORS`.                                          |
 | `MIGRATIONS`                      | No       | `list[tuple[int, Sequence[str]]]`: versioned single SQL statements; tables prefixed `<name>_`. |
 | `register(ctx, registry) -> None` | Yes      | Add tools, subscribe to events, schedule jobs, provide services. **No network activity here.** |
 | `doctor(ctx) -> list[str]`        | No       | Human-readable problems, for example a secret reference that does not resolve. Never secrets.  |
@@ -26,8 +26,8 @@ Read settings with `ctx.connector_config(NAME)`, which returns the `[connectors.
 ## Tools
 
 ```python
-from switchboard.policy import Tier
-from switchboard.tools import Tool
+from personal_automation_hub.policy import Tier
+from personal_automation_hub.tools import Tool
 
 registry.add(Tool(
     name="mail_search",                 # <connector>_<verb>, lowercase, ≤ 64 characters
@@ -54,9 +54,9 @@ registry.add(Tool(
   Money-related tools set `amount=lambda args: Decimal(...)` so `max_amount` works.
 * ACT and SPEND tools set `summarize=lambda args: "..."`, one line a human can judge at approval time:
   who, what, when, how much.
-* Raise `switchboard.errors.ToolError("short reason")` only when the requested effect **did not happen**: invalid input, a refusal by the provider or device, or a failure before anything was sent.
+* Raise `personal_automation_hub.errors.ToolError("short reason")` only when the requested effect **did not happen**: invalid input, a refusal by the provider or device, or a failure before anything was sent.
   Messages must not contain secrets, full message bodies, or account numbers.
-* When a write may have reached the provider anyway, raise `switchboard.errors.UncertainOutcomeError`, or return a report with a top-level `"effect_unknown": true`.
+* When a write may have reached the provider anyway, raise `personal_automation_hub.errors.UncertainOutcomeError`, or return a report with a top-level `"effect_unknown": true`.
   Typical cases are a connection that drops or times out after sending, an HTTP 408 or 5xx reply, and a success reply you cannot read.
   The action journal then records the call as `uncertain` and refuses an identical repeat until the operator reconciles it.
   Never retry a write yourself.
@@ -81,7 +81,7 @@ Now `Tool.__post_init__` calls `check_schema` and refuses the definition before 
 A nested typo identifies the property path in the error.
 This catches a definition error; it does not prove that the handler correctly uses a valid message.
 
-Follow `check_schema`, `validate`, and `_check_string` in [the validator](../src/switchboard/jsonschema.py), then inspect the cases in [the schema tests](../tests/unit/test_core_jsonschema.py).
+Follow `check_schema`, `validate`, and `_check_string` in [the validator](../src/personal_automation_hub/jsonschema.py), then inspect the cases in [the schema tests](../tests/unit/test_core_jsonschema.py).
 A separate trap remains intentional:
 `"format": "email"` is metadata, not address validation.
 Use the existing mail address helpers or implement and test an actual assertion before depending on it.
@@ -108,7 +108,7 @@ Expenses are negative, so `gte = 100` would select positive amounts instead.
 The currency condition matters: there is no automatic conversion before comparing amounts.
 Matching an imported alert is not proof that a bank has settled the charge.
 
-`load_rules` in [the rule engine](../src/switchboard/rules.py) checks definitions before events are processed:
+`load_rules` in [the rule engine](../src/personal_automation_hub/rules.py) checks definitions before events are processed:
 
 * Rule fields are `name`, `on`, `match`, and `do`.
   There is no `enabled` field; remove or comment out the whole rule to disable it.
@@ -137,7 +137,7 @@ ctx.events.subscribe("mail.received", "finance.alerts", handler)  # handler(even
 Payloads are JSON objects with no secrets, normally under about 20 KB (verified webhook JSON may be larger, up to the hook's body limit).
 A `dedupe_key` makes polling idempotent.
 Subscribers run before user rules and may emit derived events.
-Run one event processor at a time (`switchboard run`); events are not claimed across processes in v0.1.
+Run one event processor at a time (`personal-automation-hub run`); events are not claimed across processes in v0.1.
 Well-known event types:
 
 | Type                      | Emitted by | Representative payload keys                                                                                                                           |
@@ -196,7 +196,7 @@ A service can be called from another connector's job or tool, so it must not rel
 
 ## Storage, web requests, and scheduling
 
-* `with ctx.db.session() as conn:` gives an autocommit connection; wrap multi-statement writes in `with transaction(conn):` from `switchboard.db`.
+* `with ctx.db.session() as conn:` gives an autocommit connection; wrap multi-statement writes in `with transaction(conn):` from `personal_automation_hub.db`.
   Use parameterized SQL only.
 * To commit source state and an event together, call `ctx.events.emit(..., connection=conn)` inside that transaction.
   Do not open a second write connection with the default form while holding the first transaction.
@@ -209,8 +209,8 @@ A service can be called from another connector's job or tool, so it must not rel
   Non-2xx statuses are returned; network failures raise `HttpError` (`TransientHttpError` when repeating might help).
   Only pass `allow_http=True` from an explicit configuration flag (for example a Home Assistant server on your own network).
 * Inside a tool call or a job run, `ctx.http` clamps each request to the time left before the deadline (`tool_timeout_seconds` or `job_timeout_seconds`) and sends nothing once it has passed.
-  Other code is not interrupted: check `switchboard.execution.remaining()` before starting long local work.
-* A read can repeat transient failures with `request_with_retries(ctx.http, "GET", url, retries=2)` from `switchboard.httpclient` (1 to 3 retries; GET and HEAD only).
+  Other code is not interrupted: check `personal_automation_hub.execution.remaining()` before starting long local work.
+* A read can repeat transient failures with `request_with_retries(ctx.http, "GET", url, retries=2)` from `personal_automation_hub.httpclient` (1 to 3 retries; GET and HEAD only).
   It repeats network failures and HTTP 408, 429, 502, 503, and 504 with a jittered backoff, honors a short `Retry-After`, and works with test fakes.
   Other methods are refused, because repeating a write could apply it twice.
 * When an assistant or a web page chose the address, pass `public_only=True`: the host must resolve only to public addresses and the connection pins those numeric addresses without resolving again.
@@ -221,7 +221,7 @@ A service can be called from another connector's job or tool, so it must not rel
 * Jobs run on worker threads, up to `job_workers` at once.
   A job holds its *lane*, by default the job name before the first dot, so it never runs alongside another job or a rule-triggered tool of the same connector; jobs of different connectors do run concurrently.
   Open a database session per call rather than sharing a connection between threads.
-* Retention hooks are opt-in: `<name>/retention.py` provides `purge(ctx, *, older_than, dry_run) -> dict[str, int]` and may list its own tables in `EXPORT_TABLES` for `switchboard data export`.
+* Retention hooks are opt-in: `<name>/retention.py` provides `purge(ctx, *, older_than, dry_run) -> dict[str, int]` and may list its own tables in `EXPORT_TABLES` for `personal-automation-hub data export`.
   A hook runs offline, leaves open work alone, and changes nothing on a dry run.
   See [writing a retention hook](./DATA_LIFECYCLE.md#writing-a-retention-hook).
 

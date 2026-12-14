@@ -8,11 +8,11 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-from switchboard.app import App
-from switchboard.connectors.finance.ledger import NewTransaction, TransactionQuery, row_keys
-from switchboard.connectors.finance.privacy import last4_of, mask, scrub_numbers
-from switchboard.connectors.finance.runtime import FinanceRuntime
-from switchboard.policy import Origin
+from personal_automation_hub.app import App
+from personal_automation_hub.connectors.finance.ledger import NewTransaction, TransactionQuery, row_keys
+from personal_automation_hub.connectors.finance.privacy import last4_of, mask, scrub_numbers
+from personal_automation_hub.connectors.finance.runtime import FinanceRuntime
+from personal_automation_hub.policy import Origin
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "finance"
 TODAY = date(2026, 11, 10)
@@ -45,7 +45,7 @@ def config(**finance: Any) -> dict[str, Any]:
         },
     }
     settings.update(finance)
-    return {"switchboard": {"connectors": ["finance"]}, "connectors": {"finance": settings}}
+    return {"personal_automation_hub": {"connectors": ["finance"]}, "connectors": {"finance": settings}}
 
 
 def alert(text: str, message_id: str, day: str) -> dict[str, Any]:

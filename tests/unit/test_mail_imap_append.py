@@ -7,8 +7,8 @@ from datetime import UTC, datetime
 
 import pytest
 
-from switchboard.connectors.mail.imap import ImapSession
-from switchboard.errors import ToolError, UncertainOutcomeError
+from personal_automation_hub.connectors.mail.imap import ImapSession
+from personal_automation_hub.errors import ToolError, UncertainOutcomeError
 from tests.fixtures.mail.fakes import FakeImap, FakeMailbox
 
 NOW = datetime(2026, 11, 11, 13, 45, tzinfo=UTC)

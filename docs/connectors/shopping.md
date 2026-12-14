@@ -71,7 +71,7 @@ The order id is never reported as a tracking number.
 
 **Check digits are not validated.**
 The carriers' check-digit algorithms could not be verified from an authoritative public source when this connector was written, so a pattern plus context is the whole test.
-Links are for you to open; Switchboard never fetches them.
+Links are for you to open; Personal Automation Hub never fetches them.
 
 **Timeline.**
 Statuses only move forward: `ordered` → `shipped` → `out_for_delivery` → `delivered`.
@@ -85,7 +85,7 @@ For each due watch, at most 25 per run:
 
 1. **`allowed_domains`**: when set, other hosts are skipped.
 2. **Reserve**: the watch's next allowed check moves forward *before* fetching, so the background runner and an assistant calling `shopping_check_prices` never fetch the same page twice.
-3. **`robots.txt`**: fetched through the shared Hypertext Transfer Protocol (HTTP) client and evaluated by Switchboard's own Request for Comments (RFC) 9309 matcher for the product token `switchboard` (the user agent is `switchboard/<version> …`, and a `User-agent: switchboard` group applies in any letter case).
+3. **`robots.txt`**: fetched through the shared Hypertext Transfer Protocol (HTTP) client and evaluated by Personal Automation Hub's own Request for Comments (RFC) 9309 matcher for the product token `personal-automation-hub` (the user agent is `personal-automation-hub/<version> …`, and a `User-agent: personal-automation-hub` group applies in any letter case).
    Groups for the token are combined, else the `*` groups apply.
    The longest matching rule wins, `Allow` wins a tie, `*` matches any characters, and a final `$` anchors the end.
    The answer is cached per site in the key-value store, so every watch on the site shares it.
@@ -98,7 +98,7 @@ For each due watch, at most 25 per run:
    | 429 or 503                                                              | Skip the site until `Retry-After`, else for one hour |
    | Other 5xx, network error, refused redirect, or over 500 kibibytes (KiB) | Skip the site as unreachable for one hour            |
 
-4. **Fetch** the page with the honest Switchboard user agent, no cookies, and a 2 megabyte cap.
+4. **Fetch** the page with the honest Personal Automation Hub user agent, no cookies, and a 2 megabyte cap.
    Redirects are followed one hop at a time, at most five, and only to URLs that pass the same vetting as a watch URL (see [Security notes](#security-notes)).
    A 429 or 503 answer pauses the whole site until `Retry-After` (seconds or an HTTP date, capped at 30 days), or for one hour without it; the watch's next check is the later of that and the regular interval.
 5. **Extract** the price, in this order:
@@ -134,7 +134,7 @@ Why not let the assistant check out:
 * **Payment credentials are the worst thing to put next to untrusted input.**
   This connector reads mail and web pages that anyone can write.
   A stored card number or store login next to that content invites prompt injection to spend money.
-  Keeping payment entirely outside Switchboard removes that path.
+  Keeping payment entirely outside Personal Automation Hub removes that path.
 
 If you want automatic buying for a routine item, prefer a merchant's own feature with its notifications and cancellation window.
 The research notes describe Amazon's Auto Buy for Prime members, which orders automatically at a target price and allows cancellation within 24 hours.
@@ -150,7 +150,7 @@ Set such targets only for items you would buy without looking again.
   Use `allowed_domains` to limit watches to sites whose terms you have read.
   The connector identifies itself honestly and fetches each page at most once per `min_fetch_interval_seconds` (at least one hour; six hours by default).
 * **One `robots.txt` reading on every Python version.**
-  Rules are evaluated by Switchboard's own RFC 9309 matcher, not `urllib.robotparser`, whose matching differs between branches: the 3.12 branch compares plain prefixes and uses the first matching rule, so a `Disallow: /products/*` there blocks nothing.
+  Rules are evaluated by Personal Automation Hub's own RFC 9309 matcher, not `urllib.robotparser`, whose matching differs between branches: the 3.12 branch compares plain prefixes and uses the first matching rule, so a `Disallow: /products/*` there blocks nothing.
 * **Redirects stay inside the vetted space.**
   A page or `robots.txt` that redirects to a host outside `allowed_domains` (a content delivery network, say) reports `fetch_failed` or `robots_unreachable`; add that host if you trust it.
   RFC 9309 asks crawlers to follow `robots.txt` redirects across hosts, so this is stricter than the standard.
@@ -203,7 +203,7 @@ Set such targets only for items you would buy without looking again.
   `og:price:amount` is an older form still seen on some pages; the examples on both pages use `product:price:amount`.
 * RFC 9309 matching: product tokens match without regard to case, matching groups are combined, and otherwise the `*` group applies (2.2.1); the most specific match has the most octets, an equivalent `allow` should win, rules before the first group should be ignored, and `/robots.txt` is implicitly allowed (2.2.2); `$` ends the pattern and `*` matches zero or more characters (2.2.3); crawlers should follow at least five redirects, even across hosts (2.3.1.2).
   Checked 2026-11-11.
-* `urllib.robotparser` matching differs by branch, which is why Switchboard does not use it: compare [3.12](https://github.com/python/cpython/blob/3.12/Lib/urllib/robotparser.py) and [3.13](https://github.com/python/cpython/blob/3.13/Lib/urllib/robotparser.py).
+* `urllib.robotparser` matching differs by branch, which is why Personal Automation Hub does not use it: compare [3.12](https://github.com/python/cpython/blob/3.12/Lib/urllib/robotparser.py) and [3.13](https://github.com/python/cpython/blob/3.13/Lib/urllib/robotparser.py).
 * USPS APIs require a USPS Business Account, an app, and a consumer key and secret:
   [developers.usps.com/getting-started](https://developers.usps.com/getting-started).
 * Visa's benchmark figures:

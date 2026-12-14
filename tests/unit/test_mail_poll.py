@@ -6,10 +6,10 @@ from pathlib import Path
 
 import pytest
 
-from switchboard.connectors.mail.imap import ImapSession
-from switchboard.connectors.mail.poll import Cursor, load_cursor, poll_mailbox, save_cursor
-from switchboard.db import CORE_MIGRATIONS, Database
-from switchboard.events import EventBus
+from personal_automation_hub.connectors.mail.imap import ImapSession
+from personal_automation_hub.connectors.mail.poll import Cursor, load_cursor, poll_mailbox, save_cursor
+from personal_automation_hub.db import CORE_MIGRATIONS, Database
+from personal_automation_hub.events import EventBus
 from tests.fixtures.mail.fakes import FakeImap, FakeMailbox, simple_message
 
 KEY = "personal:INBOX"

@@ -7,8 +7,8 @@ from typing import Any
 
 import pytest
 
-from switchboard.connectors.whatsapp.settings import load_settings
-from switchboard.errors import ConfigError
+from personal_automation_hub.connectors.whatsapp.settings import load_settings
+from personal_automation_hub.errors import ConfigError
 
 
 @pytest.mark.parametrize("raw", [{}, {"date_order": None}, {"date_order": "auto"}, {"date_order": "mdy"}])

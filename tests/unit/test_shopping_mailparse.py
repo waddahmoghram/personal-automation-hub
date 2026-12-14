@@ -9,8 +9,8 @@ from typing import Any
 
 import pytest
 
-from switchboard.connectors.shopping.mailparse import parse_notice
-from switchboard.connectors.shopping.settings import Settings, parse_settings
+from personal_automation_hub.connectors.shopping.mailparse import parse_notice
+from personal_automation_hub.connectors.shopping.settings import Settings, parse_settings
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "shopping"
 RULE = {

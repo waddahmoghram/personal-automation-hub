@@ -1,6 +1,6 @@
 #pragma once
 
-#include "switchboard/native.hpp"
+#include "personal_automation_hub/native.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -10,7 +10,7 @@
 
 // Framing, authorization and dispatch pieces of the native broker. They are separate from the socket loop so
 // tests can inject peer credentials and request lines without creating accounts or listening sockets.
-namespace switchboard::broker
+namespace personal_automation_hub::broker
 {
 // A request line is bounded like every other native request. A reply embeds a report of at most 8 MiB,
 // which protocol text escaping can at most double; the reply bound leaves room for that.
@@ -87,4 +87,4 @@ void check_options(const BrokerOptions &options);
 [[nodiscard]] std::string frame(const Json &value, Role role, std::size_t maximum = MAX_RESPONSE_BYTES);
 // The final response sent before closing a connection whose request line exceeded the bound.
 [[nodiscard]] std::string overflow_response(Role role);
-}  // namespace switchboard::broker
+}  // namespace personal_automation_hub::broker

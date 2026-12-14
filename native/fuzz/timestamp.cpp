@@ -9,9 +9,9 @@
 #include <optional>
 #include <string>
 
-using switchboard::Error;
-using switchboard::fuzz::check;
-using switchboard::fuzz::fail;
+using personal_automation_hub::Error;
+using personal_automation_hub::fuzz::check;
+using personal_automation_hub::fuzz::fail;
 
 namespace
 {
@@ -21,7 +21,7 @@ std::optional<std::int64_t> parse(const std::string &text)
 {
     try
     {
-        return switchboard::parse_timestamp(text);
+        return personal_automation_hub::parse_timestamp(text);
     }
     catch (const Error &)
     {
@@ -34,7 +34,7 @@ void check_rendering(const std::int64_t seconds)
     std::string rendered;
     try
     {
-        rendered = switchboard::timestamp(seconds);
+        rendered = personal_automation_hub::timestamp(seconds);
     }
     catch (const Error &)
     {
@@ -50,7 +50,7 @@ void check_rendering(const std::int64_t seconds)
 
 extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t *data, const std::size_t size)
 {
-    if (const auto seconds = parse(switchboard::fuzz::text(data, size)))
+    if (const auto seconds = parse(personal_automation_hub::fuzz::text(data, size)))
     {
         check(*seconds >= 0 && *seconds <= LAST_INSTANT, "parsed instant is outside the supported range");
         check_rendering(*seconds);
@@ -62,7 +62,7 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t *data, const std::size_
         bool rendered = true;
         try
         {
-            (void)switchboard::timestamp(seconds);
+            (void)personal_automation_hub::timestamp(seconds);
         }
         catch (const Error &)
         {

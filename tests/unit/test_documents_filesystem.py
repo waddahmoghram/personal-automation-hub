@@ -14,16 +14,16 @@ from typing import Any, BinaryIO, cast
 
 import pytest
 
-from switchboard.connectors.documents import filesystem
-from switchboard.connectors.documents.filesystem import (
+from personal_automation_hub.connectors.documents import filesystem
+from personal_automation_hub.connectors.documents.filesystem import (
     NoteUnavailable,
     ReadBudget,
     SearchBudgetExhausted,
     open_collection,
     supported_name,
 )
-from switchboard.connectors.documents.settings import load_settings
-from switchboard.errors import ToolError
+from personal_automation_hub.connectors.documents.settings import load_settings
+from personal_automation_hub.errors import ToolError
 
 
 @pytest.fixture

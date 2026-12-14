@@ -1,6 +1,6 @@
 # Personal Automation Hub
 
-> **Naming:** this project was called Switchboard and is now **Personal Automation Hub** (repository `personal-automation-hub`). The Python package, the `switchboard` command, the `SWITCHBOARD_*` environment variables, the systemd units and the native library are still named `switchboard`, so every command and path below is unchanged.
+> **Naming:** formerly called Switchboard. The Python package is `personal_automation_hub`, the command is `personal-automation-hub`, and environment variables start with `PERSONAL_AUTOMATION_HUB_`.
 
 Self-hosted hooks that let your personal assistant work with **your own** mail, calendars, contacts, bank data, orders, notifications, webhooks, home devices, local notes, tasks, and health checks — without paying an aggregator such as Plaid or an automation service such as Zapier, and without handing them your credentials.
 
@@ -37,7 +37,7 @@ See [the operating boundary](./docs/DEPLOYMENT.md#the-operating-boundary).
 | `telegram` | Allowlisted incoming bot messages and replies                                  | `telegram_status`, `telegram_messages`, `telegram_read` (read); `telegram_mark_read` (draft); `telegram_reply` (act)                                         |
 | `linkedin` | Your downloaded exports and explicitly enabled own-profile publishing          | `linkedin_search`, `linkedin_read`, `linkedin_drafts` (read); `linkedin_import_export`, `linkedin_draft_post` (draft); `linkedin_publish_post` (act)         |
 | `whatsapp` | Your manually exported personal chat snapshots                                 | `whatsapp_import_export` (draft); `whatsapp_search`, `whatsapp_read` (read); no live messaging                                                               |
-| core       | The hub itself                                                                 | `switchboard_status`, `approvals_pending`, `approvals_status` (read)                                                                                         |
+| core       | The hub itself                                                                 | `personal_automation_hub_status`, `approvals_pending`, `approvals_status` (read)                                                                                         |
 
 ### Local-first extensions
 
@@ -62,15 +62,15 @@ The reasons are in [Tradeoffs](./docs/TRADEOFFS.md#money-movement-and-checkout).
 ## How it fits together
 
 * **Assistants** call tools over MCP on standard input and output; no network port is opened.
-* **The runner** (`switchboard run`) runs enabled polling and health jobs, queues due task reminders,
+* **The runner** (`personal-automation-hub run`) runs enabled polling and health jobs, queues due task reminders,
   turns observations into events, and runs your automation rules — a local "if this, then that".
 * **You** approve pending actions from the terminal, flip the kill switch, and verify the audit log.
 * **The action journal** records every draft and act call before its handler runs.
-  A write whose outcome is unknown, such as a send whose connection dropped, is marked `uncertain`, and an identical repeat is refused until you check and record what happened with `switchboard actions resolve`.
+  A write whose outcome is unknown, such as a send whose connection dropped, is marked `uncertain`, and an identical repeat is refused until you check and record what happened with `personal-automation-hub actions resolve`.
   See [Recovery](./docs/RECOVERY.md).
 * **Deadlines** bound each tool call (`tool_timeout_seconds`) and each polling-job run (`job_timeout_seconds`);
   the runner runs up to `job_workers` jobs at once, never two from the same connector.
-* **The optional broker** (`switchboard broker serve`) serves the assistant and the operator on separate local sockets under a dedicated account; the assistant connects with `switchboard serve-mcp --broker SOCKET`.
+* **The optional broker** (`personal-automation-hub broker serve`) serves the assistant and the operator on separate local sockets under a dedicated account; the assistant connects with `personal-automation-hub serve-mcp --broker SOCKET`.
 * **Data lifecycle commands** create and verify backups, export or purge stored data under `[retention]`, and archive and anchor the audit log.
   See [Data lifecycle](./docs/DATA_LIFECYCLE.md).
 
@@ -96,9 +96,9 @@ Existing configuration is not overwritten by `init`; do not add `--force` merely
 uv sync
 uv run pytest -m "not integration"
 uv run pytest -m integration
-uv run switchboard init          # starter config at ~/.config/switchboard/config.toml (mode 600)
-uv run switchboard doctor
-uv run switchboard call switchboard_status
+uv run personal-automation-hub init          # starter config at ~/.config/personal-automation-hub/config.toml (mode 600)
+uv run personal-automation-hub doctor
+uv run personal-automation-hub call personal_automation_hub_status
 ```
 
 With an unchanged starter configuration and a fresh data directory, the last command should report `status: "ok"` and data containing `connectors: []`, `tools: 4`, and `kill_switch: false`.
@@ -108,13 +108,13 @@ These expected results come from reading the source, not from running these comm
 `scripts/ci/validate.sh` runs every check stage, including the native builds, contract fixtures, fault tests, sanitizers and fuzzing; see [Validation](./docs/VALIDATION.md).
 
 Stop here until that local path works.
-Then enable **one** connector, store its credential in your password manager, and reference it (`password = "cmd:/usr/bin/pass show switchboard/mail"`), and connect an assistant (examples for Claude Desktop, OpenClaw, and Hermes Agent are in [Deployment](./docs/DEPLOYMENT.md#connect-an-assistant)).
+Then enable **one** connector, store its credential in your password manager, and reference it (`password = "cmd:/usr/bin/pass show personal-automation-hub/mail"`), and connect an assistant (examples for Claude Desktop, OpenClaw, and Hermes Agent are in [Deployment](./docs/DEPLOYMENT.md#connect-an-assistant)).
 
 ### Read one call before extending it
 
-Follow `cmd_call` in [the command-line entry](./src/switchboard/cli.py), then `Dispatcher.call` in [the tool dispatcher](./src/switchboard/tools.py).
-It validates arguments, asks `Policy.evaluate` in [the policy module](./src/switchboard/policy.py), records the request, and only then invokes the handler.
-The `switchboard_status` handler is registered by `_register_core_tools` in [application assembly](./src/switchboard/app.py).
+Follow `cmd_call` in [the command-line entry](./src/personal_automation_hub/cli.py), then `Dispatcher.call` in [the tool dispatcher](./src/personal_automation_hub/tools.py).
+It validates arguments, asks `Policy.evaluate` in [the policy module](./src/personal_automation_hub/policy.py), records the request, and only then invokes the handler.
+The `personal_automation_hub_status` handler is registered by `_register_core_tools` in [application assembly](./src/personal_automation_hub/app.py).
 This is a small, account-free route through the actual code.
 
 Next, read [the worked pending-action case](./docs/ARCHITECTURE.md#worked-case-a-pending-action-is-not-a-completed-workflow) before chaining actions.

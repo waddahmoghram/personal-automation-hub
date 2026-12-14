@@ -11,19 +11,19 @@ from typing import Any
 
 import pytest
 
-from switchboard.app import App
-from switchboard.connectors import mail
-from switchboard.connectors.mail import imap as mail_imap
-from switchboard.connectors.mail import smtp as mail_smtp
-from switchboard.connectors.mail.oauth import TokenSet
-from switchboard.policy import Origin
+from personal_automation_hub.app import App
+from personal_automation_hub.connectors import mail
+from personal_automation_hub.connectors.mail import imap as mail_imap
+from personal_automation_hub.connectors.mail import smtp as mail_smtp
+from personal_automation_hub.connectors.mail.oauth import TokenSet
+from personal_automation_hub.policy import Origin
 from tests.conftest import AppFactory
 from tests.fakes import FakeHttp
 from tests.fixtures.mail.fakes import FakeImapServer, FakeMailbox, FakeSmtp, load, simple_message
 
 pytestmark = pytest.mark.integration
 
-PASSWORD_ENV = "SWITCHBOARD_TEST_MAIL_PASSWORD"
+PASSWORD_ENV = "PERSONAL_AUTOMATION_HUB_TEST_MAIL_PASSWORD"
 PASSWORD = "app-password-for-tests"
 SEND_ARGS: dict[str, Any] = {
     "account": "personal",
@@ -46,7 +46,7 @@ def config(**overrides: Any) -> dict[str, Any]:
     }
     account.update(overrides)
     return {
-        "switchboard": {"connectors": ["mail"]},
+        "personal_automation_hub": {"connectors": ["mail"]},
         "connectors": {
             "mail": {"accounts": {"personal": {k: v for k, v in account.items() if v is not None}}}
         },

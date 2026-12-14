@@ -8,9 +8,9 @@ from zoneinfo import ZoneInfoNotFoundError
 
 import pytest
 
-from switchboard.connectors.home import settings as home_settings
-from switchboard.connectors.home.settings import load_settings
-from switchboard.errors import ConfigError
+from personal_automation_hub.connectors.home import settings as home_settings
+from personal_automation_hub.connectors.home.settings import load_settings
+from personal_automation_hub.errors import ConfigError
 from tests.unit.test_home_support import configuration
 
 

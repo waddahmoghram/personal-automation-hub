@@ -9,22 +9,22 @@ from pathlib import Path
 
 import pytest
 
-from switchboard import secrets
-from switchboard.errors import SecretError
+from personal_automation_hub import secrets
+from personal_automation_hub.errors import SecretError
 
 
 def test_environment_variables(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("SWITCHBOARD_TEST_SECRET", "value\n")
-    assert secrets.resolve("env:SWITCHBOARD_TEST_SECRET") == "value"
-    monkeypatch.delenv("SWITCHBOARD_TEST_SECRET")
+    monkeypatch.setenv("PERSONAL_AUTOMATION_HUB_TEST_SECRET", "value\n")
+    assert secrets.resolve("env:PERSONAL_AUTOMATION_HUB_TEST_SECRET") == "value"
+    monkeypatch.delenv("PERSONAL_AUTOMATION_HUB_TEST_SECRET")
     with pytest.raises(SecretError):
-        secrets.resolve("env:SWITCHBOARD_TEST_SECRET")
+        secrets.resolve("env:PERSONAL_AUTOMATION_HUB_TEST_SECRET")
 
 
 def test_empty_values_are_errors(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("SWITCHBOARD_EMPTY", "")
+    monkeypatch.setenv("PERSONAL_AUTOMATION_HUB_EMPTY", "")
     with pytest.raises(SecretError, match="empty"):
-        secrets.resolve("env:SWITCHBOARD_EMPTY")
+        secrets.resolve("env:PERSONAL_AUTOMATION_HUB_EMPTY")
 
 
 def test_private_files(tmp_path: Path) -> None:
@@ -58,7 +58,7 @@ def test_commands_run_without_a_shell() -> None:
     with pytest.raises(SecretError, match="exited"):
         secrets.resolve(f'cmd:{python} -c "import sys; sys.exit(3)"')
     with pytest.raises(SecretError, match="not found"):
-        secrets.resolve("cmd:/nonexistent/switchboard-secret-helper")
+        secrets.resolve("cmd:/nonexistent/personal-automation-hub-secret-helper")
 
 
 @pytest.mark.parametrize("reference", ["plain-text", "vault:x", "", "cmd:"])
@@ -81,13 +81,15 @@ def test_commands_get_no_standard_input() -> None:
 
 def _helper(folder: Path, marker: Path) -> Path:
     """An executable that records that it ran and prints a value."""
-    script = folder / "switchboard-test-helper"
+    script = folder / "personal-automation-hub-test-helper"
     script.write_text(f"#!/bin/sh\n: > {shlex.quote(str(marker))}\necho from-helper\n", encoding="utf-8")
     script.chmod(0o700)
     return script
 
 
-@pytest.mark.parametrize("program", ["switchboard-test-helper", "./switchboard-test-helper"])
+@pytest.mark.parametrize(
+    "program", ["personal-automation-hub-test-helper", "./personal-automation-hub-test-helper"]
+)
 def test_commands_must_name_their_program_by_absolute_path(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, program: str
 ) -> None:
@@ -113,12 +115,12 @@ def test_a_program_path_may_start_from_the_home_folder(
     marker = tmp_path / "ran"
     _helper(tmp_path, marker)
     monkeypatch.setenv("HOME", str(tmp_path))
-    assert secrets.resolve("cmd:~/switchboard-test-helper") == "from-helper"
+    assert secrets.resolve("cmd:~/personal-automation-hub-test-helper") == "from-helper"
     assert marker.exists()
 
 
 def test_commands_get_only_allowlisted_and_named_variables(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("SWITCHBOARD_TEST_TOKEN", "must-not-leak")
+    monkeypatch.setenv("PERSONAL_AUTOMATION_HUB_TEST_TOKEN", "must-not-leak")
     monkeypatch.setenv("AWS_SECRET_ACCESS_KEY", "must-not-leak")
     monkeypatch.setenv("GNUPGHOME", "/keys")
     monkeypatch.setenv("PASSWORD_STORE_DIR", "/store")
@@ -127,20 +129,22 @@ def test_commands_get_only_allowlisted_and_named_variables(monkeypatch: pytest.M
     monkeypatch.setenv("XDG_RUNTIME_DIR", "/run/user/1000")
     monkeypatch.setenv("BW_SESSION", "named")
     monkeypatch.setenv("VAULT_ADDR", "named")
-    monkeypatch.setenv("SWITCHBOARD_SECRET_ENV", "BW_SESSION, VAULT_ADDR")
+    monkeypatch.setenv("PERSONAL_AUTOMATION_HUB_SECRET_ENV", "BW_SESSION, VAULT_ADDR")
     python = shlex.quote(sys.executable)
     names = json.loads(
         secrets.resolve(f'cmd:{python} -c "import json, os; print(json.dumps(sorted(os.environ)))"')
     )
-    assert {"SWITCHBOARD_TEST_TOKEN", "AWS_SECRET_ACCESS_KEY", "PYTEST_CURRENT_TEST"}.isdisjoint(names)
+    assert {"PERSONAL_AUTOMATION_HUB_TEST_TOKEN", "AWS_SECRET_ACCESS_KEY", "PYTEST_CURRENT_TEST"}.isdisjoint(
+        names
+    )
     expected = {"GNUPGHOME", "PASSWORD_STORE_DIR", "OP_SESSION_personal", "LC_TIME", "XDG_RUNTIME_DIR"}
     assert expected | {"BW_SESSION", "VAULT_ADDR"} <= set(names)
 
 
 @pytest.mark.parametrize("listing", ["BW_SESSION=hunter2", "BW-SESSION", "1PASSWORD"])
 def test_extra_variable_names_must_be_names(monkeypatch: pytest.MonkeyPatch, listing: str) -> None:
-    monkeypatch.setenv("SWITCHBOARD_SECRET_ENV", listing)
+    monkeypatch.setenv("PERSONAL_AUTOMATION_HUB_SECRET_ENV", listing)
     python = shlex.quote(sys.executable)
-    with pytest.raises(SecretError, match="SWITCHBOARD_SECRET_ENV") as caught:
+    with pytest.raises(SecretError, match="PERSONAL_AUTOMATION_HUB_SECRET_ENV") as caught:
         secrets.resolve(f"cmd:{python} -c \"print('x')\"")
     assert listing not in str(caught.value)

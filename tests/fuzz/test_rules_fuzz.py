@@ -14,9 +14,9 @@ from typing import Any
 
 import pytest
 
-from switchboard.errors import ConfigError
-from switchboard.events import Event
-from switchboard.rules import Rule, event_context, load_rules, matches, render
+from personal_automation_hub.errors import ConfigError
+from personal_automation_hub.events import Event
+from personal_automation_hub.rules import Rule, event_context, load_rules, matches, render
 from tests.fuzz.mutation import SAFE_PATTERNS, generator, iterations, json_value, pattern, text
 
 pytestmark = pytest.mark.fuzz

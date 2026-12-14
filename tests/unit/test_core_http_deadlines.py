@@ -14,9 +14,9 @@ from typing import Any
 
 import pytest
 
-from switchboard import execution, httpclient
-from switchboard.errors import HttpError
-from switchboard.httpclient import (
+from personal_automation_hub import execution, httpclient
+from personal_automation_hub.errors import HttpError
+from personal_automation_hub.httpclient import (
     MAX_RETRY_AFTER_SECONDS,
     HttpClient,
     TransientHttpError,

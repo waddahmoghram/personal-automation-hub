@@ -3,5 +3,5 @@
 version = 3
 
 [[package]]
-name = "switchboard-native"
+name = "personal-automation-hub-native"
 version = "0.1.0"

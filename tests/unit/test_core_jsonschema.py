@@ -7,9 +7,9 @@ from typing import Any
 
 import pytest
 
-from switchboard.jsonschema import check_schema, validate
-from switchboard.policy import Tier
-from switchboard.tools import Tool
+from personal_automation_hub.jsonschema import check_schema, validate
+from personal_automation_hub.policy import Tier
+from personal_automation_hub.tools import Tool
 
 SCHEMA = {
     "type": "object",

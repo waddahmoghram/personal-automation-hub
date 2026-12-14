@@ -1,5 +1,5 @@
 {
-  "format": "switchboard-contract-cases",
+  "format": "personal-automation-hub-contract-cases",
   "version": 1,
   "contract_revision": 2,
   "area": "policy",
@@ -126,11 +126,11 @@
         {"op": "call", "tool": "contract_draft", "args": {"mode": "ok"}, "expect": {"status": "denied", "action": null}},
         {"op": "call", "tool": "contract_act", "args": {"mode": "ok"}, "expect": {"status": "denied", "approval_id": false, "action": null}},
         {"op": "call", "tool": "contract_act", "args": {"mode": "ok"}, "origin": "human", "expect": {"status": "denied", "action": null}},
-        {"op": "call", "tool": "switchboard_status", "expect": {"status": "ok", "data": {"kill_switch": true, "pending_approvals": 0}}},
+        {"op": "call", "tool": "personal_automation_hub_status", "expect": {"status": "ok", "data": {"kill_switch": true, "pending_approvals": 0}}},
         {"op": "handler_calls", "expect": {"contract_read": 1, "contract_draft": 0, "contract_act": 0}},
         {"op": "kill_switch", "on": false},
         {"op": "call", "tool": "contract_draft", "args": {"mode": "ok"}, "expect": {"status": "ok", "action": "succeeded"}},
-        {"op": "call", "tool": "switchboard_status", "expect": {"status": "ok", "data": {"kill_switch": false}}}
+        {"op": "call", "tool": "personal_automation_hub_status", "expect": {"status": "ok", "data": {"kill_switch": false}}}
       ]
     },
     {

@@ -1,5 +1,5 @@
 # Contacts connector: CardDAV address books and local .vcf files, cached for quick lookups.
-# Add "contacts" to [switchboard] connectors, keep the sources you use, then run `switchboard doctor`.
+# Add "contacts" to [personal_automation_hub] connectors, keep the sources you use, then run `personal-automation-hub doctor`.
 # Secrets are references (env:NAME, file:~/path with mode 600, or cmd:program args), never values.
 # Details and provider notes: docs/connectors/contacts.md
 
@@ -12,9 +12,9 @@
 type = "carddav"
 url = "https://contacts.icloud.com/"            # Fastmail: https://carddav.fastmail.com/
 username = "you@example.com"                    # your Apple Account or Fastmail login
-password = "cmd:/usr/bin/pass show switchboard/icloud-app-password"
+password = "cmd:/usr/bin/pass show personal-automation-hub/icloud-app-password"
 
-# Google Contacts needs OAuth for CardDAV, which Switchboard does not use: export a vCard file from
+# Google Contacts needs OAuth for CardDAV, which Personal Automation Hub does not use: export a vCard file from
 # Google Contacts (More actions > Export) and read it here. Re-export to pick up changes.
 [connectors.contacts.sources.google_export]
 type = "vcf_file"
@@ -25,7 +25,7 @@ path = "~/Contacts/google-contacts.vcf"
 # type = "carddav"
 # url = "http://contacts.home.example:5232/you/contacts/"
 # username = "you"
-# password = "file:~/.config/switchboard/secrets/radicale-password"
+# password = "file:~/.config/personal-automation-hub/secrets/radicale-password"
 # allow_http = true                             # only for a server you run on your own network
 
 # Suggested policy. Searching is read-only and runs without asking; cap it so a confused assistant

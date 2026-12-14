@@ -1,5 +1,5 @@
 {
-  "format": "switchboard-contract-cases",
+  "format": "personal-automation-hub-contract-cases",
   "version": 1,
   "contract_revision": 2,
   "area": "exposure",
@@ -8,13 +8,13 @@
     {
       "id": "exposure-patterns-filter-listing-and-calls",
       "summary": "Exposure patterns are case-insensitive globs; an unexposed or unknown tool is a protocol error and never runs.",
-      "config": {"mcp": {"expose": ["contract_r*", "SWITCHBOARD_STATUS"]}},
+      "config": {"mcp": {"expose": ["contract_r*", "PERSONAL_AUTOMATION_HUB_STATUS"]}},
       "steps": [
         {
           "op": "rpc",
           "method": "tools/list",
           "expect": {
-            "listed": ["contract_read", "switchboard_status"],
+            "listed": ["contract_read", "personal_automation_hub_status"],
             "not_listed": ["contract_draft", "contract_act", "contract_spend", "approvals_pending", "approvals_status", "actions_recent"],
             "listed_count": 2
           }
@@ -27,7 +27,7 @@
         },
         {"op": "rpc", "method": "tools/call", "params": {"name": "contract_draft", "arguments": {"mode": "ok"}}, "expect": {"error_code": -32602}},
         {"op": "rpc", "method": "tools/call", "params": {"name": "contract_missing", "arguments": {}}, "expect": {"error_code": -32602}},
-        {"op": "rpc", "method": "tools/call", "params": {"name": "switchboard_status", "arguments": {}}, "expect": {"is_error": false, "outcome": {"status": "ok"}}},
+        {"op": "rpc", "method": "tools/call", "params": {"name": "personal_automation_hub_status", "arguments": {}}, "expect": {"is_error": false, "outcome": {"status": "ok"}}},
         {"op": "handler_calls", "expect": {"contract_read": 1, "contract_draft": 0}}
       ]
     },
@@ -37,7 +37,7 @@
       "config": {"mcp": {"expose": []}},
       "steps": [
         {"op": "rpc", "method": "tools/list", "expect": {"listed_count": 0}},
-        {"op": "rpc", "method": "tools/call", "params": {"name": "switchboard_status", "arguments": {}}, "expect": {"error_code": -32602}},
+        {"op": "rpc", "method": "tools/call", "params": {"name": "personal_automation_hub_status", "arguments": {}}, "expect": {"error_code": -32602}},
         {"op": "rpc", "method": "tools/call", "params": {"name": "contract_read", "arguments": {"mode": "ok"}}, "expect": {"error_code": -32602}},
         {"op": "handler_calls", "expect": {"contract_read": 0}}
       ]
@@ -51,7 +51,7 @@
           "method": "tools/list",
           "expect": {
             "listed": [
-              "switchboard_status",
+              "personal_automation_hub_status",
               "approvals_pending",
               "approvals_status",
               "actions_recent",
@@ -142,7 +142,7 @@
     {
       "id": "exposure-and-direct-engine-calls",
       "summary": "The protocol hides an unexposed tool in both engines; a direct in-process call with the assistant origin differs.",
-      "config": {"mcp": {"expose": ["switchboard_status"]}},
+      "config": {"mcp": {"expose": ["personal_automation_hub_status"]}},
       "steps": [
         {"op": "rpc", "method": "tools/call", "params": {"name": "contract_read", "arguments": {"mode": "ok"}}, "expect": {"error_code": -32602}},
         {

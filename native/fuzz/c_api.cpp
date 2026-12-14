@@ -9,7 +9,7 @@
 // sb_runtime_call with origin (selector >> 1) % 4, where 3 is deliberately invalid.
 #include "common.hpp"
 
-#include "switchboard/switchboard.h"
+#include "personal_automation_hub/personal_automation_hub.h"
 
 #include <algorithm>
 #include <array>
@@ -24,13 +24,13 @@
 
 #include <unistd.h>
 
-using switchboard::Json;
-using switchboard::fuzz::check;
+using personal_automation_hub::Json;
+using personal_automation_hub::fuzz::check;
 
 namespace
 {
 constexpr std::uint64_t RESET_INTERVAL = 2048;
-const std::array<const char *, 7> READ_TOOLS = {"switchboard_status", "approvals_pending", "approvals_status", "events_recent",
+const std::array<const char *, 7> READ_TOOLS = {"personal_automation_hub_status", "approvals_pending", "approvals_status", "events_recent",
                                                 "audit_verify",       "actions_recent",    "jobs_status"};
 
 sb_runtime *runtime = nullptr;
@@ -46,7 +46,7 @@ Json configuration()
         policy[name] = {{"decision", "allow"}};
         exposed.push_back(name);
     }
-    return {{"switchboard", {{"connectors", Json::array()}, {"data_dir", directory.string()}}},
+    return {{"personal_automation_hub", {{"connectors", Json::array()}, {"data_dir", directory.string()}}},
             {"connectors", Json::object()},
             {"policy", {{"tools", policy}}},
             {"mcp", {{"expose", exposed}}}};
@@ -128,7 +128,7 @@ void check_report(const sb_status status, const sb_buffer &output, const bool rp
 extern "C" int LLVMFuzzerInitialize(int *, char ***)
 {
     const char *base = std::getenv("TMPDIR");
-    std::string pattern = (base != nullptr && base[0] == '/' ? std::string(base) : std::string("/tmp")) + "/switchboard-fuzz-XXXXXX";
+    std::string pattern = (base != nullptr && base[0] == '/' ? std::string(base) : std::string("/tmp")) + "/personal-automation-hub-fuzz-XXXXXX";
     std::vector<char> buffer(pattern.begin(), pattern.end());
     buffer.push_back('\0');
     if (mkdtemp(buffer.data()) == nullptr)

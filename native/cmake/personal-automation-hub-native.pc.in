@@ -1,0 +1,11 @@
+# pkg-config metadata for the Personal Automation Hub native engine's C interface.
+# C++ users of personal_automation_hub/native.hpp also need nlohmann_json headers (pkg-config name: nlohmann_json).
+prefix=@PERSONAL_AUTOMATION_HUB_PC_PREFIX@
+libdir=@PERSONAL_AUTOMATION_HUB_PC_LIBDIR@
+includedir=@PERSONAL_AUTOMATION_HUB_PC_INCLUDEDIR@
+
+Name: personal-automation-hub-native
+Description: Personal Automation Hub native engine with a versioned C interface
+Version: @PROJECT_VERSION@
+Libs: -L${libdir} -lpersonal_automation_hub_native
+Cflags: -I${includedir}

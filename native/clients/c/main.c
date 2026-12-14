@@ -1,11 +1,11 @@
-#include "switchboard/switchboard.h"
+#include "personal_automation_hub/personal_automation_hub.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-static const char USAGE[] = "Usage: switchboard-c CONFIG.json COMMAND [ARGUMENTS]\n"
-                            "       switchboard-c verify-backup DIRECTORY\n"
+static const char USAGE[] = "Usage: personal-automation-hub-c CONFIG.json COMMAND [ARGUMENTS]\n"
+                            "       personal-automation-hub-c verify-backup DIRECTORY\n"
                             "Commands: catalog | tick | call JSON | outcome JSON | rpc JSON | approval ID | approve ID | deny ID |\n"
                             "          actions [FILTER_JSON] | reconcile ID applied|not_applied NOTE |\n"
                             "          kill-switch status|on|off | backup DIRECTORY | purge dry-run|apply\n";

@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from switchboard.connectors._dav import DavClient, DavError
-from switchboard.connectors.calendar import caldav
+from personal_automation_hub.connectors._dav import DavClient, DavError
+from personal_automation_hub.connectors.calendar import caldav
 from tests.fakes import FakeHttp
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "calendar"

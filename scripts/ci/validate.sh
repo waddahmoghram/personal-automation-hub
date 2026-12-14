@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run Switchboard's validation stages on your own trusted machine.
+# Run Personal Automation Hub's validation stages on your own trusted machine.
 #
 # Usage: scripts/ci/validate.sh [STAGE...]
 #   python      uv sync --locked; Ruff lint and format check; mypy; pytest without, then with, the
@@ -12,8 +12,8 @@
 #   package     release build, scratch install, then CMake and pkg-config consumers of the install
 #   all         every stage above, in that order (the default)
 #
-# Environment: SWITCHBOARD_PYTHON (a Python version for uv), FUZZ_SECONDS (default 30),
-# SWITCHBOARD_SKIP_TSAN=1, CMAKE_BUILD_PARALLEL_LEVEL (default: the processor count).
+# Environment: PERSONAL_AUTOMATION_HUB_PYTHON (a Python version for uv), FUZZ_SECONDS (default 30),
+# PERSONAL_AUTOMATION_HUB_SKIP_TSAN=1, CMAKE_BUILD_PARALLEL_LEVEL (default: the processor count).
 # Build output, caches, and scratch files stay under build/.
 # uv sync --locked installs the versions in uv.lock and fails if uv.lock is missing or out of date.
 # No stage contacts an account or a device; uv downloads Python and packages from their public indexes.
@@ -98,8 +98,8 @@ python_sync() {
     export PYTHONPYCACHEPREFIX="$build_dir/pycache"
     export COVERAGE_FILE="$build_dir/python-coverage"
     stage "python: install the project and the pinned development tools"
-    if [[ -n "${SWITCHBOARD_PYTHON:-}" ]]; then
-        in_repo uv sync --locked --python "$SWITCHBOARD_PYTHON"
+    if [[ -n "${PERSONAL_AUTOMATION_HUB_PYTHON:-}" ]]; then
+        in_repo uv sync --locked --python "$PERSONAL_AUTOMATION_HUB_PYTHON"
     else
         in_repo uv sync --locked
     fi
@@ -149,8 +149,8 @@ sanitizers_stage() {
     preset cmake --preset asan-ubsan
     preset cmake --build --preset asan-ubsan
     preset ctest --preset asan-ubsan
-    if [[ "${SWITCHBOARD_SKIP_TSAN:-0}" == 1 ]]; then
-        stage "sanitizers: ThreadSanitizer skipped (SWITCHBOARD_SKIP_TSAN=1)"
+    if [[ "${PERSONAL_AUTOMATION_HUB_SKIP_TSAN:-0}" == 1 ]]; then
+        stage "sanitizers: ThreadSanitizer skipped (PERSONAL_AUTOMATION_HUB_SKIP_TSAN=1)"
         return
     fi
     stage "sanitizers: ThreadSanitizer, concurrency label"
@@ -163,7 +163,7 @@ rust_stage() {
     require cmake cargo
     stage "rust: release build of the native library"
     preset cmake --preset release
-    preset cmake --build --preset release --target switchboard_native
+    preset cmake --build --preset release --target personal_automation_hub_native
     stage "rust: cargo build and test against build/native-release"
     local library="$build_dir/native-release"
     export CARGO_TARGET_DIR="$build_dir/rust-target"
@@ -214,33 +214,33 @@ write_consumer() {
     mkdir -p "$source"
     cat > "$source/CMakeLists.txt" << 'EOF'
 cmake_minimum_required(VERSION 3.20)
-project(SwitchboardConsumer LANGUAGES CXX)
-find_package(SwitchboardNative 0.1 REQUIRED CONFIG)
-add_executable(switchboard-consumer main.cpp)
-target_link_libraries(switchboard-consumer PRIVATE switchboard::native)
-set_target_properties(switchboard-consumer PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
+project(PersonalAutomationHubConsumer LANGUAGES CXX)
+find_package(PersonalAutomationHubNative 0.1 REQUIRED CONFIG)
+add_executable(personal-automation-hub-consumer main.cpp)
+target_link_libraries(personal-automation-hub-consumer PRIVATE personal_automation_hub::native)
+set_target_properties(personal-automation-hub-consumer PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
 EOF
     cat > "$source/main.cpp" << 'EOF'
-#include <switchboard/native.hpp>
-#include <switchboard/switchboard.h>
+#include <personal_automation_hub/native.hpp>
+#include <personal_automation_hub/personal_automation_hub.h>
 
 #include <cstdio>
 
 // Calls only version queries: no runtime is created, no state is written and nothing is contacted.
 int main()
 {
-    static_assert(switchboard::MAX_REQUEST_BYTES == SB_MAX_INPUT_BYTES);
+    static_assert(personal_automation_hub::MAX_REQUEST_BYTES == SB_MAX_INPUT_BYTES);
     if (sb_abi_version() != SB_ABI_VERSION)
     {
         std::fputs("ERROR: the installed library and header disagree on the ABI version\n", stderr);
         return 1;
     }
-    std::printf("switchboard-native ABI %u revision %u\n", sb_abi_version(), sb_abi_revision());
+    std::printf("personal-automation-hub-native ABI %u revision %u\n", sb_abi_version(), sb_abi_revision());
     return 0;
 }
 EOF
     cat > "$source/main.c" << 'EOF'
-#include <switchboard/switchboard.h>
+#include <personal_automation_hub/personal_automation_hub.h>
 
 #include <stdio.h>
 
@@ -251,7 +251,7 @@ int main(void)
         fputs("ERROR: the installed library and header disagree on the ABI version\n", stderr);
         return 1;
     }
-    printf("switchboard-native C ABI %u\n", (unsigned int)sb_abi_version());
+    printf("personal-automation-hub-native C ABI %u\n", (unsigned int)sb_abi_version());
     return 0;
 }
 EOF
@@ -267,34 +267,34 @@ package_stage() {
     rm -rf -- "$prefix" "$consumer"
     run cmake --install "$build_dir/native-release" --prefix "$prefix"
     local config
-    config="$(find "$prefix" -name SwitchboardNativeConfig.cmake -print -quit)"
+    config="$(find "$prefix" -name PersonalAutomationHubNativeConfig.cmake -print -quit)"
     if [[ -z "$config" ]]; then
-        echo "ERROR: the install has no SwitchboardNativeConfig.cmake" >&2
+        echo "ERROR: the install has no PersonalAutomationHubNativeConfig.cmake" >&2
         exit 1
     fi
-    stage "package: CMake consumer through find_package(SwitchboardNative)"
+    stage "package: CMake consumer through find_package(PersonalAutomationHubNative)"
     write_consumer "$consumer/src"
     run cmake -S "$consumer/src" -B "$consumer/cmake" -DCMAKE_PREFIX_PATH="$prefix"
     run cmake --build "$consumer/cmake"
-    run "$consumer/cmake/switchboard-consumer"
+    run "$consumer/cmake/personal-automation-hub-consumer"
     stage "package: pkg-config consumer of the C interface"
     if ! command -v pkg-config > /dev/null 2>&1 || ! command -v cc > /dev/null 2>&1; then
         echo "SKIP: pkg-config or cc is not installed"
         return
     fi
     local metadata
-    metadata="$(find "$prefix" -name switchboard-native.pc -print -quit)"
+    metadata="$(find "$prefix" -name personal-automation-hub-native.pc -print -quit)"
     if [[ -z "$metadata" ]]; then
-        echo "ERROR: the install has no switchboard-native.pc" >&2
+        echo "ERROR: the install has no personal-automation-hub-native.pc" >&2
         exit 1
     fi
     export PKG_CONFIG_PATH
     PKG_CONFIG_PATH="$(dirname -- "$metadata")"
     local -a cflags libs
-    read -r -a cflags <<< "$(pkg-config --cflags switchboard-native)"
-    read -r -a libs <<< "$(pkg-config --libs switchboard-native)"
+    read -r -a cflags <<< "$(pkg-config --cflags personal-automation-hub-native)"
+    read -r -a libs <<< "$(pkg-config --libs personal-automation-hub-native)"
     local libdir
-    libdir="$(pkg-config --variable=libdir switchboard-native)"
+    libdir="$(pkg-config --variable=libdir personal-automation-hub-native)"
     run cc -std=c99 -Wall -Wextra -Wpedantic -Werror ${cflags[@]+"${cflags[@]}"} "$consumer/src/main.c" \
         -o "$consumer/consumer-c" ${libs[@]+"${libs[@]}"} "-Wl,-rpath,$libdir"
     run "$consumer/consumer-c"

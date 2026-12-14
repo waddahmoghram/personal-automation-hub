@@ -6,9 +6,9 @@
 
 namespace
 {
-using namespace switchboard;
-using switchboard::test::expect;
-using switchboard::test::FakeHttp;
+using namespace personal_automation_hub;
+using personal_automation_hub::test::expect;
+using personal_automation_hub::test::FakeHttp;
 
 // Tests create only scoped synthetic workspace fixtures.
 constexpr std::int64_t base_time = 1700000000;
@@ -47,7 +47,7 @@ Json configuration(const Workspace &directory, const std::vector<std::string> &e
 {
     Json documents{{"collections", {{{"name", "notes"}, {"path", (directory.path / "notes").string()}}}}};
     documents.update(document_options);
-    return {{"switchboard", {{"connectors", enabled}, {"data_dir", directory.path.string()}}},
+    return {{"personal_automation_hub", {{"connectors", enabled}, {"data_dir", directory.path.string()}}},
             {"connectors", {{"documents", documents}, {"tasks", task_options}}},
             {"policy", {{"tools", Json::object()}}},
             {"mcp", {{"expose", {"*"}}}}};
@@ -509,7 +509,7 @@ void test_document_revocation_and_live_reads()
             fixture.call("documents_read", arguments);
         },
         "deleted files must not fall back to cached text");
-    fixture.config["switchboard"]["connectors"] = Json::array();
+    fixture.config["personal_automation_hub"]["connectors"] = Json::array();
     expect_error(
         [&]
         {
@@ -711,7 +711,7 @@ void test_reminder_cancellation_completion_and_batching()
     fixture.time += 60;
     fixture.poll();
     expect(fixture.event_count("tasks.reminder_due") == 3, "reopening a previously unqueued overdue schedule must queue it, but a cleared schedule must not");
-    fixture.config["switchboard"]["connectors"] = Json::array();
+    fixture.config["personal_automation_hub"]["connectors"] = Json::array();
     fixture.poll();
     expect_error(
         [&]

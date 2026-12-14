@@ -1,6 +1,6 @@
 # Security policy
 
-Switchboard is a personal prototype; read the status note in the [README](./README.md) before relying on any control described here.
+Personal Automation Hub is a personal prototype; read the status note in the [README](./README.md) before relying on any control described here.
 
 ## Reporting a vulnerability
 
@@ -34,8 +34,8 @@ There are no maintained releases: fixes land on `master` only, and nothing is ba
 - Assistants are untrusted callers.
   Every tool call goes through one dispatcher: argument validation, policy, audit, then execution.
   Read and draft tools normally run immediately, act tools normally ask for approval, and no payment or checkout tool is implemented.
-- The policy gate controls calls through Switchboard, not other programs running as your user.
-  By default everything runs under your account, so an assistant with shell or file access there can approve its own requests, remove the kill-switch file, read credentials, or bypass Switchboard entirely.
+- The policy gate controls calls through Personal Automation Hub, not other programs running as your user.
+  By default everything runs under your account, so an assistant with shell or file access there can approve its own requests, remove the kill-switch file, read credentials, or bypass Personal Automation Hub entirely.
 - The optional broker moves the configuration, credentials, database, and audit log to a dedicated service account and gives the assistant and the operator separate local sockets, so that approval separation rests on operating-system accounts.
   The administrator and the service account, with everything they run, and the operator account remain trusted.
 - Self-hosting removes the aggregator, not the model provider: a hosted assistant's provider can receive tool results, including mail and financial data.
@@ -65,5 +65,5 @@ Ways to defeat a control within that trust model, for example:
 - Data that allowed tools return reaching the assistant or its model provider, and personal data in audit records, approval arguments, or results: redaction covers credential keys, not content.
 - Rewriting the whole audit log, or removing its tail.
 - Resource exhaustion that the broker's one-operation-at-a-time design allows, such as a busy assistant delaying the operator until the running call's deadline.
-- Defects in providers, devices, the model provider, the operating system, the Python interpreter, or third-party libraries; report those upstream, unless Switchboard uses them unsafely.
+- Defects in providers, devices, the model provider, the operating system, the Python interpreter, or third-party libraries; report those upstream, unless Personal Automation Hub uses them unsafely.
 - Older commits, forks, and modified copies.

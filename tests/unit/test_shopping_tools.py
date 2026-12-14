@@ -6,14 +6,14 @@ from typing import Any
 
 import pytest
 
-from switchboard.app import App
-from switchboard.policy import Origin, Tier
-from switchboard.tools import CallOutcome
+from personal_automation_hub.app import App
+from personal_automation_hub.policy import Origin, Tier
+from personal_automation_hub.tools import CallOutcome
 from tests.conftest import AppFactory
 from tests.fakes import FakeHttp
 
 PRODUCT = "https://shop.example.com/products/trail-pack-38l"
-CONFIG = {"switchboard": {"connectors": ["shopping"]}}
+CONFIG = {"personal_automation_hub": {"connectors": ["shopping"]}}
 SHOPPING_TOOLS = {
     "shopping_orders": Tier.READ,
     "shopping_shipments": Tier.READ,
@@ -107,7 +107,7 @@ def test_watch_add_schema_rejects_bad_arguments(make_app: AppFactory, args: dict
 def test_allowed_domains_limit_new_watches(make_app: AppFactory) -> None:
     app = make_app(
         {
-            "switchboard": {"connectors": ["shopping"]},
+            "personal_automation_hub": {"connectors": ["shopping"]},
             "connectors": {"shopping": {"allowed_domains": ["example.org"]}},
         }
     )

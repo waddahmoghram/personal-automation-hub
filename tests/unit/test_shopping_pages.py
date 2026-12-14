@@ -5,7 +5,7 @@ from __future__ import annotations
 from decimal import Decimal
 from pathlib import Path
 
-from switchboard.connectors.shopping.pages import clean_text, extract_price
+from personal_automation_hub.connectors.shopping.pages import clean_text, extract_price
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "shopping"
 

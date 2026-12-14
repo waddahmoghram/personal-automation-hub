@@ -7,12 +7,12 @@ from typing import Any
 
 import pytest
 
-from switchboard.config import config_from_dict, load_config
-from switchboard.db import Database
-from switchboard.errors import ConfigError
+from personal_automation_hub.config import config_from_dict, load_config
+from personal_automation_hub.db import Database
+from personal_automation_hub.errors import ConfigError
 
 
-@pytest.mark.parametrize("section", ["switchboard", "connectors", "policy", "mcp"])
+@pytest.mark.parametrize("section", ["personal_automation_hub", "connectors", "policy", "mcp"])
 @pytest.mark.parametrize("value", ["not a table", [], False])
 def test_core_sections_must_be_tables(tmp_path: Path, section: str, value: Any) -> None:
     with pytest.raises(ConfigError, match="must be a table"):
@@ -39,8 +39,8 @@ def test_malformed_nested_connector_settings_are_not_silently_empty(tmp_path: Pa
 
 def test_invalid_file_configuration_reports_a_configuration_error(tmp_path: Path) -> None:
     path = tmp_path / "config.toml"
-    path.write_text('switchboard = "invalid"\n', encoding="utf-8")
-    with pytest.raises(ConfigError, match=r"\[switchboard\]"):
+    path.write_text('personal_automation_hub = "invalid"\n', encoding="utf-8")
+    with pytest.raises(ConfigError, match=r"\[personal_automation_hub\]"):
         load_config(path)
 
 
@@ -56,10 +56,10 @@ def test_database_permissions_are_tightened_before_connecting(tmp_path: Path) ->
 @pytest.mark.parametrize(
     ("section", "key"),
     [
-        ("switchboard", "event_retention_days"),
-        ("switchboard", "tool_timeout_seconds"),
-        ("switchboard", "job_timeout_seconds"),
-        ("switchboard", "job_workers"),
+        ("personal_automation_hub", "event_retention_days"),
+        ("personal_automation_hub", "tool_timeout_seconds"),
+        ("personal_automation_hub", "job_timeout_seconds"),
+        ("personal_automation_hub", "job_workers"),
         ("policy", "approval_ttl_minutes"),
         ("retention", "tool_calls_days"),
         ("retention", "approvals_days"),
@@ -74,9 +74,9 @@ def test_durations_cannot_silently_change_type(tmp_path: Path, section: str, key
 
 def test_bounded_settings_report_documented_defaults(tmp_path: Path) -> None:
     config = config_from_dict({}, tmp_path)
-    assert config.bounded("switchboard", "tool_timeout_seconds") == 120
-    assert config.bounded("switchboard", "job_timeout_seconds") == 300
-    assert config.bounded("switchboard", "job_workers") == 4
+    assert config.bounded("personal_automation_hub", "tool_timeout_seconds") == 120
+    assert config.bounded("personal_automation_hub", "job_timeout_seconds") == 300
+    assert config.bounded("personal_automation_hub", "job_workers") == 4
     assert config.bounded("retention", "actions_days") == 180
     assert config.retention_connector_days() == {}
     assert config.broker_settings() == {}
@@ -119,7 +119,7 @@ def test_audit_hash_only_names_ignore_letter_case(tmp_path: Path) -> None:
 
 def test_a_malformed_data_path_does_not_fall_back_to_another_database(tmp_path: Path) -> None:
     path = tmp_path / "config.toml"
-    path.write_text("[switchboard]\ndata_dir = 42\n", encoding="utf-8")
+    path.write_text("[personal_automation_hub]\ndata_dir = 42\n", encoding="utf-8")
     with pytest.raises(ConfigError, match="data_dir must be a path string"):
         load_config(path)
 
@@ -140,7 +140,7 @@ def test_database_symlinks_are_refused(tmp_path: Path) -> None:
         {"polciy": {"tools": {"mail_send": {"decision": "deny"}}}},
         {"mcp": {"expos": []}},
         {"policy": {"tool": {"mail_send": {"decision": "deny"}}}},
-        {"switchboard": {"event_retention_day": 14}},
+        {"personal_automation_hub": {"event_retention_day": 14}},
     ],
 )
 def test_misspelled_core_controls_cannot_fall_back_to_defaults(tmp_path: Path, data: dict[str, Any]) -> None:

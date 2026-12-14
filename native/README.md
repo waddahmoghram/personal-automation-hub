@@ -1,4 +1,4 @@
-# C++-first native Switchboard
+# C++-first native Personal Automation Hub
 
 This is a native C++20 engine, not a launcher for Python.
 C99 and Rust clients use the same engine through its versioned C application binary interface (ABI).
@@ -21,8 +21,8 @@ Rust safe wrapper -> C ABI -------+                     |
                                                        +--> private SQLite state and events
 ```
 
-The public [C++ interface](./include/switchboard/native.hpp) owns the runtime.
-The [C header](./include/switchboard/switchboard.h) uses opaque handles, explicit byte lengths and fixed-width status/origin values.
+The public [C++ interface](./include/personal_automation_hub/native.hpp) owns the runtime.
+The [C header](./include/personal_automation_hub/personal_automation_hub.h) uses opaque handles, explicit byte lengths and fixed-width status/origin values.
 ABI revision 2 adds typed call outcomes, the operator functions (approval review, journal, reconciliation, kill switch), backups, retention and cancellation; see [the binding contract](./docs/bindings.md).
 The [Rust library](./clients/rust/src/lib.rs) owns those handles and buffers safely; it neither imports Python nor implements another policy engine.
 
@@ -76,7 +76,7 @@ sudo apt install \
   nlohmann-json3-dev libssl-dev cargo
 cmake -S native -B build/native \
   -DCMAKE_BUILD_TYPE=Debug \
-  -DSWITCHBOARD_BUILD_TESTS=ON
+  -DPERSONAL_AUTOMATION_HUB_BUILD_TESTS=ON
 cmake --build build/native
 ctest --test-dir build/native --output-on-failure
 ```
@@ -112,12 +112,12 @@ Do not pass a Python configuration file or Python database to the native runtime
 Create a dedicated private state directory on your own machine first:
 
 ```bash
-mkdir -p "$HOME/.local/share/switchboard-native"
-chmod 700 "$HOME/.local/share/switchboard-native"
-build/native/switchboard-native --config native/config.example.json catalog
-build/native/switchboard-native --config native/config.example.json \
-  call switchboard_status '{}'
-build/native/switchboard-c native/config.example.json catalog
+mkdir -p "$HOME/.local/share/personal-automation-hub-native"
+chmod 700 "$HOME/.local/share/personal-automation-hub-native"
+build/native/personal-automation-hub-native --config native/config.example.json catalog
+build/native/personal-automation-hub-native --config native/config.example.json \
+  call personal_automation_hub_status '{}'
+build/native/personal-automation-hub-c native/config.example.json catalog
 ```
 
 Then enable one reviewed adapter using its example, keep only the exposure you intend, and test it on your own personal setup.
@@ -126,7 +126,7 @@ Do not copy account tokens or real notes merely because the tests use fakes.
 
 ## State and operational semantics
 
-The native default directory is separate: `~/.local/share/switchboard-native/`, with `native-state.sqlite3`.
+The native default directory is separate: `~/.local/share/personal-automation-hub-native/`, with `native-state.sqlite3`.
 This is not a migration or compatibility layer for the Python database/audit file.
 Do not point different versions at each other's state or assume approval identifiers/hashes are interchangeable.
 Native approvals use 32 hexadecimal characters.
@@ -143,8 +143,8 @@ Stop the process to stop background activity.
 The operator removes the file to release the switch.
 
 ```bash
-touch "$HOME/.local/share/switchboard-native/KILL_SWITCH"
-build/native/switchboard-native --config native/config.example.json run --once
+touch "$HOME/.local/share/personal-automation-hub-native/KILL_SWITCH"
+build/native/personal-automation-hub-native --config native/config.example.json run --once
 ```
 
 The runner is serial.

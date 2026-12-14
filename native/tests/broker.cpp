@@ -12,12 +12,12 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
-using namespace switchboard;
-using switchboard::broker::LineBuffer;
-using switchboard::broker::Role;
-using switchboard::test::Directory;
-using switchboard::test::expect;
-using switchboard::test::FakeHttp;
+using namespace personal_automation_hub;
+using personal_automation_hub::broker::LineBuffer;
+using personal_automation_hub::broker::Role;
+using personal_automation_hub::test::Directory;
+using personal_automation_hub::test::expect;
+using personal_automation_hub::test::FakeHttp;
 
 namespace
 {
@@ -45,8 +45,8 @@ Json reply(const std::optional<std::string> &line)
 BrokerOptions options()
 {
     BrokerOptions result;
-    result.client_socket = "/run/switchboard-native/client.sock";
-    result.operator_socket = "/run/switchboard-native/operator.sock";
+    result.client_socket = "/run/personal-automation-hub-native/client.sock";
+    result.operator_socket = "/run/personal-automation-hub-native/operator.sock";
     result.client_uids = {1001};
     result.operator_uids = {1000};
     return result;
@@ -142,12 +142,12 @@ void authorization()
     invalid(
         [](BrokerOptions &value)
         {
-            value.client_socket = "/run/switchboard-native/../client.sock";
+            value.client_socket = "/run/personal-automation-hub-native/../client.sock";
         });
     invalid(
         [](BrokerOptions &value)
         {
-            value.client_socket = "/run/switchboard-native/";
+            value.client_socket = "/run/personal-automation-hub-native/";
         });
     invalid(
         [](BrokerOptions &value)
@@ -193,7 +193,7 @@ void operator_separation()
 {
     Directory directory;
     int executions = 0;
-    Runtime runtime(switchboard::test::configuration(directory, {}), std::make_unique<FakeHttp>(), {},
+    Runtime runtime(personal_automation_hub::test::configuration(directory, {}), std::make_unique<FakeHttp>(), {},
                     [&executions](Context &, Registry &registry)
                     {
                         registry.add({"test_switch", "Synthetic act-tier tool for broker separation tests.", Tier::act, object_schema(Json::object()),
@@ -212,7 +212,7 @@ void operator_separation()
     };
     const auto kill_switch_state = [&runtime]
     {
-        return runtime.call("switchboard_status", Json::object(), Origin::human)["data"]["kill_switch"];
+        return runtime.call("personal_automation_hub_status", Json::object(), Origin::human)["data"]["kill_switch"];
     };
 
     const auto approve = Json{{"op", "approve"}, {"id", id}}.dump();
@@ -315,8 +315,8 @@ void operator_separation()
 void denied_status_is_an_error()
 {
     Directory directory;
-    auto configuration = switchboard::test::configuration(directory, {});
-    configuration["policy"]["tools"] = {{"switchboard_status", {{"decision", "deny"}}}};
+    auto configuration = personal_automation_hub::test::configuration(directory, {});
+    configuration["policy"]["tools"] = {{"personal_automation_hub_status", {{"decision", "deny"}}}};
     Runtime runtime(configuration, std::make_unique<FakeHttp>());
     const auto status = reply(broker::respond(runtime, Role::operator_, "{\"op\":\"status\"}"));
     expect(status["ok"] == false && status["error"]["code"] == "unavailable", "a denied engine status was reported as complete");

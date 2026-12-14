@@ -10,9 +10,9 @@ from pathlib import Path
 
 import pytest
 
-from switchboard import lifecycle
-from switchboard.app import App, build_app
-from switchboard.config import config_from_dict
+from personal_automation_hub import lifecycle
+from personal_automation_hub.app import App, build_app
+from personal_automation_hub.config import config_from_dict
 from tests.conftest import AppFactory
 
 pytestmark = pytest.mark.integration
@@ -63,7 +63,10 @@ def test_rotation_during_concurrent_appends_loses_no_record(make_app: AppFactory
 
 
 def test_backups_keep_what_retention_later_removes(make_app: AppFactory, tmp_path: Path) -> None:
-    settings = {"switchboard": {"connectors": ["tasks"]}, "retention": {"connectors": {"tasks": 30}}}
+    settings = {
+        "personal_automation_hub": {"connectors": ["tasks"]},
+        "retention": {"connectors": {"tasks": 30}},
+    }
     app = make_app(settings)
     with app.ctx.db.session() as conn:
         conn.execute(

@@ -1,10 +1,10 @@
 # Example only: merge deliberately into your own configuration, preserving other connectors.
 # Replace the private address and segment identifiers after inspecting your own WLED device.
-[switchboard]
+[personal_automation_hub]
 connectors = ["wled"]
 
 [mcp]
-expose = ["switchboard_status", "approvals_*", "actions_recent", "wled_*"]
+expose = ["personal_automation_hub_status", "approvals_*", "actions_recent", "wled_*"]
 
 [connectors.wled]
 timeout_seconds = 5

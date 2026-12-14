@@ -1,4 +1,4 @@
-#include "switchboard/native.hpp"
+#include "personal_automation_hub/native.hpp"
 
 #include <algorithm>
 #include <array>
@@ -12,7 +12,7 @@
 
 #include <arpa/inet.h>
 
-namespace switchboard
+namespace personal_automation_hub
 {
 namespace
 {
@@ -1081,4 +1081,4 @@ void register_monitoring(Context &context, Registry &registry)
     auto &job = context.jobs.back();
     job.next_run = std::max(job.next_run, checked_now(context) + service->interval());
 }
-}  // namespace switchboard
+}  // namespace personal_automation_hub

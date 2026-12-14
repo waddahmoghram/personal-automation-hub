@@ -1,4 +1,4 @@
-#include "switchboard/switchboard.h"
+#include "personal_automation_hub/personal_automation_hub.h"
 
 #include <stdint.h>
 #include <string.h>

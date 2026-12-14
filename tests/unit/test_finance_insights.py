@@ -7,7 +7,7 @@ from datetime import date
 
 import pytest
 
-from switchboard.connectors.finance.insights import (
+from personal_automation_hub.connectors.finance.insights import (
     CategoryTotal,
     Charge,
     add_months,

@@ -7,13 +7,13 @@ from decimal import Decimal
 
 import pytest
 
-from switchboard.app import App
-from switchboard.connectors.shopping import store
-from switchboard.connectors.shopping.fetch import get_vetted
-from switchboard.connectors.shopping.prices import is_price_drop, run_price_checks
-from switchboard.connectors.shopping.settings import Settings, parse_settings
-from switchboard.errors import HttpError
-from switchboard.httpclient import HttpResponse
+from personal_automation_hub.app import App
+from personal_automation_hub.connectors.shopping import store
+from personal_automation_hub.connectors.shopping.fetch import get_vetted
+from personal_automation_hub.connectors.shopping.prices import is_price_drop, run_price_checks
+from personal_automation_hub.connectors.shopping.settings import Settings, parse_settings
+from personal_automation_hub.errors import HttpError
+from personal_automation_hub.httpclient import HttpResponse
 from tests.conftest import AppFactory
 from tests.fakes import FakeHttp, RecordedRequest
 
@@ -21,7 +21,7 @@ NOW = datetime(2026, 11, 11, 12, 0, tzinfo=UTC)
 SETTINGS = Settings()
 ROBOTS = "https://shop.example.com/robots.txt"
 PRODUCT = "https://shop.example.com/products/trail-pack-38l"
-CONFIG = {"switchboard": {"connectors": ["shopping"]}}
+CONFIG = {"personal_automation_hub": {"connectors": ["shopping"]}}
 
 
 def product_page(price: str, currency: str = "USD") -> str:

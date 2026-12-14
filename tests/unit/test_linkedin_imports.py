@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pytest
 
-from switchboard.connectors._archive import ImportFormatError
-from switchboard.connectors.linkedin import imports
-from switchboard.connectors.linkedin.imports import parse_export
+from personal_automation_hub.connectors._archive import ImportFormatError
+from personal_automation_hub.connectors.linkedin import imports
+from personal_automation_hub.connectors.linkedin.imports import parse_export
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "linkedin"
 

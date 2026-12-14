@@ -9,8 +9,8 @@ from typing import Any
 
 import pytest
 
-from switchboard.app import App
-from switchboard.connectors.notify.service import make_notification
+from personal_automation_hub.app import App
+from personal_automation_hub.connectors.notify.service import make_notification
 from tests.fakes import FakeHttp, FakeMailService
 
 AppFactory = Callable[..., App]
@@ -22,7 +22,10 @@ TELEGRAM_OK = '{"ok":true,"result":{"message_id":7}}'
 
 
 def notify_config(channels: dict[str, Any]) -> dict[str, Any]:
-    return {"switchboard": {"connectors": ["notify"]}, "connectors": {"notify": {"channels": channels}}}
+    return {
+        "personal_automation_hub": {"connectors": ["notify"]},
+        "connectors": {"notify": {"channels": channels}},
+    }
 
 
 def ntfy_channel(**extra: Any) -> dict[str, Any]:

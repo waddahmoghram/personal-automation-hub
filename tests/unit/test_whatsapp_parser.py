@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from switchboard.connectors._archive import MAX_TEXT_CHARS, ImportFormatError
-from switchboard.connectors.whatsapp import parser
-from switchboard.connectors.whatsapp.parser import MAX_SENDER_CHARS, parse_chat
+from personal_automation_hub.connectors._archive import MAX_TEXT_CHARS, ImportFormatError
+from personal_automation_hub.connectors.whatsapp import parser
+from personal_automation_hub.connectors.whatsapp.parser import MAX_SENDER_CHARS, parse_chat
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "whatsapp"
 

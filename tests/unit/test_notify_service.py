@@ -11,13 +11,13 @@ from typing import Any
 
 import pytest
 
-from switchboard import execution
-from switchboard.app import App
-from switchboard.connectors import notify
-from switchboard.connectors.notify.service import make_notification
-from switchboard.errors import ConfigError, HttpError, UncertainOutcomeError
-from switchboard.httpclient import HttpResponse
-from switchboard.policy import Origin, Tier
+from personal_automation_hub import execution
+from personal_automation_hub.app import App
+from personal_automation_hub.connectors import notify
+from personal_automation_hub.connectors.notify.service import make_notification
+from personal_automation_hub.errors import ConfigError, HttpError, UncertainOutcomeError
+from personal_automation_hub.httpclient import HttpResponse
+from personal_automation_hub.policy import Origin, Tier
 from tests.fakes import FakeHttp, FakeMailService, RecordedRequest
 
 AppFactory = Callable[..., App]
@@ -33,7 +33,10 @@ INBOX = {"type": "email", "to": "owner@example.test"}
 
 
 def notify_config(channels: dict[str, Any]) -> dict[str, Any]:
-    return {"switchboard": {"connectors": ["notify"]}, "connectors": {"notify": {"channels": channels}}}
+    return {
+        "personal_automation_hub": {"connectors": ["notify"]},
+        "connectors": {"notify": {"channels": channels}},
+    }
 
 
 @pytest.fixture(autouse=True)
@@ -325,7 +328,7 @@ def test_a_topic_that_could_change_the_url_is_refused(
 
 
 def test_without_channels_the_tool_explains_what_is_missing(make_app: AppFactory) -> None:
-    app = make_app({"switchboard": {"connectors": ["notify"]}})
+    app = make_app({"personal_automation_hub": {"connectors": ["notify"]}})
 
     outcome = app.call("notify_self", {"title": "t", "message": "m"}, Origin.ASSISTANT)
 

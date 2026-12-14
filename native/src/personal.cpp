@@ -1,4 +1,4 @@
-#include "switchboard/native.hpp"
+#include "personal_automation_hub/native.hpp"
 
 #include <algorithm>
 #include <chrono>
@@ -11,7 +11,7 @@
 #include <utility>
 #include <vector>
 
-namespace switchboard
+namespace personal_automation_hub
 {
 namespace
 {
@@ -1153,4 +1153,4 @@ void register_personal(Context &context, Registry &registry)
                       }});
     }
 }
-}  // namespace switchboard
+}  // namespace personal_automation_hub

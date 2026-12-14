@@ -9,16 +9,16 @@ from urllib.request import parse_http_list, parse_keqv_list
 
 import pytest
 
-from switchboard.connectors.shelly.client import (
+from personal_automation_hub.connectors.shelly.client import (
     MAX_RESPONSE_BYTES,
     ShellyClient,
     ShellyError,
     parse_challenge,
 )
-from switchboard.connectors.shelly.settings import load_settings
-from switchboard.context import AppContext
-from switchboard.errors import SecretError, ToolError
-from switchboard.httpclient import HttpResponse
+from personal_automation_hub.connectors.shelly.settings import load_settings
+from personal_automation_hub.context import AppContext
+from personal_automation_hub.errors import SecretError, ToolError
+from personal_automation_hub.httpclient import HttpResponse
 from tests.conftest import AppFactory
 from tests.fakes import FakeHttp, RecordedRequest
 from tests.fixtures.shelly import (
@@ -34,9 +34,13 @@ from tests.fixtures.shelly import (
     status,
 )
 
+# SHA-256 of "admin:<DEVICE_ID>:<PASSWORD>" from the synthetic fixture, computed outside this project.
+# It is the first of the three hashes in Digest authentication (RFC 7616); the device chooses the algorithm.
+FIXTURE_HA1 = "45e58b843aec4e11c19aaf28f7c8c21b26a415d18665fa2ac6b153c464fc8d53"
+
 
 def client(make_app: AppFactory, *, password: bool = False, controls: bool = False) -> ShellyClient:
-    app = make_app({"switchboard": {"connectors": []}})
+    app = make_app({"personal_automation_hub": {"connectors": []}})
     settings = load_settings(config(password=password, controls=controls)["connectors"]["shelly"])
     return ShellyClient(app.ctx, settings.devices[0], settings.timeout_seconds)
 
@@ -85,9 +89,9 @@ def test_old_and_new_nonce_formats_use_http_sha256_digest_not_websocket_dummy_va
     assert fields["algorithm"] == "SHA-256"
     assert fields["qop"] == "auth"
     assert fields["nc"] == "00000001"
-    ha1 = hashlib.sha256(f"admin:{DEVICE_ID}:{PASSWORD}".encode()).hexdigest()
     ha2 = hashlib.sha256(b"POST:/rpc").hexdigest()
-    expected = hashlib.sha256(f"{ha1}:{nonce}:00000001:{fields['cnonce']}:auth:{ha2}".encode()).hexdigest()
+    proof = f"{FIXTURE_HA1}:{nonce}:00000001:{fields['cnonce']}:auth:{ha2}"
+    expected = hashlib.sha256(proof.encode()).hexdigest()
     assert fields["response"] == expected
     assert PASSWORD not in repr(fake_http.requests)
     assert all("auth" not in json.loads(request.body or b"{}") for request in fake_http.requests)

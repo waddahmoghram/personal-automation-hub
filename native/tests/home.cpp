@@ -12,12 +12,12 @@
 #include <utility>
 #include <vector>
 
-namespace switchboard::test
+namespace personal_automation_hub::test
 {
 namespace
 {
 // These fixtures never use accounts or real transports.
-constexpr const char *TOKEN_NAME = "SWITCHBOARD_NATIVE_HOME_TEST_TOKEN";
+constexpr const char *TOKEN_NAME = "PERSONAL_AUTOMATION_HUB_NATIVE_HOME_TEST_TOKEN";
 constexpr const char *BASE_URL = "https://ha.example";
 constexpr std::int64_t BASE_TIME = 1794433200LL;
 
@@ -118,7 +118,7 @@ Json home_settings()
 
 Json home_configuration(const HomeDirectory &directory, const Json &settings = home_settings(), const bool enabled = true)
 {
-    return {{"switchboard", {{"connectors", enabled ? Json::array({"home"}) : Json::array()}, {"data_dir", directory.path.string()}}},
+    return {{"personal_automation_hub", {{"connectors", enabled ? Json::array({"home"}) : Json::array()}, {"data_dir", directory.path.string()}}},
             {"connectors", {{"home", settings}}},
             {"policy", {{"tools", Json::object()}}},
             {"mcp", {{"expose", {"*"}}}}};
@@ -378,7 +378,7 @@ void test_disabled_and_offline_registration()
     expect(disabled.database.query("SELECT name FROM sqlite_master WHERE type = 'table' AND name GLOB 'native_home_*'").empty(),
            "a disabled adapter must not create home tables");
     auto settings = home_settings();
-    settings["token"] = "env:SWITCHBOARD_NATIVE_HOME_INTENTIONALLY_UNRESOLVED";
+    settings["token"] = "env:PERSONAL_AUTOMATION_HUB_NATIVE_HOME_INTENTIONALLY_UNRESOLVED";
     Fixture fixture(settings);
     expect(fixture.registry.tools().size() == 11, "expected exactly eleven native home tools");
     for (const auto &name : {"home_targets", "home_states", "home_capabilities", "home_sensor_summary", "home_poll_status", "home_poll"})
@@ -414,7 +414,7 @@ void test_disabled_and_offline_registration()
         "home_poll must refuse while polling is disabled");
     expect(fixture.http.fake.requests.empty() && fixture.count("native_home_poll_status") == 0,
            "a refused poll must not contact the provider or record health");
-    Fixture empty({{"base_url", BASE_URL}, {"token", "env:SWITCHBOARD_NATIVE_HOME_INTENTIONALLY_UNRESOLVED"}});
+    Fixture empty({{"base_url", BASE_URL}, {"token", "env:PERSONAL_AUTOMATION_HUB_NATIVE_HOME_INTENTIONALLY_UNRESOLVED"}});
     expect(empty.registry.tools().size() == 11, "empty allowlists must register valid, unusable action schemas");
     expect_home_error(
         [&]()
@@ -1527,8 +1527,8 @@ void test_runtime_credential_rotation_preserves_review_binding()
         expect(pending.at("status") == "pending", "rotation fixture must start with a pending action");
         id = pending.at("approval_id").get<std::string>();
     }
-    Environment rotated("SWITCHBOARD_NATIVE_HOME_ROTATED_TEST_TOKEN", "native-home-rotated-token");
-    configuration["connectors"]["home"]["token"] = "env:SWITCHBOARD_NATIVE_HOME_ROTATED_TEST_TOKEN";
+    Environment rotated("PERSONAL_AUTOMATION_HUB_NATIVE_HOME_ROTATED_TEST_TOKEN", "native-home-rotated-token");
+    configuration["connectors"]["home"]["token"] = "env:PERSONAL_AUTOMATION_HUB_NATIVE_HOME_ROTATED_TEST_TOKEN";
     auto http = std::make_unique<HomeHttp>();
     auto *fake = http.get();
     fake->fake.add("GET", std::string(BASE_URL) + "/api/states/fan.room", fan());
@@ -2267,11 +2267,11 @@ void test_runtime_unknown_submission_is_journaled_uncertain()
     expect(observed.at("action").at("state") == "succeeded", "an observed receipt without an unknown effect must be journaled as succeeded");
 }
 }  // namespace
-}  // namespace switchboard::test
+}  // namespace personal_automation_hub::test
 
 int main()
 {
-    using namespace switchboard::test;
+    using namespace personal_automation_hub::test;
     try
     {
         Environment token(TOKEN_NAME, "native-home-fake-token");

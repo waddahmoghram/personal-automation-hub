@@ -7,13 +7,13 @@
 #include <string>
 #include <vector>
 
-using namespace switchboard;
-using switchboard::test::Directory;
-using switchboard::test::expect;
-using switchboard::test::expect_error_code;
-using switchboard::test::FakeHttp;
-using switchboard::test::ManualClock;
-using switchboard::test::SyntheticProbe;
+using namespace personal_automation_hub;
+using personal_automation_hub::test::Directory;
+using personal_automation_hub::test::expect;
+using personal_automation_hub::test::expect_error_code;
+using personal_automation_hub::test::FakeHttp;
+using personal_automation_hub::test::ManualClock;
+using personal_automation_hub::test::SyntheticProbe;
 
 namespace
 {
@@ -312,7 +312,7 @@ void cancellation_and_deadlines()
     Directory directory;
     SyntheticProbe probe;
     auto configuration = test::configuration(directory, {});
-    configuration["switchboard"]["tool_timeout_seconds"] = 5;
+    configuration["personal_automation_hub"]["tool_timeout_seconds"] = 5;
     auto transport = std::make_unique<LimitsTransport>();
     auto *web = transport.get();
     Runtime runtime(configuration, std::move(transport), {}, test::synthetic_tools(probe));
@@ -382,7 +382,7 @@ void extension_tools_pass_the_gate()
     Directory directory;
     SyntheticProbe probe;
     auto configuration = test::configuration(directory, {});
-    configuration["mcp"]["expose"] = Json::array({"switchboard_status", "synthetic_read"});
+    configuration["mcp"]["expose"] = Json::array({"personal_automation_hub_status", "synthetic_read"});
     configuration["policy"]["tools"]["synthetic_act"] = {{"decision", "deny"}};
     Runtime runtime(configuration, std::make_unique<FakeHttp>(), {}, test::synthetic_tools(probe));
     expect(runtime.call("synthetic_write", synthetic("ok", "hidden"))["status"] == "invalid", "unexposed extension tools must stay hidden from assistants");
@@ -399,7 +399,7 @@ void extension_tools_pass_the_gate()
             Runtime shadowed(configuration, std::make_unique<FakeHttp>(), {},
                              [](Context &, Registry &registry)
                              {
-                                 registry.add({"switchboard_status", "Shadow.", Tier::read, object_schema(Json::object()),
+                                 registry.add({"personal_automation_hub_status", "Shadow.", Tier::read, object_schema(Json::object()),
                                                [](const Json &)
                                                {
                                                    return Json::object();

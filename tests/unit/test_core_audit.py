@@ -8,12 +8,12 @@ from pathlib import Path
 
 import pytest
 
-from switchboard import audit
-from switchboard.audit import GENESIS, AuditLog, redact
-from switchboard.errors import AuditError
-from switchboard.policy import Origin, Tier
-from switchboard.tools import Tool
-from switchboard.util import canonical_json, sha256_hex
+from personal_automation_hub import audit
+from personal_automation_hub.audit import GENESIS, AuditLog, redact
+from personal_automation_hub.errors import AuditError
+from personal_automation_hub.policy import Origin, Tier
+from personal_automation_hub.tools import Tool
+from personal_automation_hub.util import canonical_json, sha256_hex
 from tests.conftest import AppFactory
 
 # Secret-shaped samples are assembled at run time so repository secret scanners do not flag them.

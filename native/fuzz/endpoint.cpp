@@ -8,8 +8,8 @@
 #include <cstdint>
 #include <string>
 
-using switchboard::Error;
-using switchboard::fuzz::check;
+using personal_automation_hub::Error;
+using personal_automation_hub::fuzz::check;
 
 namespace
 {
@@ -17,7 +17,7 @@ bool accepted(const std::string &url, const bool allow_http)
 {
     try
     {
-        switchboard::validate_endpoint(url, allow_http);
+        personal_automation_hub::validate_endpoint(url, allow_http);
         return true;
     }
     catch (const Error &error)
@@ -35,7 +35,7 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t *data, const std::size_
         return 0;
     }
     const bool allow_http = (data[0] & 1U) != 0;
-    const auto url = switchboard::fuzz::text(data + 1, size - 1);
+    const auto url = personal_automation_hub::fuzz::text(data + 1, size - 1);
     if (!accepted(url, allow_http))
     {
         return 0;
@@ -47,7 +47,7 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t *data, const std::size_
         check(byte > 0x20 && byte != 0x7F, "accepted endpoint contains a space or control character");
     }
     check(url.find_first_of("?#@") == std::string::npos, "accepted endpoint carries a query, fragment or credentials");
-    const auto lower = switchboard::fuzz::lowercase(url);
+    const auto lower = personal_automation_hub::fuzz::lowercase(url);
     check(lower.rfind("https:", 0) == 0 || (allow_http && lower.rfind("http:", 0) == 0), "accepted endpoint scheme is not permitted");
     check(allow_http || accepted(url, true), "granting plain-HTTP consent rejected an accepted endpoint");
     return 0;

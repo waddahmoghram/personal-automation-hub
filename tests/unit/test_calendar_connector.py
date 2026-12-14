@@ -11,12 +11,12 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import pytest
 
-from switchboard import httpclient
-from switchboard.app import App
-from switchboard.connectors.calendar.service import CalendarService, parse_moment, webcal_to_https
-from switchboard.connectors.calendar.settings import load_settings
-from switchboard.errors import ConfigError, ToolError
-from switchboard.policy import Origin, Tier
+from personal_automation_hub import httpclient
+from personal_automation_hub.app import App
+from personal_automation_hub.connectors.calendar.service import CalendarService, parse_moment, webcal_to_https
+from personal_automation_hub.connectors.calendar.settings import load_settings
+from personal_automation_hub.errors import ConfigError, ToolError
+from personal_automation_hub.policy import Origin, Tier
 from tests.fakes import FakeHttp, FakeMailService
 
 try:
@@ -57,7 +57,7 @@ def _config(sources: dict[str, Any] | None = None, **extra: Any) -> dict[str, An
         "sources": sources or {},
         **extra,
     }
-    return {"switchboard": {"connectors": ["calendar"]}, "connectors": {"calendar": calendar}}
+    return {"personal_automation_hub": {"connectors": ["calendar"]}, "connectors": {"calendar": calendar}}
 
 
 def _file_source(path: Path) -> dict[str, Any]:
@@ -301,7 +301,7 @@ def test_propose_without_a_mail_connector_writes_a_private_ics_file(
 
 
 def test_invitations_need_owner_email(make_app: AppFactory) -> None:
-    app = make_app({"switchboard": {"connectors": ["calendar"]}})
+    app = make_app({"personal_automation_hub": {"connectors": ["calendar"]}})
     outcome = app.call(
         "calendar_propose_event",
         {"summary": "Coffee", "start": "2026-11-20", "end": "2026-11-20"},

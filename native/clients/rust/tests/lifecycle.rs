@@ -2,7 +2,7 @@ use std::fs;
 use std::os::unix::fs::PermissionsExt;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use switchboard_native::{Origin, Runtime};
+use personal_automation_hub_native::{Origin, Runtime};
 
 struct Directory(std::path::PathBuf);
 
@@ -13,7 +13,7 @@ impl Directory {
             .unwrap()
             .as_nanos();
         let path = std::env::temp_dir().join(format!(
-            "switchboard-rust-test-{}-{token}",
+            "personal-automation-hub-rust-test-{}-{token}",
             std::process::id()
         ));
         fs::create_dir(&path).unwrap();
@@ -39,7 +39,7 @@ fn configuration(directory: &Directory) -> String {
         .replace('\r', "\\r")
         .replace('\t', "\\t");
     format!(
-        r#"{{"switchboard":{{"connectors":[],"data_dir":"{quoted}"}},"mcp":{{"expose":["*"]}}}}"#
+        r#"{{"personal_automation_hub":{{"connectors":[],"data_dir":"{quoted}"}},"mcp":{{"expose":["*"]}}}}"#
     )
 }
 
@@ -47,10 +47,10 @@ fn configuration(directory: &Directory) -> String {
 fn runtime_owns_buffers_and_needs_no_python_for_core_calls() {
     let directory = Directory::new();
     let runtime = Runtime::new(&configuration(&directory)).unwrap();
-    assert!(runtime.catalog().unwrap().contains("switchboard_status"));
+    assert!(runtime.catalog().unwrap().contains("personal_automation_hub_status"));
     let report = runtime
         .call(
-            r#"{"tool":"switchboard_status","arguments":{}}"#,
+            r#"{"tool":"personal_automation_hub_status","arguments":{}}"#,
             Origin::Assistant,
         )
         .unwrap();

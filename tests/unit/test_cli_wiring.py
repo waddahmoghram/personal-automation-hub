@@ -1,4 +1,5 @@
-"""``switchboard.cli`` wiring: lifecycle and broker commands, and ``serve-mcp`` with and without a broker.
+"""``personal_automation_hub.cli`` wiring: lifecycle and broker commands,
+and ``serve-mcp`` with and without a broker.
 
 Operator commands and the broker shim must never build the application or read the configuration.
 """
@@ -10,7 +11,7 @@ from typing import Any
 
 import pytest
 
-from switchboard import cli, cli_broker, cli_data, mcp_server
+from personal_automation_hub import cli, cli_broker, cli_data, mcp_server
 
 
 def test_the_main_parser_registers_lifecycle_broker_and_operator_commands() -> None:
@@ -29,11 +30,11 @@ def test_the_main_parser_registers_lifecycle_broker_and_operator_commands() -> N
 def test_serve_mcp_never_needs_the_application_handler() -> None:
     parser = cli.build_parser()
     direct = parser.parse_args(["serve-mcp"])
-    relayed = parser.parse_args(["serve-mcp", "--broker", "/run/switchboard/client.sock"])
+    relayed = parser.parse_args(["serve-mcp", "--broker", "/run/personal-automation-hub/client.sock"])
     assert direct.handler is cli.cmd_serve_mcp
     assert direct.broker is None
     assert relayed.handler is cli.cmd_serve_mcp
-    assert relayed.broker == Path("/run/switchboard/client.sock")
+    assert relayed.broker == Path("/run/personal-automation-hub/client.sock")
     assert not hasattr(direct, "app_handler")
     assert not hasattr(relayed, "app_handler")
 
@@ -56,8 +57,8 @@ def test_serve_mcp_with_a_broker_relays_without_loading_configuration(
 
     monkeypatch.setattr(cli_broker, "serve_mcp_via_broker", relay)
 
-    assert cli.main(["serve-mcp", "--broker", "/run/switchboard/client.sock"]) == 0
-    assert relayed == [Path("/run/switchboard/client.sock")]
+    assert cli.main(["serve-mcp", "--broker", "/run/personal-automation-hub/client.sock"]) == 0
+    assert relayed == [Path("/run/personal-automation-hub/client.sock")]
 
 
 def test_operator_commands_skip_connector_discovery(monkeypatch: pytest.MonkeyPatch) -> None:

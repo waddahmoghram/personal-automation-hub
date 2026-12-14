@@ -9,9 +9,9 @@
 #include <string_view>
 #include <vector>
 
-using namespace switchboard;
-using switchboard::test::expect;
-using switchboard::test::expect_error_code;
+using namespace personal_automation_hub;
+using personal_automation_hub::test::expect;
+using personal_automation_hub::test::expect_error_code;
 
 // The shared redaction rules are demonstrated by contracts/cases/audit-redaction.json; these cases cover what the
 // fixtures cannot: running time on adversarial input and the native nesting limit.

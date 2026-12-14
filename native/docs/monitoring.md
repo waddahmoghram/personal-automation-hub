@@ -16,7 +16,7 @@ native configuration. It is JavaScript Object Notation (JSON), not Python's conf
 Retain any other enabled connectors. All example addresses and paths are placeholders; the
 example is not evidence that any service or backup exists.
 
-Enable `"monitoring"` in `switchboard.connectors`. Settings live exclusively under
+Enable `"monitoring"` in `personal_automation_hub.connectors`. Settings live exclusively under
 `connectors.monitoring`; disabled registration creates no monitoring table, tool, or job.
 Registration validates all settings before creating its native table and registering its tools.
 Registration and cached status do not resolve credentials, read reports, inspect target paths,
@@ -142,10 +142,10 @@ must reject it as future-dated. Never install sample data as evidence of a real 
 
 #### Producer setup and trust boundary
 
-1. Supply your own producer integration with backup software you already operate. Switchboard
+1. Supply your own producer integration with backup software you already operate. Personal Automation Hub
    neither supplies nor launches that producer.
 2. Before monitoring, create a dedicated absolute report directory owned by the same unprivileged
-   account as Switchboard, with mode `700`. Publish an owned regular report with mode `600`.
+   account as Personal Automation Hub, with mode `700`. Publish an owned regular report with mode `600`.
 3. Capture the real start, completion time, exact configured check identity, and actual outcome of
    one completed attempt. Publish failed attempts too. In-progress attempts do not satisfy this schema.
 4. Write a new complete private staging file in the same directory, close it, and atomically rename

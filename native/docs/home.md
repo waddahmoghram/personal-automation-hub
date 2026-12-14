@@ -17,7 +17,7 @@ Keep physical interlocks and manual control independent.
 
 ## Tools and tiers
 
-Entry point: `switchboard::register_home(Context&, Registry&)` in [`home.cpp`](../src/home.cpp).
+Entry point: `personal_automation_hub::register_home(Context&, Registry&)` in [`home.cpp`](../src/home.cpp).
 It returns immediately unless `Context.enabled("home")`.
 Enabled registration validates settings, creates the two home tables when they are missing (`CREATE TABLE IF NOT EXISTS`, in one transaction, even when polling is disabled), and registers exactly eleven tools.
 It never resolves a secret, makes a provider request, records a snapshot or emits an event.

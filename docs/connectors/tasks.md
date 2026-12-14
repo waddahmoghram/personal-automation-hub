@@ -1,6 +1,6 @@
 # Local tasks and reminders
 
-This connector keeps personal tasks in Switchboard's private database.
+This connector keeps personal tasks in Personal Automation Hub's private database.
 It needs no external task provider or subscription.
 Reminders are one-shot events for the existing rule runner, **not an automatic email, phone notification, or proof that a task was performed**.
 
@@ -37,11 +37,11 @@ If you restrict assistant exposure, deliberately add the task tools you want to 
 These are unexecuted examples; substitute the actual identifier and revision from each result:
 
 ```bash
-uv run switchboard call tasks_add \
+uv run personal-automation-hub call tasks_add \
   --args '{"title":"Review the example notebook","list_name":"personal","due_at":"2026-11-12T10:00:00-08:00","remind_at":"2026-11-12T09:30:00-08:00"}'
-uv run switchboard call tasks_list
-uv run switchboard call tasks_read --args '{"id":1}'
-uv run switchboard call tasks_update --args '{"id":1,"revision":1,"status":"completed"}'
+uv run personal-automation-hub call tasks_list
+uv run personal-automation-hub call tasks_read --args '{"id":1}'
+uv run personal-automation-hub call tasks_update --args '{"id":1,"revision":1,"status":"completed"}'
 ```
 
 Due and reminder date-times must include an explicit numeric timezone offset or `Z`.
@@ -52,11 +52,11 @@ There are no recurring schedules, natural-language date parsing, or calendar/tas
 
 Local creation and edits are draft-tier operations.
 Assistant or rule requests to delete a task ask for approval by default.
-As elsewhere in Switchboard, an explicit human-origin command-line action acts as the operator's approval; [that is not a same-user sandbox](../DEPLOYMENT.md#the-operating-boundary).
+As elsewhere in Personal Automation Hub, an explicit human-origin command-line action acts as the operator's approval; [that is not a same-user sandbox](../DEPLOYMENT.md#the-operating-boundary).
 
 ## Reminders and notifications
 
-`switchboard run` checks reminders every 60 seconds by default; the interval must be 30–3,600 seconds.
+`personal-automation-hub run` checks reminders every 60 seconds by default; the interval must be 30–3,600 seconds.
 At most `max_reminders_per_tick` due reminders are queued per check (1–500, default 100).
 A stopped or failed runner cannot deliver on time.
 Other slow jobs can also delay a check; the interval is not a maximum delivery delay.

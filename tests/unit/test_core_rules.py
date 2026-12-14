@@ -6,11 +6,11 @@ from typing import Any
 
 import pytest
 
-from switchboard.errors import ConfigError
-from switchboard.events import Event
-from switchboard.policy import Tier
-from switchboard.rules import Rule, condition_holds, load_rules, lookup, matches, render
-from switchboard.tools import Tool
+from personal_automation_hub.errors import ConfigError
+from personal_automation_hub.events import Event
+from personal_automation_hub.policy import Tier
+from personal_automation_hub.rules import Rule, condition_holds, load_rules, lookup, matches, render
+from personal_automation_hub.tools import Tool
 from tests.conftest import AppFactory
 
 EVENT = Event(
