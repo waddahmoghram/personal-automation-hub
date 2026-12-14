@@ -10,7 +10,8 @@ recorded elsewhere to detect that.
 
 Retention never deletes open journal entries (``in_flight`` or ``uncertain``), pending or executing approvals,
 running budget reservations, or unprocessed events. Connector data is purged only for enabled connectors that
-have an explicit ``[retention.connectors]`` entry and provide ``personal_automation_hub.connectors.<name>.retention``
+have an explicit ``[retention.connectors]`` entry and provide
+``personal_automation_hub.connectors.<name>.retention``
 with ``purge(ctx, *, older_than, dry_run) -> dict[str, int]``. That module may also name the connector's own
 tables in ``EXPORT_TABLES`` for ``data export``.
 """
@@ -230,7 +231,8 @@ def _locked_audit(path: Path, *, exclusive: bool) -> Iterator[int | None]:
 
 @contextmanager
 def hold_runner_lock(data_dir: Path) -> Iterator[bool]:
-    """Hold ``runner.lock``, the lock ``personal-automation-hub run`` takes; yields False while another process has it."""
+    """Hold ``runner.lock``, the lock ``personal-automation-hub run`` takes;
+    yields False while another process has it."""
     fd = os.open(data_dir / RUNNER_LOCK, os.O_RDWR | os.O_CREAT | _NOFOLLOW | _CLOEXEC, 0o600)
     try:
         try:
@@ -263,7 +265,8 @@ def purge_transaction(conn: sqlite3.Connection, *, dry_run: bool) -> Iterator[sq
 
 
 def known_schema_versions() -> dict[str, int]:
-    """The newest schema version this Personal Automation Hub understands for the core and each known connector."""
+    """The newest schema version this Personal Automation Hub understands
+    for the core and each known connector."""
     versions = {"core": max(version for version, _statements in CORE_MIGRATIONS)}
     for name, module_path in KNOWN_CONNECTORS.items():
         migrations = getattr(importlib.import_module(module_path), "MIGRATIONS", None) or []
@@ -519,7 +522,9 @@ def _check_database_copy(path: Path, recorded: Any, problems: list[str]) -> dict
             )
         elif version > newest:
             problems.append(
-                f"{component} schema version {version} is newer than this Personal Automation Hub understands ({newest})"
+                f"{component} schema version {version} is newer than this "
+                f"Personal Automation Hub understands "
+                f"({newest})"
             )
     return schema
 
@@ -1191,7 +1196,8 @@ def verify_audit_chain(audit_path: Path, archive_dir: Path) -> AuditChainReport:
 
 @dataclass(frozen=True)
 class AuditAnchor:
-    """A record's position in the linked chain and its hash, to keep where Personal Automation Hub cannot write.
+    """A record's position in the linked chain and its hash,
+    to keep where Personal Automation Hub cannot write.
 
     Positions count from the first record of the oldest linked archive, rotation records included, so an
     anchor names the same record after later rotations.

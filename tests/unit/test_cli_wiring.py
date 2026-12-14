@@ -1,4 +1,5 @@
-"""``personal_automation_hub.cli`` wiring: lifecycle and broker commands, and ``serve-mcp`` with and without a broker.
+"""``personal_automation_hub.cli`` wiring: lifecycle and broker commands,
+and ``serve-mcp`` with and without a broker.
 
 Operator commands and the broker shim must never build the application or read the configuration.
 """

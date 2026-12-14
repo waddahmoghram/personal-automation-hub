@@ -1,4 +1,5 @@
-"""The operator's ``personal-automation-hub actions`` commands against a temporary configuration (in process)."""
+"""The operator's ``personal-automation-hub actions`` commands
+against a temporary configuration (in process)."""
 
 from __future__ import annotations
 

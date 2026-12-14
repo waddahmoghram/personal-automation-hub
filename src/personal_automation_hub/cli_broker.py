@@ -307,7 +307,8 @@ def cmd_operator_actions_resolve(args: argparse.Namespace) -> int:
         print(json.dumps(action.get("args"), indent=2, ensure_ascii=True, sort_keys=True))
         finding = "DID happen" if args.applied else "did NOT happen"
         print(
-            f"You are recording that this effect {finding}. Personal Automation Hub will not repeat, undo, or check it."
+            f"You are recording that this effect {finding}. "
+            "Personal Automation Hub will not repeat, undo, or check it."
         )
         if not _confirmed("Record exactly this? [y/N] ", args):
             return 1

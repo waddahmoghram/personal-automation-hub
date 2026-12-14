@@ -13,7 +13,8 @@ from dataclasses import dataclass
 class ProviderPreset:
     """Default servers and the sign-in methods a provider accepts.
 
-    ``oauth`` names the sign-in flow that ``personal-automation-hub mail oauth-login`` runs: ``"google"`` (installed
+    ``oauth`` names the sign-in flow that ``personal-automation-hub mail oauth-login`` runs:
+    ``"google"`` (installed
     app with a loopback redirect) or ``"microsoft"`` (device authorization grant).
     """
 

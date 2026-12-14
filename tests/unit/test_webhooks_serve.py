@@ -1,4 +1,5 @@
-"""``personal-automation-hub webhooks serve`` and the webhooks doctor, with the HTTP server replaced by a recorder.
+"""``personal-automation-hub webhooks serve`` and the webhooks doctor,
+with the HTTP server replaced by a recorder.
 
 No socket is opened here; ``tests/integration/test_webhooks_serve_command.py`` runs the command with the
 real server on an ephemeral loopback port.

@@ -1,6 +1,7 @@
 """Read ``[connectors.mail]`` into typed settings without touching the network.
 
-Parsing never raises: a broken account is listed by ``personal-automation-hub doctor`` and refused by the tools,
+Parsing never raises: a broken account is listed by ``personal-automation-hub doctor``
+and refused by the tools,
 while the other accounts keep working. Secret *references* are checked for shape only; doctor resolves
 them, and the tools resolve them lazily when they connect. Problems name keys, never values, so a
 password pasted into the wrong place is not echoed back.

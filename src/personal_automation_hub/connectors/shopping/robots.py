@@ -4,10 +4,10 @@ robots.txt follows RFC 9309. Rules are evaluated here rather than by :mod:`urlli
 answers differ between Python versions (before 3.14 it used the first matching rule and read ``*`` and
 ``$`` literally):
 
-* 2xx: obey the groups for Personal Automation Hub's product token (``personal-automation-hub``, compared without regard to
-  case), else the ``*`` groups. Of the rules matching the path and query, the longest wins and ``Allow``
-  wins a tie; ``*`` matches any run of characters and a final ``$`` anchors the end. ``/robots.txt`` itself
-  is always allowed.
+* 2xx: obey the groups for Personal Automation Hub's product token (``personal-automation-hub``, compared
+  without regard to case), else the ``*`` groups. Of the rules matching the path and query, the longest wins
+  and ``Allow`` wins a tie; ``*`` matches any run of characters and a final ``$`` anchors the end.
+  ``/robots.txt`` itself is always allowed.
 * 401 or 403: treated as "disallow everything" (as the standard library's own ``read()`` does).
 * Other 4xx: "unavailable", which RFC 9309 says allows access.
 * 429 and 503: a rate limit; nothing is fetched and Retry-After is honored.
@@ -88,7 +88,8 @@ class RobotsPolicy:
 
 
 def product_token(user_agent: str) -> str:
-    """``personal-automation-hub/0.1 (...)`` and ``Personal-Automation-Hub`` both give ``personal-automation-hub``; ``*`` stays ``*``."""
+    """``personal-automation-hub/0.1 (...)`` and ``Personal-Automation-Hub`` both give
+    ``personal-automation-hub``; ``*`` stays ``*``."""
     if user_agent.strip().startswith("*"):
         return "*"
     match = _TOKEN.match(user_agent.strip())

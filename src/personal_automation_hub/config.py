@@ -1,8 +1,8 @@
 """Configuration loading.
 
-The configuration is a TOML file (``~/.config/personal-automation-hub/config.toml`` by default, or the path in
-``PERSONAL_AUTOMATION_HUB_CONFIG``). It never contains secrets directly: credentials are *references* resolved at
-use time by :mod:`personal_automation_hub.secrets`.
+The configuration is a TOML file (``~/.config/personal-automation-hub/config.toml`` by default, or the path
+in ``PERSONAL_AUTOMATION_HUB_CONFIG``). It never contains secrets directly: credentials are *references*
+resolved at use time by :mod:`personal_automation_hub.secrets`.
 """
 
 from __future__ import annotations

@@ -14,7 +14,8 @@ usually phone numbers, order numbers, or references:
 
 Check digits are not validated. This project could not verify the carriers' algorithms from an
 authoritative public source, so a pattern plus context is the whole test. Tracking-page URLs follow
-patterns observed on 2026-11-11 and may change; they are links for a person to open, and Personal Automation Hub
+patterns observed on 2026-11-11 and may change; they are links for a person to open,
+and Personal Automation Hub
 never fetches them.
 """
 

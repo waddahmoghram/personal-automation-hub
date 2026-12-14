@@ -1,10 +1,10 @@
 """Execution deadlines and connector lanes shared by tool executions and polling jobs.
 
-A *deadline* is a context variable installed around every tool execution (``tool_timeout_seconds``) and every
-polling-job run (``job_timeout_seconds``). :class:`personal_automation_hub.httpclient.HttpClient` reads it: web requests
-made inside the call get at most the remaining time and fail once it has passed. Nothing here interrupts
-other code. Python threads cannot be killed, so a handler stuck outside the web client keeps running past
-its deadline; the action journal then treats an unfinished attempt as interrupted.
+A *deadline* is a context variable installed around every tool execution (``tool_timeout_seconds``) and
+every polling-job run (``job_timeout_seconds``). :class:`personal_automation_hub.httpclient.HttpClient`
+reads it: web requests made inside the call get at most the remaining time and fail once it has passed.
+Nothing here interrupts other code. Python threads cannot be killed, so a handler stuck outside the web
+client keeps running past its deadline; the action journal then treats an unfinished attempt as interrupted.
 
 A *lane* serializes one connector's code inside a process. In the runner, a polling job holds its lane
 (by default the job name's prefix before the first dot, which is the connector name) and a tool execution

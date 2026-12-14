@@ -113,7 +113,8 @@ def build_tools(ctx: AppContext, settings: Settings) -> list[Tool]:
             "url": url,
             "target_price": price_text(target),
             "currency": currency,
-            "message": "Saved. Personal Automation Hub never buys anything; a price at or below the target raises "
+            "message": "Saved. Personal Automation Hub never buys anything; "
+            "a price at or below the target raises "
             "a shopping.price_drop event with this link so the user can decide and buy.",
         }
 

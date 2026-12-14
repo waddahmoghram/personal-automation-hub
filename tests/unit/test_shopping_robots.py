@@ -224,7 +224,8 @@ def test_robots_redirect_to_an_internal_address_is_not_followed(
         ("User-agent: Personal-Automation-Hub/2.0\nDisallow: /\n\nUser-agent: *\nAllow: /\n", "/x", False),
         ("User-agent: personal-automation-hub\nUser-agent: other\nDisallow: /cart\n", "/cart", False),
         (
-            "User-agent: personal-automation-hub\nDisallow: /a\n\nUser-agent: personal-automation-hub\nDisallow: /b\n",
+            "User-agent: personal-automation-hub\nDisallow: /a\n\nUser-agent: "
+            "personal-automation-hub\nDisallow: /b\n",
             "/b",
             False,
         ),

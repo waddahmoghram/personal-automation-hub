@@ -1,4 +1,5 @@
-"""Command modules for the data lifecycle: parsers and handlers, dispatched the way ``personal_automation_hub.cli.main``
+"""Command modules for the data lifecycle: parsers and handlers,
+dispatched the way ``personal_automation_hub.cli.main``
 dispatches them.
 """
 

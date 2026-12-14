@@ -1,4 +1,5 @@
-"""``personal-automation-hub mail oauth-login`` for Gmail, with Google's redirect to a real listener on 127.0.0.1.
+"""``personal-automation-hub mail oauth-login`` for Gmail,
+with Google's redirect to a real listener on 127.0.0.1.
 
 The "browser" is a thread that follows the redirect the way Google would after the owner signs in or
 cancels; the token endpoint is the shared FakeHttp, so nothing leaves the machine.
@@ -65,7 +66,8 @@ class Browser:
 def login(
     tmp_path: Path, data_dir: Path, fake_http: FakeHttp, monkeypatch: pytest.MonkeyPatch
 ) -> Callable[[Browser], int]:
-    """``personal-automation-hub --config <file> mail oauth-login personal`` with ``browser`` as the web browser."""
+    """``personal-automation-hub --config <file> mail oauth-login personal``
+    with ``browser`` as the web browser."""
     monkeypatch.setenv(SECRET_ENV, "google-client-secret")
     monkeypatch.setattr(cli, "_app", lambda args: build_app(load_config(args.config), http=fake_http))
     # A redirect that never arrives then fails within 30 seconds instead of the command's 5 minutes.

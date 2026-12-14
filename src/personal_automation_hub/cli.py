@@ -263,7 +263,8 @@ def cmd_doctor(args: argparse.Namespace, app: App) -> int:
     print(f"actions: {counts['uncertain']} uncertain, {counts['in_flight']} in flight")
     if counts["uncertain"]:
         print(
-            "  review: 'personal-automation-hub actions list --state uncertain', then 'personal-automation-hub actions resolve'"
+            "  review: 'personal-automation-hub actions list --state uncertain', then "
+            "'personal-automation-hub actions resolve'"
         )
     for problem in problems:
         print(f"problem: {problem}")
@@ -386,7 +387,8 @@ def cmd_actions_resolve(args: argparse.Namespace, app: App) -> int:
     print(json.dumps(record.args, indent=2, ensure_ascii=True))
     finding = "DID happen" if applied else "did NOT happen"
     print(
-        f"You are recording that this effect {finding}. Personal Automation Hub will not repeat, undo, or check it."
+        f"You are recording that this effect {finding}. "
+        "Personal Automation Hub will not repeat, undo, or check it."
     )
     if not args.yes:
         if not sys.stdin.isatty():

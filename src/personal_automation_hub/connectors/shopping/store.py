@@ -1,7 +1,8 @@
 """SQLite storage for orders, shipments, price watches, and price history.
 
 Every statement is static and parameterized. Timestamps are UTC ISO 8601 strings from
-:func:`personal_automation_hub.util.iso`, so they sort and compare as text. Prices are stored as canonical text
+:func:`personal_automation_hub.util.iso`, so they sort and compare as text.
+Prices are stored as canonical text
 (see :func:`~personal_automation_hub.connectors.shopping.money.price_text`) and read back as Decimal.
 """
 

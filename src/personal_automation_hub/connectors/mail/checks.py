@@ -1,4 +1,5 @@
-"""``personal-automation-hub doctor`` checks for the mail connector. Nothing here connects to a mail server."""
+"""``personal-automation-hub doctor`` checks for the mail connector.
+Nothing here connects to a mail server."""
 
 from __future__ import annotations
 
@@ -49,6 +50,7 @@ def _token_problems(account: Account, store: TokenStore) -> list[str]:
         return [f"not signed in yet; run 'personal-automation-hub mail oauth-login {account.name}'"]
     if not tokens.refresh_token:
         return [
-            f"the stored token has no refresh token; run 'personal-automation-hub mail oauth-login {account.name}'"
+            f"the stored token has no refresh token; run "
+            f"'personal-automation-hub mail oauth-login {account.name}'"
         ]
     return []

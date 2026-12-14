@@ -1,7 +1,8 @@
 """Read and check the ``[connectors.shopping]`` table.
 
 Parsing never raises. A broken value falls back to a safe default and is reported as a problem, so
-``personal-automation-hub doctor`` still starts and can say what to fix. A merchant rule with a regex that does
+``personal-automation-hub doctor`` still starts and can say what to fix.
+A merchant rule with a regex that does
 not compile is skipped entirely rather than half applied.
 """
 

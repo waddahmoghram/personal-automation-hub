@@ -3,7 +3,8 @@
 Verified deliveries are stored as ``webhook.received`` events. Processed deliveries older than the cutoff
 are deleted, or emptied to ``{}`` when they carry a deduplication key, which stays so a re-delivered
 notification is still recognized as a duplicate. Unprocessed deliveries are kept for the runner. Replay-cache
-entries that expired before the cutoff are removed too. The core ``[personal_automation_hub] event_retention_days``
+entries that expired before the cutoff are removed too.
+The core ``[personal_automation_hub] event_retention_days``
 still applies; this hook lets webhook bodies go sooner. Bodies are not exported here: ``data export``
 already includes every event.
 """

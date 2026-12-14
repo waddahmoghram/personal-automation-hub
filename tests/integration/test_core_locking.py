@@ -1,4 +1,5 @@
-"""Without ``fcntl``, Personal Automation Hub refuses to load instead of writing the audit log without a lock."""
+"""Without ``fcntl``, Personal Automation Hub refuses to load
+instead of writing the audit log without a lock."""
 
 from __future__ import annotations
 

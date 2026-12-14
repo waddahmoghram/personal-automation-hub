@@ -1,4 +1,5 @@
-"""``personal-automation-hub mail oauth-login`` and ``personal-automation-hub mail check`` as the owner runs them.
+"""``personal-automation-hub mail oauth-login`` and
+``personal-automation-hub mail check`` as the owner runs them.
 
 The sign-in server, the browser, the clock, and the IMAP server are fakes, so nothing leaves the machine
 and the device flow's waits take no time. The sign-in commands read no keyboard input: the device flow
@@ -100,7 +101,8 @@ def clock(monkeypatch: pytest.MonkeyPatch) -> FakeTime:
 
 @pytest.fixture
 def main(tmp_path: Path, data_dir: Path, fake_http: FakeHttp, monkeypatch: pytest.MonkeyPatch) -> Main:
-    """``personal-automation-hub --config <file> mail <argv>`` with ``account`` as ``personal`` and no real network."""
+    """``personal-automation-hub --config <file> mail <argv>``
+    with ``account`` as ``personal`` and no real network."""
     monkeypatch.setattr(cli, "_app", lambda args: build_app(load_config(args.config), http=fake_http))
 
     def invoke(account: dict[str, Any], *argv: str) -> int:
@@ -413,7 +415,8 @@ def test_check_before_signing_in_says_how_to_sign_in(
     assert main(OUTLOOK, "check", "personal") == 1
 
     assert capsys.readouterr().err == (
-        "error: personal: OAuthError: not signed in yet; run 'personal-automation-hub mail oauth-login personal'\n"
+        "error: personal: OAuthError: not signed in yet; "
+        "run 'personal-automation-hub mail oauth-login personal'\n"
     )
     assert server.addresses == []
 

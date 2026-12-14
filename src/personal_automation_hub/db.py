@@ -166,7 +166,8 @@ class Database:
                 if known and version > max(number for number, _ in known):
                     raise ConfigError(
                         f"the database has {component} schema version {version}, newer than this "
-                        "Personal Automation Hub understands; restore a matching backup or upgrade instead of downgrading"
+                        "Personal Automation Hub understands; restore a matching backup "
+                        "or upgrade instead of downgrading"
                     )
             for component in sorted(self._migrations):
                 for version, statements in self._migrations[component]:

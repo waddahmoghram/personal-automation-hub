@@ -1,7 +1,8 @@
 """Parse and check the ``[connectors.finance]`` table.
 
 Parsing is lenient: a broken entry (a regular expression that does not compile, a CSV profile without
-an amount column) is dropped and described in :attr:`Settings.problems`, so ``personal-automation-hub doctor`` can
+an amount column) is dropped and described in :attr:`Settings.problems`, so
+``personal-automation-hub doctor`` can
 list every problem at once. ``register`` logs the same problems as warnings instead of refusing to start.
 """
 

@@ -8,9 +8,9 @@ Scheduling rules:
   which is the connector's name. The dispatcher takes the same lanes for tool executions, so in the runner
   a rule-triggered tool never runs alongside its own connector's poll.
 * At most ``workers`` jobs run at once (``[personal_automation_hub] job_workers``).
-* Every run has a deadline of ``job_timeout_seconds`` for its web requests (:mod:`personal_automation_hub.execution`).
-  Python threads cannot be killed: a run past its deadline keeps its worker and its lane, is reported as
-  *stuck*, and its job does not start again until that run returns.
+* Every run has a deadline of ``job_timeout_seconds`` for its web requests
+  (:mod:`personal_automation_hub.execution`). Python threads cannot be killed: a run past its deadline keeps
+  its worker and its lane, is reported as *stuck*, and its job does not start again until that run returns.
 
 Job state is guarded by one lock, so the status methods can be called from any thread. Worker threads
 are daemon threads: a process may exit while a stuck run is still going.

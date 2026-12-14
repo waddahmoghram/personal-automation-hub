@@ -369,7 +369,10 @@ class _LoopbackHandler(BaseHTTPRequestHandler):
             self.send_error(404)
             return
         self.server.result = self.path
-        body = b"<!doctype html><title>Personal Automation Hub</title><p>Sign-in finished. You can close this tab.</p>"
+        body = (
+            b"<!doctype html><title>Personal Automation Hub</title><p>Sign-in finished. "
+            b"You can close this tab.</p>"
+        )
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
@@ -462,7 +465,8 @@ def refresh_tokens(
         return tokens_from_response(payload, now=now, previous=tokens)
     if payload.get("error") == "invalid_grant":
         raise OAuthError(
-            "the refresh token was rejected (expired or revoked); run 'personal-automation-hub mail oauth-login' again"
+            "the refresh token was rejected (expired or revoked); "
+            "run 'personal-automation-hub mail oauth-login' again"
         )
     raise _refused(status, payload)
 

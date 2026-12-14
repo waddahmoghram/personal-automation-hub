@@ -5,7 +5,8 @@
 * Mailboxes are opened with ``EXAMINE`` and messages fetched with ``BODY.PEEK``, so reading never sets
   ``\\Seen`` or changes anything else. The only write is ``APPEND`` to the Drafts mailbox. A connection
   that fails during ``APPEND`` leaves its outcome unknown, so it raises
-  :class:`~personal_automation_hub.errors.UncertainOutcomeError`; a ``NO`` or ``BAD`` reply is a definite failure.
+  :class:`~personal_automation_hub.errors.UncertainOutcomeError`;
+  a ``NO`` or ``BAD`` reply is a definite failure.
 * App passwords use ``LOGIN``; OAuth tokens use ``AUTHENTICATE XOAUTH2``.
 
 Tests replace :func:`connect_imap` with a fake that returns imaplib-shaped data.

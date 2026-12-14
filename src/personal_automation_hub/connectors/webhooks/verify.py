@@ -127,7 +127,8 @@ def same(expected: str, given: str) -> bool:
 
 
 def hmac_sha256_hex(secret: str, timestamp: int, body: bytes) -> str:
-    """The v1 value of X-Personal-Automation-Hub-Signature: hex HMAC-SHA256 over ``b"<timestamp>." + body``."""
+    """The v1 value of X-Personal-Automation-Hub-Signature: hex HMAC-SHA256 over
+    ``b"<timestamp>." + body``."""
     signed = str(timestamp).encode("ascii") + b"." + body
     return hmac.new(secret.encode("utf-8"), signed, hashlib.sha256).hexdigest()
 

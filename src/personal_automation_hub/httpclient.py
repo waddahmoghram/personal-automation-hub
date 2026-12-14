@@ -7,10 +7,12 @@ Safety defaults:
 * Redirects never downgrade from HTTPS to HTTP, and ``Authorization`` and ``Cookie`` headers are
   dropped when a redirect changes host (urllib forwards them by default).
 * Responses are size-capped, with per-socket timeouts. Inside a tool execution or a polling job, the
-  deadline from :mod:`personal_automation_hub.execution` also applies: the socket timeout is clamped to the time
+  deadline from :mod:`personal_automation_hub.execution` also applies:
+  the socket timeout is clamped to the time
   left, nothing is sent once the deadline has passed, and a response still arriving after it fails.
 * Non-2xx statuses are returned, not raised, so connectors can read error bodies; network failures
-  raise :class:`~personal_automation_hub.errors.HttpError` (:class:`TransientHttpError` when repeating might help).
+  raise :class:`~personal_automation_hub.errors.HttpError`
+  (:class:`TransientHttpError` when repeating might help).
 * Repeating a request is opt-in and only for GET and HEAD: see :func:`request_with_retries`.
 
 What the deadline does not bound: name resolution on the default path (urllib asks the system resolver,

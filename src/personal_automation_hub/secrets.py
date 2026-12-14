@@ -9,7 +9,8 @@ Supported reference forms:
     Symbolic links are refused, so a planted link cannot redirect the read.
 ``cmd:/path/to/program arg ...``
     The standard output of a program run *without* a shell, such as ``cmd:/usr/bin/pass show mail/app``,
-    ``cmd:/usr/bin/secret-tool lookup service personal-automation-hub``, or a password manager's command-line tool.
+    ``cmd:/usr/bin/secret-tool lookup service personal-automation-hub``,
+    or a password manager's command-line tool.
     The program is named by absolute path (``~/`` for your home folder), never looked up on ``PATH``,
     where an earlier entry could stand in for it. It runs with standard input closed and only the
     environment variables password managers commonly read (``_HELPER_ENV``), plus any names listed,

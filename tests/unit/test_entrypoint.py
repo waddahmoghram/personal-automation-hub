@@ -1,4 +1,5 @@
-"""``python -m personal_automation_hub`` dispatches to the command line, run in-process so coverage records the module."""
+"""``python -m personal_automation_hub`` dispatches to the command line,
+run in-process so coverage records the module."""
 
 from __future__ import annotations
 

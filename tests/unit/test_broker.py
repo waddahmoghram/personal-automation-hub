@@ -234,9 +234,8 @@ def test_hints_behind_a_broker_name_the_operator_client(make_app: AppFactory) ->
 
 def test_operator_hint_rewriting_is_exact_and_idempotent() -> None:
     direct = (
-        "run 'personal-automation-hub approvals approve 0123abcd' or 'personal-automation-hub actions resolve "
-        + "a" * 32
-        + "'"
+        "run 'personal-automation-hub approvals approve 0123abcd' or "
+        "'personal-automation-hub actions resolve " + "a" * 32 + "'"
     )
     once = broker.operator_hints(direct)
     assert once == (
