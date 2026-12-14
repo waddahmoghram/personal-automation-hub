@@ -42,7 +42,7 @@ addopts = "-ra"
 timeout = 120
 
 [tool.coverage.run]
-source = ["personal-automation-hub"]
+source = ["personal_automation_hub"]
 
 [tool.coverage.report]
 # Line coverage of both pytest selections together: a ratchet to raise as coverage grows.
@@ -68,7 +68,7 @@ ignore = [
 [tool.mypy]
 python_version = "3.11"
 mypy_path = "src"
-packages = ["personal-automation-hub"]
+packages = ["personal_automation_hub"]
 disallow_untyped_defs = true
 disallow_any_generics = true
 no_implicit_optional = true

@@ -65,7 +65,7 @@ def test_only_one_runner_processes_events_at_a_time(
     import fcntl
     import os
 
-    data_dir = tmp_path / "xdg-data" / "personal_automation_hub"
+    data_dir = tmp_path / "xdg-data" / "personal-automation-hub"
     fd = os.open(data_dir / "runner.lock", os.O_RDWR | os.O_CREAT, 0o600)
     try:
         fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)

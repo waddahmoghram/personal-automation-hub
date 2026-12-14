@@ -217,7 +217,7 @@ def test_robots_redirect_to_an_internal_address_is_not_followed(
         ("User-agent: *\nDisallow: /%7euser\n", "/~user/page", False),
         ("User-agent: *\nDisallow: /search # no crawling\n", "/search?q=1", False),
         # Group selection: our product token (any case, any version), else "*", else nothing applies.
-        ("User-agent: Personal Automation Hub/2.0\nDisallow: /\n\nUser-agent: *\nAllow: /\n", "/x", False),
+        ("User-agent: Personal-Automation-Hub/2.0\nDisallow: /\n\nUser-agent: *\nAllow: /\n", "/x", False),
         ("User-agent: personal-automation-hub\nUser-agent: other\nDisallow: /cart\n", "/cart", False),
         ("User-agent: personal-automation-hub\nDisallow: /a\n\nUser-agent: personal-automation-hub\nDisallow: /b\n", "/b", False),
         ("User-agent: other\nDisallow: /\n", "/x", True),
@@ -256,7 +256,7 @@ def test_a_hostile_pattern_is_decided_in_one_pass() -> None:
 
 @pytest.mark.parametrize(
     ("agent", "token"),
-    [("personal-automation-hub/0.1 (x)", "personal_automation_hub"), ("Personal Automation Hub", "personal_automation_hub"), ("*", "*"), ("", "")],
+    [("personal-automation-hub/0.1 (x)", "personal-automation-hub"), ("Personal-Automation-Hub", "personal-automation-hub"), ("*", "*"), ("", "")],
 )
 def test_product_tokens(agent: str, token: str) -> None:
     assert product_token(agent) == token

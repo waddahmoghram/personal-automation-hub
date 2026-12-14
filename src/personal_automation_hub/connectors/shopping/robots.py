@@ -88,7 +88,7 @@ class RobotsPolicy:
 
 
 def product_token(user_agent: str) -> str:
-    """``personal-automation-hub/0.1 (...)`` and ``Personal Automation Hub`` both give ``personal-automation-hub``; ``*`` stays ``*``."""
+    """``personal-automation-hub/0.1 (...)`` and ``Personal-Automation-Hub`` both give ``personal-automation-hub``; ``*`` stays ``*``."""
     if user_agent.strip().startswith("*"):
         return "*"
     match = _TOKEN.match(user_agent.strip())

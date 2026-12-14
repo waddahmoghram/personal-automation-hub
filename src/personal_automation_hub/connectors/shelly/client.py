@@ -148,7 +148,7 @@ class ShellyClient:
             raise ToolError("unsupported Shelly operation")
         request_id = secrets.token_hex(8)
         payload = canonical_json(
-            {"id": request_id, "src": "personal_automation_hub", "method": method, "params": params}
+            {"id": request_id, "src": "personal-automation-hub", "method": method, "params": params}
         ).encode("ascii")
         public = method == "Shelly.GetDeviceInfo"
         authorization = self._authorization() if self._challenge is not None and not public else None
@@ -184,7 +184,7 @@ class ShellyClient:
             not isinstance(frame, dict)
             or frame.get("id") != request_id
             or frame.get("src") != self.device.expected_device_id
-            or frame.get("dst", "personal_automation_hub") != "personal_automation_hub"
+            or frame.get("dst", "personal-automation-hub") != "personal-automation-hub"
             or ("result" in frame) == ("error" in frame)
         ):
             raise ShellyError("protocol_error", uncertain=True)

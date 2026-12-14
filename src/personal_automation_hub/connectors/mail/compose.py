@@ -76,7 +76,7 @@ def compose(
 
 def new_message_id(sender: str) -> str:
     """A fresh Message-ID on the sender's domain, so the local host name is not disclosed."""
-    return make_msgid(domain=sender.rpartition("@")[2] or "personal_automation_hub.invalid")
+    return make_msgid(domain=sender.rpartition("@")[2] or "personal-automation-hub.invalid")
 
 
 def complete_headers(message: EmailMessage, *, sender: str, now: datetime) -> EmailMessage:

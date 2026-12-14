@@ -43,7 +43,7 @@ def _plain_text(event: Event, zone: tzinfo) -> str:
 
 def _domain(address: str) -> str:
     _, _, domain = address.rpartition("@")
-    return domain or "personal_automation_hub.invalid"
+    return domain or "personal-automation-hub.invalid"
 
 
 def build_request(

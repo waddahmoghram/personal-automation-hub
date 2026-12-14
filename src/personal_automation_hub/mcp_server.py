@@ -37,7 +37,7 @@ LEGACY_VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26")
 SUPPORTED_VERSIONS = MODERN_VERSIONS + LEGACY_VERSIONS
 META_PROTOCOL_VERSION = "io.modelcontextprotocol/protocolVersion"
 META_SERVER_INFO = "io.modelcontextprotocol/serverInfo"
-SERVER_INFO = {"name": "personal_automation_hub", "version": __version__}
+SERVER_INFO = {"name": "personal-automation-hub", "version": __version__}
 TOOLS_TTL_MS = 60_000
 
 PARSE_ERROR = -32700

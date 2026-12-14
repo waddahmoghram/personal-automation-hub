@@ -48,7 +48,7 @@ def test_legacy_clients_initialize_then_list_tools() -> None:
     server = _server()
     init = _reply(server, _request("initialize", {"protocolVersion": "2025-06-18", "capabilities": {}}))
     assert init["result"]["protocolVersion"] == "2025-06-18"
-    assert init["result"]["serverInfo"]["name"] == "personal_automation_hub"
+    assert init["result"]["serverInfo"]["name"] == "personal-automation-hub"
     assert server.handle({"jsonrpc": "2.0", "method": "notifications/initialized"}) is None
     assert _reply(server, _request("ping", msg_id=2))["result"] == {}
     listing = _reply(server, _request("tools/list", msg_id=3))["result"]
@@ -66,7 +66,7 @@ def test_modern_clients_discover_and_list_without_a_handshake() -> None:
     discover = _reply(server, _request("server/discover", MODERN))["result"]
     assert discover["resultType"] == "complete"
     assert discover["supportedVersions"] == ["2026-07-28"]
-    assert discover["_meta"]["io.modelcontextprotocol/serverInfo"]["name"] == "personal_automation_hub"
+    assert discover["_meta"]["io.modelcontextprotocol/serverInfo"]["name"] == "personal-automation-hub"
     listing = _reply(server, _request("tools/list", MODERN, msg_id=2))["result"]
     assert listing["resultType"] == "complete"
     assert listing["cacheScope"] == "private"

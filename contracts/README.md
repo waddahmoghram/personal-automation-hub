@@ -83,7 +83,7 @@ It never deletes `in_flight` or `uncertain` entries.
 
 ## Deadlines and cancellation
 
-| Setting (`[personal_automation_hub]` / `personal-automation-hub`) | Range  | Default | Python | Native | Meaning                                       |
+| Setting (`[personal_automation_hub]` / `personal_automation_hub`) | Range  | Default | Python | Native | Meaning                                       |
 | ----------------------------------------- | ------ | ------- | ------ | ------ | --------------------------------------------- |
 | `tool_timeout_seconds`                    | 5-3600 | 120     | yes    | yes    | Deadline for one tool execution               |
 | `job_timeout_seconds`                     | 5-3600 | 300     | yes    | yes    | Deadline for one polling-job run              |

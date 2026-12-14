@@ -57,11 +57,11 @@ def default_config_path() -> Path:
     override = os.environ.get("PERSONAL_AUTOMATION_HUB_CONFIG")
     if override:
         return Path(override).expanduser()
-    return _xdg("XDG_CONFIG_HOME", ".config") / "personal_automation_hub" / "config.toml"
+    return _xdg("XDG_CONFIG_HOME", ".config") / "personal-automation-hub" / "config.toml"
 
 
 def default_data_dir() -> Path:
-    return _xdg("XDG_DATA_HOME", ".local/share") / "personal_automation_hub"
+    return _xdg("XDG_DATA_HOME", ".local/share") / "personal-automation-hub"
 
 
 @dataclass(frozen=True)

@@ -21,7 +21,7 @@ Keep approvals enabled and inspect existing per-tool overrides.
 `Tier::act` asks assistants and automation rules by default; operator policy can change that behavior.
 These adapters do not bypass the dispatcher.
 
-The root `personal-automation-hub`, `connectors`, `policy` and `mcp` objects follow the native configuration layout.
+The root `personal_automation_hub`, `connectors`, `policy` and `mcp` objects follow the native configuration layout.
 The native data directory and native core approval/audit storage must remain separate from Python state.
 Do not point a native database at the Python database.
 These adapters create **no connector tables, migrations, jobs, events, subscriptions or background network work**.
