@@ -18,7 +18,8 @@ SRC = Path(__file__).resolve().parents[2] / "src"
 def test_stdio_server_speaks_both_protocol_eras(tmp_path: Path) -> None:
     config = tmp_path / "config.toml"
     config.write_text(
-        f'[personal_automation_hub]\nconnectors = []\ndata_dir = "{(tmp_path / "data").as_posix()}"\n', encoding="utf-8"
+        f'[personal_automation_hub]\nconnectors = []\ndata_dir = "{(tmp_path / "data").as_posix()}"\n',
+        encoding="utf-8",
     )
     config.chmod(0o600)
     env = {

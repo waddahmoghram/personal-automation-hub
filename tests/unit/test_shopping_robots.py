@@ -81,10 +81,14 @@ def test_disallowed_page_is_never_fetched(make_app: AppFactory, fake_http: FakeH
     assert results[0].next_allowed_at == "2026-11-11T18:00:00+00:00"
 
 
-def test_group_for_personal_automation_hub_user_agent_is_honored(make_app: AppFactory, fake_http: FakeHttp) -> None:
+def test_group_for_personal_automation_hub_user_agent_is_honored(
+    make_app: AppFactory, fake_http: FakeHttp
+) -> None:
     app = make_app(CONFIG)
     watch(app)
-    fake_http.add("GET", ROBOTS, body="User-agent: personal-automation-hub\nDisallow: /\n\nUser-agent: *\nAllow: /\n")
+    fake_http.add(
+        "GET", ROBOTS, body="User-agent: personal-automation-hub\nDisallow: /\n\nUser-agent: *\nAllow: /\n"
+    )
     assert [result.outcome for result in run_price_checks(app.ctx, SETTINGS, NOW)] == ["robots_disallowed"]
     assert urls(fake_http) == [ROBOTS]
 
@@ -219,7 +223,11 @@ def test_robots_redirect_to_an_internal_address_is_not_followed(
         # Group selection: our product token (any case, any version), else "*", else nothing applies.
         ("User-agent: Personal-Automation-Hub/2.0\nDisallow: /\n\nUser-agent: *\nAllow: /\n", "/x", False),
         ("User-agent: personal-automation-hub\nUser-agent: other\nDisallow: /cart\n", "/cart", False),
-        ("User-agent: personal-automation-hub\nDisallow: /a\n\nUser-agent: personal-automation-hub\nDisallow: /b\n", "/b", False),
+        (
+            "User-agent: personal-automation-hub\nDisallow: /a\n\nUser-agent: personal-automation-hub\nDisallow: /b\n",
+            "/b",
+            False,
+        ),
         ("User-agent: other\nDisallow: /\n", "/x", True),
         ("Disallow: /\nUser-agent: *\nAllow: /\n", "/x", True),
         ("User-agent: *\nDisallow:\n", "/x", True),
@@ -256,7 +264,12 @@ def test_a_hostile_pattern_is_decided_in_one_pass() -> None:
 
 @pytest.mark.parametrize(
     ("agent", "token"),
-    [("personal-automation-hub/0.1 (x)", "personal-automation-hub"), ("Personal-Automation-Hub", "personal-automation-hub"), ("*", "*"), ("", "")],
+    [
+        ("personal-automation-hub/0.1 (x)", "personal-automation-hub"),
+        ("Personal-Automation-Hub", "personal-automation-hub"),
+        ("*", "*"),
+        ("", ""),
+    ],
 )
 def test_product_tokens(agent: str, token: str) -> None:
     assert product_token(agent) == token

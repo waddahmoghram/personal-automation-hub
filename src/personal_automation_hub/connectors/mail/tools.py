@@ -6,7 +6,11 @@ from collections.abc import Mapping
 from datetime import date
 from typing import Any
 
-from personal_automation_hub.connectors.mail.accounts import ACCOUNT_NAME_PATTERN, ADDRESS_PATTERN, MAX_MAILBOX_NAME
+from personal_automation_hub.connectors.mail.accounts import (
+    ACCOUNT_NAME_PATTERN,
+    ADDRESS_PATTERN,
+    MAX_MAILBOX_NAME,
+)
 from personal_automation_hub.connectors.mail.compose import Thread, check_addresses, compose, reply_thread
 from personal_automation_hub.connectors.mail.imap import THREAD_FIELDS, ImapSession
 from personal_automation_hub.connectors.mail.parse import parse_headers, parse_message

@@ -33,7 +33,9 @@ def _run(argv: list[str]) -> int:
 def _config(tmp_path: Path, name: str, body: str = "") -> Path:
     path = tmp_path / f"{name}.toml"
     data_dir = (tmp_path / f"{name}-data").as_posix()
-    path.write_text(f'[personal_automation_hub]\nconnectors = []\ndata_dir = "{data_dir}"\n{body}', encoding="utf-8")
+    path.write_text(
+        f'[personal_automation_hub]\nconnectors = []\ndata_dir = "{data_dir}"\n{body}', encoding="utf-8"
+    )
     path.chmod(0o600)
     return path
 

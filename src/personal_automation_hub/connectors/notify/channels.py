@@ -18,7 +18,13 @@ from email.message import EmailMessage
 from typing import Any
 
 from personal_automation_hub.context import AppContext
-from personal_automation_hub.errors import ConfigError, HttpError, SecretError, PersonalAutomationHubError, UncertainOutcomeError
+from personal_automation_hub.errors import (
+    ConfigError,
+    HttpError,
+    PersonalAutomationHubError,
+    SecretError,
+    UncertainOutcomeError,
+)
 from personal_automation_hub.httpclient import HttpResponse
 from personal_automation_hub.secrets import is_reference
 from personal_automation_hub.util import truncate

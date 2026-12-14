@@ -47,7 +47,9 @@ def test_a_configuration_error_becomes_exit_one_with_a_single_line(
 ) -> None:
     assert run_module(monkeypatch, "tools") == 1
     captured = capsys.readouterr()
-    expected = f"error: configuration not found at {missing_config}; run 'personal-automation-hub init' first\n"
+    expected = (
+        f"error: configuration not found at {missing_config}; run 'personal-automation-hub init' first\n"
+    )
     assert captured.out == ""
     assert captured.err == expected
     assert not missing_config.exists()

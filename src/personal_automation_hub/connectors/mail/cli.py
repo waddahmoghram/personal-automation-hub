@@ -9,7 +9,12 @@ import webbrowser
 from typing import TYPE_CHECKING
 
 from personal_automation_hub.connectors.mail.compose import choose_drafts_mailbox
-from personal_automation_hub.connectors.mail.oauth import TokenSet, google_login, poll_device_token, request_device_code
+from personal_automation_hub.connectors.mail.oauth import (
+    TokenSet,
+    google_login,
+    poll_device_token,
+    request_device_code,
+)
 from personal_automation_hub.connectors.mail.service import MailService, endpoints_for, protocol_errors
 from personal_automation_hub.errors import ConfigError, ToolError
 

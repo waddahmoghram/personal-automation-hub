@@ -35,7 +35,13 @@ def _python_without_fcntl(code: str, tmp_path: Path) -> subprocess.CompletedProc
 
 
 @pytest.mark.parametrize(
-    "module", ["personal_automation_hub.audit", "personal_automation_hub.lifecycle", "personal_automation_hub.cli", "personal_automation_hub.broker"]
+    "module",
+    [
+        "personal_automation_hub.audit",
+        "personal_automation_hub.lifecycle",
+        "personal_automation_hub.cli",
+        "personal_automation_hub.broker",
+    ],
 )
 def test_modules_that_write_state_refuse_to_load_without_fcntl(tmp_path: Path, module: str) -> None:
     completed = _python_without_fcntl(f"import {module}", tmp_path)
@@ -47,7 +53,9 @@ def test_modules_that_write_state_refuse_to_load_without_fcntl(tmp_path: Path, m
 def test_a_command_fails_before_it_writes_anything(tmp_path: Path) -> None:
     data = tmp_path / "state"
     config = tmp_path / "config.toml"
-    config.write_text(f'[personal_automation_hub]\nconnectors = []\ndata_dir = "{data.as_posix()}"\n', encoding="utf-8")
+    config.write_text(
+        f'[personal_automation_hub]\nconnectors = []\ndata_dir = "{data.as_posix()}"\n', encoding="utf-8"
+    )
     config.chmod(0o600)
 
     command = ["--config", str(config), "kill-switch", "on"]

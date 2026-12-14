@@ -117,7 +117,9 @@ def test_after_the_window_a_replay_is_stale(app: App) -> None:
 def test_failed_verification_is_audited_without_the_body(app: App, data_dir: Path) -> None:
     body = b'{"note":"sb-test-private-body"}'
     forged = Request(
-        headers={"x-personal-automation-hub-signature": sign("wrong-secret", int(NOW), body)}, query={}, body=body
+        headers={"x-personal-automation-hub-signature": sign("wrong-secret", int(NOW), body)},
+        query={},
+        body=body,
     )
 
     assert deliver(app, "ci", forged) == Reply(401, "verification failed\n")

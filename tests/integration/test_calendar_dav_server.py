@@ -299,7 +299,9 @@ def test_propose_event_saves_an_imip_draft_through_the_mail_service(make_app: Ap
         "owner_email": "owner@example.invalid",
         "invite_account": "personal",
     }
-    app = make_app({"personal_automation_hub": {"connectors": ["calendar"]}, "connectors": {"calendar": calendar}})
+    app = make_app(
+        {"personal_automation_hub": {"connectors": ["calendar"]}, "connectors": {"calendar": calendar}}
+    )
     mail = FakeMailService()
     app.ctx.provide("mail.drafts", mail)
     args = {

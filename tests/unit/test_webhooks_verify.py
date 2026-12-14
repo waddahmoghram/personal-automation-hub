@@ -64,7 +64,9 @@ def test_sign_matches_an_independent_hmac() -> None:
 
 def test_hmac_valid_signature_is_accepted_with_a_replay_key() -> None:
     header = signature(SECRET, T, BODY)
-    result = check_hmac_sha256(SECRET, request({"X-Personal-Automation-Hub-Signature": header}), now=NOW, tolerance=300)
+    result = check_hmac_sha256(
+        SECRET, request({"X-Personal-Automation-Hub-Signature": header}), now=NOW, tolerance=300
+    )
 
     assert result.ok
     assert result.replay_key == f"{T}:{header.split('v1=')[1]}"

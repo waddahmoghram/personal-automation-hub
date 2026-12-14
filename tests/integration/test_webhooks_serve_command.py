@@ -28,7 +28,10 @@ def test_serve_turns_a_verified_delivery_into_an_event_and_closes_its_socket_whe
     monkeypatch.setenv("SB_TEST_HOOK_SECRET", SECRET)
     hook = {"verify": "token-header", "header": "X-Backup-Token", "secret": "env:SB_TEST_HOOK_SECRET"}
     app = make_app(
-        {"personal_automation_hub": {"connectors": ["webhooks"]}, "connectors": {"webhooks": {"hooks": {"backup": hook}}}}
+        {
+            "personal_automation_hub": {"connectors": ["webhooks"]},
+            "connectors": {"webhooks": {"hooks": {"backup": hook}}},
+        }
     )
     started = threading.Event()
     built: list[WebhookServer] = []

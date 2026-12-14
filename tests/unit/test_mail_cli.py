@@ -120,7 +120,10 @@ def main(tmp_path: Path, data_dir: Path, fake_http: FakeHttp, monkeypatch: pytes
 
 def mail_config(account: dict[str, Any]) -> dict[str, Any]:
     accounts = {"personal": account}
-    return {"personal_automation_hub": {"connectors": ["mail"]}, "connectors": {"mail": {"accounts": accounts}}}
+    return {
+        "personal_automation_hub": {"connectors": ["mail"]},
+        "connectors": {"mail": {"accounts": accounts}},
+    }
 
 
 def run(app: App, *argv: str) -> int:

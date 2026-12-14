@@ -43,7 +43,10 @@ def config(
         device["presets"] = [
             {"name": "evening", "id": 1, "sha256": hashlib.sha256(canonical.encode("ascii")).hexdigest()}
         ]
-    return {"personal_automation_hub": {"connectors": ["wled"]}, "connectors": {"wled": {"devices": [device]}}}
+    return {
+        "personal_automation_hub": {"connectors": ["wled"]},
+        "connectors": {"wled": {"devices": [device]}},
+    }
 
 
 def bound_args(app: App, args: dict[str, Any]) -> dict[str, Any]:

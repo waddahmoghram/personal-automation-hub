@@ -127,7 +127,9 @@ class MailService:
             raise ToolError(f"account {account.name} has no OAuth client settings")
         stored = self.tokens.load(account.name)
         if stored is None:
-            raise OAuthError(f"not signed in yet; run 'personal-automation-hub mail oauth-login {account.name}'")
+            raise OAuthError(
+                f"not signed in yet; run 'personal-automation-hub mail oauth-login {account.name}'"
+            )
         now = self.clock()
         if not stored.needs_refresh(now):
             return stored.access_token

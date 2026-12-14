@@ -16,7 +16,12 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from personal_automation_hub import execution
-from personal_automation_hub.connectors.notify.channels import Channel, ChannelError, ChannelUncertainError, Notification
+from personal_automation_hub.connectors.notify.channels import (
+    Channel,
+    ChannelError,
+    ChannelUncertainError,
+    Notification,
+)
 from personal_automation_hub.context import AppContext
 from personal_automation_hub.util import truncate
 

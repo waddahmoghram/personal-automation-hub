@@ -168,7 +168,10 @@ def _inbox(tmp_path: Path) -> Path:
 def test_finance_removes_only_old_statement_files(make_app: AppFactory, tmp_path: Path) -> None:
     inbox = _inbox(tmp_path)
     app = make_app(
-        {"personal_automation_hub": {"connectors": ["finance"]}, "connectors": {"finance": {"import_dir": str(inbox)}}}
+        {
+            "personal_automation_hub": {"connectors": ["finance"]},
+            "connectors": {"finance": {"import_dir": str(inbox)}},
+        }
     )
     outside = tmp_path / "outside.ofx"
     outside.write_text("not in the inbox", encoding="utf-8")
@@ -210,7 +213,10 @@ def test_finance_without_an_inbox_does_nothing_and_an_unsafe_inbox_is_refused(
     inbox = _inbox(tmp_path)
     inbox.chmod(0o777)
     unsafe = make_app(
-        {"personal_automation_hub": {"connectors": ["finance"]}, "connectors": {"finance": {"import_dir": str(inbox)}}}
+        {
+            "personal_automation_hub": {"connectors": ["finance"]},
+            "connectors": {"finance": {"import_dir": str(inbox)}},
+        }
     )
     with pytest.raises(ToolError, match="writable by other users"):
         finance_retention.purge(unsafe.ctx, older_than=CUTOFF, dry_run=True)

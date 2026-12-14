@@ -48,7 +48,12 @@ from personal_automation_hub.connectors.finance.merchants import categorize, nor
 from personal_automation_hub.connectors.finance.models import NAME, FormatError, ParsedTransaction
 from personal_automation_hub.connectors.finance.money import cents_to_number
 from personal_automation_hub.connectors.finance.ofx import OfxStatement, is_ofx, parse_ofx
-from personal_automation_hub.connectors.finance.privacy import identity_hash, identity_salt, last4_of, scrub_numbers
+from personal_automation_hub.connectors.finance.privacy import (
+    identity_hash,
+    identity_salt,
+    last4_of,
+    scrub_numbers,
+)
 from personal_automation_hub.connectors.finance.settings import NAME_PATTERN, CsvProfile, load_settings
 from personal_automation_hub.context import AppContext
 from personal_automation_hub.errors import ToolError

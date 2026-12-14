@@ -63,7 +63,10 @@ def test_rotation_during_concurrent_appends_loses_no_record(make_app: AppFactory
 
 
 def test_backups_keep_what_retention_later_removes(make_app: AppFactory, tmp_path: Path) -> None:
-    settings = {"personal_automation_hub": {"connectors": ["tasks"]}, "retention": {"connectors": {"tasks": 30}}}
+    settings = {
+        "personal_automation_hub": {"connectors": ["tasks"]},
+        "retention": {"connectors": {"tasks": 30}},
+    }
     app = make_app(settings)
     with app.ctx.db.session() as conn:
         conn.execute(

@@ -95,7 +95,17 @@ def test_failed_events_are_inspectable_without_showing_their_bodies(
 @pytest.mark.parametrize("literal", ["NaN", "Infinity", "-Infinity", "1e9999"])
 def test_call_does_not_accept_non_finite_json(config: Path, literal: str) -> None:
     assert (
-        main(["--config", str(config), "call", "personal_automation_hub_status", "--args", f'{{"value":{literal}}}']) == 2
+        main(
+            [
+                "--config",
+                str(config),
+                "call",
+                "personal_automation_hub_status",
+                "--args",
+                f'{{"value":{literal}}}',
+            ]
+        )
+        == 2
     )
 
 

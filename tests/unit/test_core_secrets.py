@@ -87,7 +87,9 @@ def _helper(folder: Path, marker: Path) -> Path:
     return script
 
 
-@pytest.mark.parametrize("program", ["personal-automation-hub-test-helper", "./personal-automation-hub-test-helper"])
+@pytest.mark.parametrize(
+    "program", ["personal-automation-hub-test-helper", "./personal-automation-hub-test-helper"]
+)
 def test_commands_must_name_their_program_by_absolute_path(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, program: str
 ) -> None:
@@ -132,7 +134,9 @@ def test_commands_get_only_allowlisted_and_named_variables(monkeypatch: pytest.M
     names = json.loads(
         secrets.resolve(f'cmd:{python} -c "import json, os; print(json.dumps(sorted(os.environ)))"')
     )
-    assert {"PERSONAL_AUTOMATION_HUB_TEST_TOKEN", "AWS_SECRET_ACCESS_KEY", "PYTEST_CURRENT_TEST"}.isdisjoint(names)
+    assert {"PERSONAL_AUTOMATION_HUB_TEST_TOKEN", "AWS_SECRET_ACCESS_KEY", "PYTEST_CURRENT_TEST"}.isdisjoint(
+        names
+    )
     expected = {"GNUPGHOME", "PASSWORD_STORE_DIR", "OP_SESSION_personal", "LC_TIME", "XDG_RUNTIME_DIR"}
     assert expected | {"BW_SESSION", "VAULT_ADDR"} <= set(names)
 

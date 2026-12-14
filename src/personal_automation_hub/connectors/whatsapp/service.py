@@ -5,7 +5,12 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from personal_automation_hub.connectors._archive import ArchiveStore, ImportFormatError, read_import_file, zip_members
+from personal_automation_hub.connectors._archive import (
+    ArchiveStore,
+    ImportFormatError,
+    read_import_file,
+    zip_members,
+)
 from personal_automation_hub.connectors.whatsapp.parser import PARSER_VERSION, parse_chat
 from personal_automation_hub.connectors.whatsapp.settings import NAME, Settings
 from personal_automation_hub.context import AppContext

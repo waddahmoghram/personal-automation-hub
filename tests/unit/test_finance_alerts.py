@@ -7,7 +7,12 @@ from typing import Any
 
 import pytest
 
-from personal_automation_hub.connectors.finance.alerts import header_date, match_alert, message_key, sender_address
+from personal_automation_hub.connectors.finance.alerts import (
+    header_date,
+    match_alert,
+    message_key,
+    sender_address,
+)
 from personal_automation_hub.connectors.finance.models import FormatError
 from personal_automation_hub.connectors.finance.settings import load_settings
 

@@ -42,7 +42,13 @@ from pathlib import Path
 from typing import IO, TYPE_CHECKING, Any, Protocol, TypeVar
 
 from personal_automation_hub import __version__
-from personal_automation_hub.actions import STATES, ActionJournal, ActionRecord, ActionStateError, normalize_note
+from personal_automation_hub.actions import (
+    STATES,
+    ActionJournal,
+    ActionRecord,
+    ActionStateError,
+    normalize_note,
+)
 from personal_automation_hub.audit import AuditLog
 from personal_automation_hub.config import Config
 from personal_automation_hub.errors import ConfigError, PersonalAutomationHubError
@@ -1172,7 +1178,8 @@ def run_shim(
         channel = connect(socket_path)
     except OSError as exc:
         print(
-            f"personal-automation-hub: cannot reach the broker at {socket_path}: {exc.strerror or exc}", file=sys.stderr
+            f"personal-automation-hub: cannot reach the broker at {socket_path}: {exc.strerror or exc}",
+            file=sys.stderr,
         )
         return 1
     try:

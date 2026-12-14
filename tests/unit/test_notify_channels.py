@@ -22,7 +22,10 @@ TELEGRAM_OK = '{"ok":true,"result":{"message_id":7}}'
 
 
 def notify_config(channels: dict[str, Any]) -> dict[str, Any]:
-    return {"personal_automation_hub": {"connectors": ["notify"]}, "connectors": {"notify": {"channels": channels}}}
+    return {
+        "personal_automation_hub": {"connectors": ["notify"]},
+        "connectors": {"notify": {"channels": channels}},
+    }
 
 
 def ntfy_channel(**extra: Any) -> dict[str, Any]:

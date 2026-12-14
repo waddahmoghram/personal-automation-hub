@@ -127,7 +127,10 @@ def _serve(args: argparse.Namespace, app: App) -> int:
             file=sys.stderr,
         )
     print(f"listening on http://{args.host}:{server.server_port}/hooks/<name>", file=sys.stderr)
-    print(f"hooks: {', '.join(settings.hooks)}; run 'personal-automation-hub run' to process events", file=sys.stderr)
+    print(
+        f"hooks: {', '.join(settings.hooks)}; run 'personal-automation-hub run' to process events",
+        file=sys.stderr,
+    )
     try:
         with contextlib.suppress(KeyboardInterrupt):
             server.serve_forever()

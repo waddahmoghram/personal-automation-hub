@@ -33,7 +33,10 @@ INBOX = {"type": "email", "to": "owner@example.test"}
 
 
 def notify_config(channels: dict[str, Any]) -> dict[str, Any]:
-    return {"personal_automation_hub": {"connectors": ["notify"]}, "connectors": {"notify": {"channels": channels}}}
+    return {
+        "personal_automation_hub": {"connectors": ["notify"]},
+        "connectors": {"notify": {"channels": channels}},
+    }
 
 
 @pytest.fixture(autouse=True)

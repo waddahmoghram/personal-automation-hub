@@ -15,7 +15,7 @@ from personal_automation_hub.connectors.contacts import carddav, vcard
 from personal_automation_hub.connectors.contacts.settings import NAME, Settings, Source
 from personal_automation_hub.connectors.contacts.store import CardStore
 from personal_automation_hub.context import AppContext
-from personal_automation_hub.errors import SecretError, PersonalAutomationHubError, ToolError
+from personal_automation_hub.errors import PersonalAutomationHubError, SecretError, ToolError
 from personal_automation_hub.policy import Tier
 from personal_automation_hub.tools import Tool
 

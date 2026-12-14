@@ -85,7 +85,9 @@ class TelegramService:
     def identity(self) -> int:
         identifier = self.client.known_id()
         if identifier is None:
-            raise ToolError("the bot is not identified yet; start 'personal-automation-hub run' to receive messages")
+            raise ToolError(
+                "the bot is not identified yet; start 'personal-automation-hub run' to receive messages"
+            )
         return identifier
 
     def status(self, _args: dict[str, Any]) -> dict[str, Any]:

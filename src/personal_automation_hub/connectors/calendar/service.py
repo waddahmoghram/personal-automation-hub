@@ -18,7 +18,7 @@ from personal_automation_hub.connectors.calendar import caldav, ics, imip, rrule
 from personal_automation_hub.connectors.calendar.settings import NAME, Settings, Source
 from personal_automation_hub.connectors.calendar.store import EventStore
 from personal_automation_hub.context import AppContext
-from personal_automation_hub.errors import HttpError, SecretError, PersonalAutomationHubError, ToolError
+from personal_automation_hub.errors import HttpError, PersonalAutomationHubError, SecretError, ToolError
 from personal_automation_hub.httpclient import request_with_retries
 
 log = logging.getLogger(__name__)

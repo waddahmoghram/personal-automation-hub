@@ -21,7 +21,12 @@ from typing import Any
 from personal_automation_hub import __version__, cli_broker, cli_data, lifecycle, mcp_server
 from personal_automation_hub.actions import STATES, ActionStateError, normalize_note
 from personal_automation_hub.app import App, build_app, load_connectors
-from personal_automation_hub.config import default_config_path, ensure_config_dir, ensure_private_dir, load_config
+from personal_automation_hub.config import (
+    default_config_path,
+    ensure_config_dir,
+    ensure_private_dir,
+    load_config,
+)
 from personal_automation_hub.errors import ConfigError, PersonalAutomationHubError
 from personal_automation_hub.locking import fcntl
 from personal_automation_hub.policy import Origin
@@ -76,7 +81,9 @@ def build_parser(connector_modules: list[ModuleType] | None = None) -> argparse.
         description="Self-hosted hooks and a policy gate for personal AI assistants.",
     )
     parser.add_argument(
-        "--config", type=Path, help="configuration file (default: ~/.config/personal-automation-hub/config.toml)"
+        "--config",
+        type=Path,
+        help="configuration file (default: ~/.config/personal-automation-hub/config.toml)",
     )
     parser.add_argument("--version", action="version", version=f"personal-automation-hub {__version__}")
     sub = parser.add_subparsers(dest="command", metavar="<command>")
@@ -147,7 +154,8 @@ def build_parser(connector_modules: list[ModuleType] | None = None) -> argparse.
     )
     verify.set_defaults(app_handler=cmd_audit_verify)
     anchor = audit_sub.add_parser(
-        "anchor", help="print SEQ:HASH for the latest record, to keep where Personal Automation Hub cannot write"
+        "anchor",
+        help="print SEQ:HASH for the latest record, to keep where Personal Automation Hub cannot write",
     )
     anchor.add_argument(
         "--notify", action="store_true", help="also send it to every channel of the notify connector"
@@ -204,7 +212,9 @@ def cmd_init(args: argparse.Namespace) -> int:
         print(f"{path} already exists; use --force to overwrite", file=sys.stderr)
         return 1
     ensure_config_dir(path.parent)
-    starter = resources.files("personal_automation_hub").joinpath("config.example.toml").read_text(encoding="utf-8")
+    starter = (
+        resources.files("personal_automation_hub").joinpath("config.example.toml").read_text(encoding="utf-8")
+    )
     temporary: Path | None = None
     try:
         fd, name = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
@@ -252,7 +262,9 @@ def cmd_doctor(args: argparse.Namespace, app: App) -> int:
     counts = app.journal.counts()
     print(f"actions: {counts['uncertain']} uncertain, {counts['in_flight']} in flight")
     if counts["uncertain"]:
-        print("  review: 'personal-automation-hub actions list --state uncertain', then 'personal-automation-hub actions resolve'")
+        print(
+            "  review: 'personal-automation-hub actions list --state uncertain', then 'personal-automation-hub actions resolve'"
+        )
     for problem in problems:
         print(f"problem: {problem}")
     print("ok" if not problems else f"{len(problems)} problem(s)")
@@ -373,7 +385,9 @@ def cmd_actions_resolve(args: argparse.Namespace, app: App) -> int:
     print(f"recorded problem: {printable(record.error or 'none')}")
     print(json.dumps(record.args, indent=2, ensure_ascii=True))
     finding = "DID happen" if applied else "did NOT happen"
-    print(f"You are recording that this effect {finding}. Personal Automation Hub will not repeat, undo, or check it.")
+    print(
+        f"You are recording that this effect {finding}. Personal Automation Hub will not repeat, undo, or check it."
+    )
     if not args.yes:
         if not sys.stdin.isatty():
             print(

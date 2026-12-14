@@ -472,7 +472,9 @@ def test_connector_retention_needs_an_explicit_entry_and_an_enabled_connector(ma
 def test_missing_failing_and_malformed_hooks_are_reported(
     make_app: AppFactory, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    app = make_app({"personal_automation_hub": {"connectors": ["tasks"]}, "retention": {"connectors": {"tasks": 30}}})
+    app = make_app(
+        {"personal_automation_hub": {"connectors": ["tasks"]}, "retention": {"connectors": {"tasks": 30}}}
+    )
     _seed(app)
 
     monkeypatch.setattr(lifecycle, "retention_hook", lambda name: None)

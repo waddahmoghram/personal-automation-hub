@@ -16,7 +16,9 @@ from personal_automation_hub.policy import Origin
 
 
 def app_with(make_app: Callable[..., App], **settings: Any) -> App:
-    return make_app({"personal_automation_hub": {"connectors": ["finance"]}, "connectors": {"finance": settings}})
+    return make_app(
+        {"personal_automation_hub": {"connectors": ["finance"]}, "connectors": {"finance": settings}}
+    )
 
 
 def test_valid_configuration_has_no_problems() -> None:

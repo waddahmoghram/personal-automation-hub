@@ -16,7 +16,12 @@ import stat
 from datetime import datetime
 from pathlib import Path
 
-from personal_automation_hub.connectors.finance.inbox import FAILED, PROCESSED, SUPPORTED_SUFFIXES, inbox_problems
+from personal_automation_hub.connectors.finance.inbox import (
+    FAILED,
+    PROCESSED,
+    SUPPORTED_SUFFIXES,
+    inbox_problems,
+)
 from personal_automation_hub.connectors.finance.models import NAME
 from personal_automation_hub.connectors.finance.settings import load_settings
 from personal_automation_hub.context import AppContext

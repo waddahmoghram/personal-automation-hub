@@ -192,7 +192,10 @@ def test_client_sessions_list_only_exposed_tools_and_call_as_the_assistant(make_
         _request("tools/call", {**MODERN, "name": "approvals_pending", "arguments": {}}, 3),
     )
 
-    assert {tool["name"] for tool in replies[0]["result"]["tools"]} == {"personal_automation_hub_status", "demo_send"}
+    assert {tool["name"] for tool in replies[0]["result"]["tools"]} == {
+        "personal_automation_hub_status",
+        "demo_send",
+    }
     assert replies[1]["result"]["structuredContent"]["status"] == "pending"
     assert replies[2]["error"]["code"] == -32602
     assert calls == []
@@ -230,7 +233,11 @@ def test_hints_behind_a_broker_name_the_operator_client(make_app: AppFactory) ->
 
 
 def test_operator_hint_rewriting_is_exact_and_idempotent() -> None:
-    direct = "run 'personal-automation-hub approvals approve 0123abcd' or 'personal-automation-hub actions resolve " + "a" * 32 + "'"
+    direct = (
+        "run 'personal-automation-hub approvals approve 0123abcd' or 'personal-automation-hub actions resolve "
+        + "a" * 32
+        + "'"
+    )
     once = broker.operator_hints(direct)
     assert once == (
         "run 'personal-automation-hub operator approvals approve 0123abcd' or "

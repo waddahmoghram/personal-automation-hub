@@ -514,7 +514,9 @@ def _check_database_copy(path: Path, recorded: Any, problems: list[str]) -> dict
     for component, version in sorted(schema.items()):
         newest = known.get(component)
         if newest is None:
-            problems.append(f"schema component {component!r} is not recognized by this Personal Automation Hub")
+            problems.append(
+                f"schema component {component!r} is not recognized by this Personal Automation Hub"
+            )
         elif version > newest:
             problems.append(
                 f"{component} schema version {version} is newer than this Personal Automation Hub understands ({newest})"

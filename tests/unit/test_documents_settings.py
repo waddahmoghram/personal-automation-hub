@@ -32,7 +32,11 @@ def test_defaults_and_explicit_format_subset() -> None:
     assert (settings.max_entries, settings.max_file_bytes) == (256, 262_144)
     assert (settings.max_search_bytes, settings.max_return_chars) == (2_097_152, 8000)
     restricted = load_settings(
-        _raw(collections=[{"name": "work", "path": "/srv/personal-automation-hub-notes/work", "extensions": [".md"]}])
+        _raw(
+            collections=[
+                {"name": "work", "path": "/srv/personal-automation-hub-notes/work", "extensions": [".md"]}
+            ]
+        )
     )
     assert restricted.collections[0].extensions == (".md",)
 
@@ -114,7 +118,11 @@ def test_extensions_are_a_declared_plain_text_subset(extensions: Any) -> None:
         load_settings(
             _raw(
                 collections=[
-                    {"name": "work", "path": "/srv/personal-automation-hub-notes/work", "extensions": extensions}
+                    {
+                        "name": "work",
+                        "path": "/srv/personal-automation-hub-notes/work",
+                        "extensions": extensions,
+                    }
                 ]
             )
         )
@@ -146,7 +154,11 @@ def test_unknown_top_level_settings_are_not_silently_ignored(key: str) -> None:
 def test_unknown_collection_fields_are_not_silently_ignored() -> None:
     with pytest.raises(ConfigError, match="only name"):
         load_settings(
-            _raw(collections=[{"name": "work", "path": "/srv/personal-automation-hub-notes/work", "recursive": True}])
+            _raw(
+                collections=[
+                    {"name": "work", "path": "/srv/personal-automation-hub-notes/work", "recursive": True}
+                ]
+            )
         )
 
 
