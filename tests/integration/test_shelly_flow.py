@@ -158,7 +158,7 @@ def test_bad_action_arguments_never_queue_an_approval_or_contact_a_device(
         {"base_url": "http://192.168.10.41"},
         {"expected_device_id": "shellyplusplugs-000000000002"},
         {"expected_model": "SNPL-00116US"},
-        {"password": "env:SB_TEST_CHANGED_PASSWORD"},
+        {"password": "env:PAH_TEST_CHANGED_PASSWORD"},
     ],
 )
 def test_pending_approvals_do_not_retarget_after_configuration_changes(

@@ -35,7 +35,7 @@ def _settings(tmp_path: Path) -> dict[str, Any]:
                         "expected_model": "SNPL-00112EU",
                         "expected_generation": 2,
                         "switch_ids": [0],
-                        "password": "env:SB_TEST_SHELLY_PASSWORD",
+                        "password": "env:PAH_TEST_SHELLY_PASSWORD",
                         "allow_control": False,
                     },
                 },
@@ -47,7 +47,7 @@ def _settings(tmp_path: Path) -> dict[str, Any]:
 def test_local_documents_tasks_and_disabled_device_controls_register_offline(
     make_app: AppFactory, fake_http: FakeHttp, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.delenv("SB_TEST_SHELLY_PASSWORD", raising=False)
+    monkeypatch.delenv("PAH_TEST_SHELLY_PASSWORD", raising=False)
     app = make_app(_settings(tmp_path))
     assert {tool.name for tool in app.registry.all()} == {
         "personal_automation_hub_status",
@@ -152,7 +152,7 @@ def test_native_lighting_metadata_and_action_schemas_do_not_contact_devices(
 def test_monitoring_status_is_cached_and_does_not_probe_health_on_registration(
     make_app: AppFactory, fake_http: FakeHttp, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.delenv("SB_TEST_HEALTH_KEY", raising=False)
+    monkeypatch.delenv("PAH_TEST_HEALTH_KEY", raising=False)
     app = make_app(
         {
             "personal_automation_hub": {"connectors": ["monitoring"]},
@@ -164,7 +164,7 @@ def test_monitoring_status_is_cached_and_does_not_probe_health_on_registration(
                             "url": "https://health.example.invalid/ready",
                             "readiness_field": "status",
                             "readiness_equals": "ready",
-                            "bearer_token": "env:SB_TEST_HEALTH_KEY",
+                            "bearer_token": "env:PAH_TEST_HEALTH_KEY",
                         }
                     },
                 }
@@ -179,13 +179,13 @@ def test_monitoring_status_is_cached_and_does_not_probe_health_on_registration(
 def test_all_six_local_families_assemble_without_device_or_account_calls(
     make_app: AppFactory, fake_http: FakeHttp, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.delenv("SB_TEST_HOME_TOKEN", raising=False)
-    monkeypatch.delenv("SB_TEST_SHELLY_PASSWORD", raising=False)
+    monkeypatch.delenv("PAH_TEST_HOME_TOKEN", raising=False)
+    monkeypatch.delenv("PAH_TEST_SHELLY_PASSWORD", raising=False)
     settings = _settings(tmp_path)
     settings["personal_automation_hub"]["connectors"] += ["home", "wled", "monitoring"]
     settings["connectors"]["home"] = {
         "base_url": "https://homeassistant.example.invalid:8123",
-        "token": "env:SB_TEST_HOME_TOKEN",
+        "token": "env:PAH_TEST_HOME_TOKEN",
         "expose": ["light.example"],
     }
     settings["connectors"]["wled"] = {
@@ -229,14 +229,14 @@ def test_all_six_local_families_assemble_without_device_or_account_calls(
 def test_minimal_home_configuration_keeps_new_profiles_polling_and_speech_inert(
     make_app: AppFactory, fake_http: FakeHttp, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.delenv("SB_TEST_HOME_TOKEN", raising=False)
+    monkeypatch.delenv("PAH_TEST_HOME_TOKEN", raising=False)
     app = make_app(
         {
             "personal_automation_hub": {"connectors": ["home"]},
             "connectors": {
                 "home": {
                     "base_url": "https://homeassistant.example.invalid:8123",
-                    "token": "env:SB_TEST_HOME_TOKEN",
+                    "token": "env:PAH_TEST_HOME_TOKEN",
                     "expose": ["light.example"],
                 }
             },

@@ -13,7 +13,7 @@ BASE = "http://192.168.10.40"
 DEVICE_ID = "shellyplusplugs-000000000001"
 MODEL = "SNPL-00112EU"
 PASSWORD = "synthetic-only-shelly-password"
-REFERENCE = "env:SB_TEST_SHELLY_PASSWORD"
+REFERENCE = "env:PAH_TEST_SHELLY_PASSWORD"
 _FIXTURES = Path(__file__).parent
 
 

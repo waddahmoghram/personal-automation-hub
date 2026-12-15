@@ -144,7 +144,7 @@ def test_response_size_is_bounded_even_when_the_transport_fake_does_not_enforce_
 def test_secrets_are_resolved_only_at_request_time_and_never_appear_in_results(
     make_app: AppFactory, fake_http: FakeHttp, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    app = make_app(config({"server": endpoint(bearer_token="env:SB_SYNTHETIC_MONITORING")}))
+    app = make_app(config({"server": endpoint(bearer_token="env:PAH_SYNTHETIC_MONITORING")}))
     service: MonitoringService = app.ctx.require("monitoring")
     service.clock = lambda: NOW
     calls: list[str] = []
@@ -158,7 +158,7 @@ def test_secrets_are_resolved_only_at_request_time_and_never_appear_in_results(
     assert fake_http.requests == []
     fake_http.add("GET", ENDPOINT, body=f'{{"health":{{"ready":true}},"secret":"{TOKEN}"}}')
     result = _check(app)
-    assert calls == ["env:SB_SYNTHETIC_MONITORING"]
+    assert calls == ["env:PAH_SYNTHETIC_MONITORING"]
     assert fake_http.requests[0].headers["authorization"] == f"Bearer {TOKEN}"
     assert TOKEN not in json.dumps(result)
     assert TOKEN not in json.dumps([event.payload for event in app.ctx.events.recent()])
@@ -168,7 +168,7 @@ def test_secrets_are_resolved_only_at_request_time_and_never_appear_in_results(
 def test_invalid_header_secrets_never_reach_the_transport(
     make_app: AppFactory, fake_http: FakeHttp, monkeypatch: pytest.MonkeyPatch, token: str
 ) -> None:
-    app = make_app(config({"server": endpoint(bearer_token="env:SB_SYNTHETIC_MONITORING")}))
+    app = make_app(config({"server": endpoint(bearer_token="env:PAH_SYNTHETIC_MONITORING")}))
     monkeypatch.setattr(app.ctx, "secret", lambda _reference: token)
     result = _check(app)
     assert result["error"] == "secret_invalid"
@@ -179,7 +179,7 @@ def test_invalid_header_secrets_never_reach_the_transport(
 def test_missing_secret_has_no_reachability_claim_or_exception_text(
     make_app: AppFactory, fake_http: FakeHttp, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    app = make_app(config({"server": endpoint(bearer_token="env:SB_SYNTHETIC_MONITORING")}))
+    app = make_app(config({"server": endpoint(bearer_token="env:PAH_SYNTHETIC_MONITORING")}))
 
     def missing(_reference: str) -> str:
         raise SecretError(PRIVATE_MARKER)

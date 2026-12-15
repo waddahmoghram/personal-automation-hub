@@ -65,9 +65,9 @@ def _file_source(path: Path) -> dict[str, Any]:
 
 
 def _feed_app(make_app: AppFactory, fake_http: FakeHttp, monkeypatch: pytest.MonkeyPatch) -> App:
-    monkeypatch.setenv("SB_TEST_CALENDAR_URL", "webcal://calendar.example.invalid/private-0000/basic.ics")
+    monkeypatch.setenv("PAH_TEST_CALENDAR_URL", "webcal://calendar.example.invalid/private-0000/basic.ics")
     fake_http.add("GET", FEED, body=(FIXTURES / "basic.ics").read_bytes(), headers={"ETag": '"v1"'})
-    return make_app(_config({"google": {"type": "ics_url", "url": "env:SB_TEST_CALENDAR_URL"}}))
+    return make_app(_config({"google": {"type": "ics_url", "url": "env:PAH_TEST_CALENDAR_URL"}}))
 
 
 def _service(app: App) -> CalendarService:
@@ -198,9 +198,9 @@ def test_a_failing_feed_keeps_cached_events_and_warns(
 def test_retry_after_pauses_a_throttled_feed(
     make_app: AppFactory, fake_http: FakeHttp, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("SB_TEST_CALENDAR_URL", FEED)
+    monkeypatch.setenv("PAH_TEST_CALENDAR_URL", FEED)
     fake_http.add("GET", FEED, status=429, headers={"Retry-After": "600"})
-    app = make_app(_config({"google": {"type": "ics_url", "url": "env:SB_TEST_CALENDAR_URL"}}))
+    app = make_app(_config({"google": {"type": "ics_url", "url": "env:PAH_TEST_CALENDAR_URL"}}))
     service = _service(app)
     now = datetime(2026, 11, 12, 12, 0, tzinfo=UTC)
 
@@ -322,12 +322,12 @@ def test_create_event_refuses_read_only_sources(make_app: AppFactory) -> None:
 def test_create_event_from_an_assistant_waits_for_approval(
     make_app: AppFactory, fake_http: FakeHttp, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("SB_TEST_DAV_PASSWORD", "app-password")
+    monkeypatch.setenv("PAH_TEST_DAV_PASSWORD", "app-password")
     work = {
         "type": "caldav",
         "url": "https://dav.example.invalid/dav/calendars/owner/personal/",
         "username": "owner",
-        "password": "env:SB_TEST_DAV_PASSWORD",
+        "password": "env:PAH_TEST_DAV_PASSWORD",
         "writable": True,
     }
     app = make_app(_config({"work": work}))

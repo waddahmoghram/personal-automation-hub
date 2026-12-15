@@ -9,7 +9,7 @@ from typing import Any
 from tests.fakes import FakeHttp
 
 TOKEN = "123456:synthetic-token-for-offline-tests"
-REFERENCE = "env:SB_TEST_TELEGRAM_BOT"
+REFERENCE = "env:PAH_TEST_TELEGRAM_BOT"
 BOT_ID = 777
 USER_ID = 111
 CHAT_ID = 111

@@ -73,7 +73,7 @@ def test_unauthenticated_status_uses_only_fixed_full_frame_posts(
 def test_old_and_new_nonce_formats_use_http_sha256_digest_not_websocket_dummy_values(
     make_app: AppFactory, fake_http: FakeHttp, monkeypatch: pytest.MonkeyPatch, nonce: str
 ) -> None:
-    monkeypatch.setenv("SB_TEST_SHELLY_PASSWORD", PASSWORD)
+    monkeypatch.setenv("PAH_TEST_SHELLY_PASSWORD", PASSWORD)
     device = client(make_app, password=True)
     identity(fake_http, authenticated=True)
     challenge(fake_http, nonce=nonce)
@@ -101,7 +101,7 @@ def test_old_and_new_nonce_formats_use_http_sha256_digest_not_websocket_dummy_va
 def test_digest_nonce_count_increments_within_one_invocation(
     make_app: AppFactory, fake_http: FakeHttp, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("SB_TEST_SHELLY_PASSWORD", PASSWORD)
+    monkeypatch.setenv("PAH_TEST_SHELLY_PASSWORD", PASSWORD)
     device = client(make_app, password=True)
     identity(fake_http, authenticated=True)
     challenge(fake_http)
@@ -118,7 +118,7 @@ def test_digest_nonce_count_increments_within_one_invocation(
 def test_explicit_new_nonce_401_can_negotiate_once_without_an_unsigned_control(
     make_app: AppFactory, fake_http: FakeHttp, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("SB_TEST_SHELLY_PASSWORD", PASSWORD)
+    monkeypatch.setenv("PAH_TEST_SHELLY_PASSWORD", PASSWORD)
     device = client(make_app, password=True, controls=True)
     identity(fake_http, authenticated=True)
     challenge(fake_http, nonce="old-nonce")
@@ -142,7 +142,7 @@ def test_explicit_new_nonce_401_can_negotiate_once_without_an_unsigned_control(
 def test_a_repeated_challenge_after_authentication_is_not_retried(
     make_app: AppFactory, fake_http: FakeHttp, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("SB_TEST_SHELLY_PASSWORD", PASSWORD)
+    monkeypatch.setenv("PAH_TEST_SHELLY_PASSWORD", PASSWORD)
     device = client(make_app, password=True)
     identity(fake_http, authenticated=True)
     challenge(fake_http)
@@ -159,7 +159,7 @@ def test_a_repeated_challenge_after_authentication_is_not_retried(
 def test_wrong_password_is_refused_after_one_authenticated_attempt(
     make_app: AppFactory, fake_http: FakeHttp, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("SB_TEST_SHELLY_PASSWORD", PASSWORD)
+    monkeypatch.setenv("PAH_TEST_SHELLY_PASSWORD", PASSWORD)
     device = client(make_app, password=True)
     identity(fake_http, authenticated=True)
     challenge(fake_http)
@@ -284,7 +284,7 @@ def test_digest_supports_auth_among_qop_choices_and_opaque_tokens() -> None:
 def test_redirects_never_forward_credentials(
     make_app: AppFactory, fake_http: FakeHttp, monkeypatch: pytest.MonkeyPatch, http_status: int
 ) -> None:
-    monkeypatch.setenv("SB_TEST_SHELLY_PASSWORD", PASSWORD)
+    monkeypatch.setenv("PAH_TEST_SHELLY_PASSWORD", PASSWORD)
     device = client(make_app, password=True)
     identity(fake_http, authenticated=True)
     challenge(fake_http)

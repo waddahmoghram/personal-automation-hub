@@ -112,12 +112,12 @@ def carddav_server() -> Iterator[FakeCardDavServer]:
 
 @pytest.fixture
 def contacts_app(carddav_server: FakeCardDavServer, data_dir: Path, monkeypatch: pytest.MonkeyPatch) -> App:
-    monkeypatch.setenv("SB_TEST_CARDDAV_PASSWORD", PASSWORD)
+    monkeypatch.setenv("PAH_TEST_CARDDAV_PASSWORD", PASSWORD)
     source = {
         "type": "carddav",
         "url": carddav_server.url + "/",
         "username": USERNAME,
-        "password": "env:SB_TEST_CARDDAV_PASSWORD",
+        "password": "env:PAH_TEST_CARDDAV_PASSWORD",
     }
     config = {
         "personal_automation_hub": {"connectors": ["contacts"]},

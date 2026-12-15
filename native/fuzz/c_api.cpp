@@ -1,12 +1,12 @@
-// libFuzzer target: the C interface (sb_runtime_call and sb_runtime_rpc) against an inert runtime.
+// libFuzzer target: the C interface (pah_runtime_call and pah_runtime_rpc) against an inert runtime.
 //
 // LLVMFuzzerInitialize creates a private temporary state directory (mode 0700, from mkdtemp) and an inert
 // runtime: no connectors, only the core read tools are exposed and allowed, and every other tool name is
 // denied by policy, so no input can reach an adapter, a device or the network. The state is reset every
 // RESET_INTERVAL inputs to bound database growth; a crash may therefore depend on earlier inputs.
 //
-// Input: one selector byte, then the request bytes. Odd selectors call sb_runtime_rpc. Even selectors call
-// sb_runtime_call with origin (selector >> 1) % 4, where 3 is deliberately invalid.
+// Input: one selector byte, then the request bytes. Odd selectors call pah_runtime_rpc. Even selectors call
+// pah_runtime_call with origin (selector >> 1) % 4, where 3 is deliberately invalid.
 #include "common.hpp"
 
 #include "personal_automation_hub/personal_automation_hub.h"
@@ -33,7 +33,7 @@ constexpr std::uint64_t RESET_INTERVAL = 2048;
 const std::array<const char *, 7> READ_TOOLS = {"personal_automation_hub_status", "approvals_pending", "approvals_status", "events_recent",
                                                 "audit_verify",       "actions_recent",    "jobs_status"};
 
-sb_runtime *runtime = nullptr;
+pah_runtime *runtime = nullptr;
 std::filesystem::path directory;
 std::uint64_t executions = 0;
 
@@ -55,13 +55,13 @@ Json configuration()
 void create()
 {
     const auto text = configuration().dump();
-    sb_buffer error{nullptr, 0};
-    const auto status = sb_runtime_create(reinterpret_cast<const std::uint8_t *>(text.data()), text.size(), &runtime, &error);
-    if (status != SB_OK || runtime == nullptr)
+    pah_buffer error{nullptr, 0};
+    const auto status = pah_runtime_create(reinterpret_cast<const std::uint8_t *>(text.data()), text.size(), &runtime, &error);
+    if (status != PAH_OK || runtime == nullptr)
     {
         std::fprintf(stderr, "ERROR: the inert fuzzing runtime could not be created (status %d): %.*s\n", static_cast<int>(status),
                      static_cast<int>(error.length), error.data == nullptr ? "" : reinterpret_cast<const char *>(error.data));
-        sb_buffer_free(&error);
+        pah_buffer_free(&error);
         std::abort();
     }
 }
@@ -77,7 +77,7 @@ void remove_state() noexcept
 
 void cleanup()
 {
-    sb_runtime_destroy(runtime);
+    pah_runtime_destroy(runtime);
     runtime = nullptr;
     std::error_code error;
     std::filesystem::remove_all(directory, error);
@@ -96,10 +96,10 @@ bool allowed_tool(const Json &name)
                                            });
 }
 
-void check_report(const sb_status status, const sb_buffer &output, const bool rpc, const sb_origin origin)
+void check_report(const pah_status status, const pah_buffer &output, const bool rpc, const pah_origin origin)
 {
-    check(status == SB_OK || status == SB_INVALID_ARGUMENT || status == SB_RUNTIME_ERROR, "unexpected C status code");
-    check(rpc || (origin >= SB_ASSISTANT && origin <= SB_HUMAN) || status == SB_INVALID_ARGUMENT, "an invalid origin was not rejected");
+    check(status == PAH_OK || status == PAH_INVALID_ARGUMENT || status == PAH_RUNTIME_ERROR, "unexpected C status code");
+    check(rpc || (origin >= PAH_ASSISTANT && origin <= PAH_HUMAN) || status == PAH_INVALID_ARGUMENT, "an invalid origin was not rejected");
     check(output.data != nullptr && output.length > 0 && output.data[output.length] == 0, "a C result is missing or not terminated");
     const std::string text(reinterpret_cast<const char *>(output.data), output.length);
     check(Json::accept(text), "a C result is not JSON");
@@ -108,7 +108,7 @@ void check_report(const sb_status status, const sb_buffer &output, const bool rp
     {
         return report.is_object() && report.contains(key) ? report.at(key) : Json();
     };
-    if (status != SB_OK)
+    if (status != PAH_OK)
     {
         check(field("status") == "error" && field("code").is_string(), "a C failure lacks an error report");
         return;
@@ -153,18 +153,18 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t *data, const std::size_
     }
     if (++executions % RESET_INTERVAL == 0)
     {
-        sb_runtime_destroy(runtime);
+        pah_runtime_destroy(runtime);
         runtime = nullptr;
         remove_state();
         create();
     }
     const auto selector = data[0];
     const bool rpc = (selector & 1U) != 0;
-    const auto origin = static_cast<sb_origin>((selector >> 1U) % 4U);
-    sb_buffer output{nullptr, 0};
-    const auto status = rpc ? sb_runtime_rpc(runtime, data + 1, size - 1, &output) : sb_runtime_call(runtime, data + 1, size - 1, origin, &output);
+    const auto origin = static_cast<pah_origin>((selector >> 1U) % 4U);
+    pah_buffer output{nullptr, 0};
+    const auto status = rpc ? pah_runtime_rpc(runtime, data + 1, size - 1, &output) : pah_runtime_call(runtime, data + 1, size - 1, origin, &output);
     check_report(status, output, rpc, origin);
-    sb_buffer_free(&output);
-    check(output.data == nullptr && output.length == 0, "sb_buffer_free did not reset the buffer");
+    pah_buffer_free(&output);
+    check(output.data == nullptr && output.length == 0, "pah_buffer_free did not reset the buffer");
     return 0;
 }

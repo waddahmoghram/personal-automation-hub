@@ -24,7 +24,7 @@ CARDDAV = {
     "type": "carddav",
     "url": "https://dav.example.invalid/",
     "username": "owner",
-    "password": "env:SB_TEST_CARDDAV_PASSWORD",
+    "password": "env:PAH_TEST_CARDDAV_PASSWORD",
 }
 
 
@@ -36,7 +36,7 @@ def _config(sources: dict[str, Any] | None = None, **extra: Any) -> dict[str, An
 def test_a_healthy_configuration_has_no_problems_and_calls_no_server(
     make_app: AppFactory, fake_http: FakeHttp, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    monkeypatch.setenv("SB_TEST_CARDDAV_PASSWORD", "carddav-password-0000")
+    monkeypatch.setenv("PAH_TEST_CARDDAV_PASSWORD", "carddav-password-0000")
     (tmp_path / "phone.vcf").write_bytes((FIXTURES / "contacts.vcf").read_bytes())
     app = make_app(_config({"dav": CARDDAV, "phone": {"type": "vcf_file", "path": "~/phone.vcf"}}))
     monkeypatch.setenv("HOME", str(tmp_path))  # the file is found the way refresh reads it, after ~
@@ -48,7 +48,7 @@ def test_a_healthy_configuration_has_no_problems_and_calls_no_server(
 def test_each_source_names_its_unresolvable_password_or_missing_file(
     make_app: AppFactory, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    monkeypatch.delenv("SB_TEST_CARDDAV_PASSWORD", raising=False)
+    monkeypatch.delenv("PAH_TEST_CARDDAV_PASSWORD", raising=False)
     sources = {
         "dav": CARDDAV,
         "gone": {"type": "vcf_file", "path": str(tmp_path / "missing.vcf")},
@@ -57,7 +57,7 @@ def test_each_source_names_its_unresolvable_password_or_missing_file(
     app = make_app(_config(sources))
 
     assert contacts.doctor(app.ctx) == [
-        "source 'dav': password: environment variable 'SB_TEST_CARDDAV_PASSWORD' is not set",
+        "source 'dav': password: environment variable 'PAH_TEST_CARDDAV_PASSWORD' is not set",
         "source 'gone': path does not point to a file",
         "source 'folder': path does not point to a file",
     ]
@@ -98,7 +98,7 @@ def test_the_last_refresh_failure_is_shown_until_a_refresh_succeeds(
 def test_plain_http_carddav_is_accepted_on_loopback_or_with_allow_http(
     make_app: AppFactory, monkeypatch: pytest.MonkeyPatch, server: dict[str, Any]
 ) -> None:
-    monkeypatch.setenv("SB_TEST_CARDDAV_PASSWORD", "carddav-password-0000")
+    monkeypatch.setenv("PAH_TEST_CARDDAV_PASSWORD", "carddav-password-0000")
     app = make_app(_config({"dav": {**CARDDAV, **server}}))
     assert contacts.doctor(app.ctx) == []
 

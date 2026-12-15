@@ -20,7 +20,7 @@ from tests.fixtures.telegram import BASE, BOT_ID, CHAT_ID, NOW, TOKEN, config, i
 
 @pytest.fixture
 def app(make_app: AppFactory, monkeypatch: pytest.MonkeyPatch) -> App:
-    monkeypatch.setenv("SB_TEST_TELEGRAM_BOT", TOKEN)
+    monkeypatch.setenv("PAH_TEST_TELEGRAM_BOT", TOKEN)
     return make_app(config())
 
 

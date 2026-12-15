@@ -94,7 +94,7 @@ Engines apply the remaining time to web requests made inside the call and fail t
 Neither engine forcibly interrupts arbitrary handler code: Python threads cannot be killed, and the native engine does not abandon a write midway.
 A deadline that expires during a write produces an uncertain attempt, never an automatic retry.
 
-Native cancellation (`Runtime::cancel`, `sb_runtime_cancel`) aborts web transfers of the call in progress and does not affect later calls.
+Native cancellation (`Runtime::cancel`, `pah_runtime_cancel`) aborts web transfers of the call in progress and does not affect later calls.
 A cancelled write is uncertain.
 The Python runner stops scheduling new jobs on shutdown and lets running jobs finish or reach their deadlines.
 
@@ -102,16 +102,16 @@ The Python runner stops scheduling new jobs on shutdown and lets running jobs fi
 
 The C interface maps an outcome to `status` and `effect`:
 
-| Condition                                                            | `effect`                |
-| -------------------------------------------------------------------- | ----------------------- |
-| Read tool, `pending`, `denied`, `invalid`, or error before execution | `SB_EFFECT_NONE`        |
-| `action.state` is `uncertain`                                        | `SB_EFFECT_UNKNOWN`     |
-| `action.state` is `failed`                                           | `SB_EFFECT_FAILED`      |
-| `succeeded` and `data.confirmed` is `true`                           | `SB_EFFECT_CONFIRMED`   |
-| `succeeded` and `data.confirmed` is `false`                          | `SB_EFFECT_UNCONFIRMED` |
-| `succeeded` without a boolean `data.confirmed`                       | `SB_EFFECT_RETURNED`    |
+| Condition                                                            | `effect`                 |
+| -------------------------------------------------------------------- | ------------------------ |
+| Read tool, `pending`, `denied`, `invalid`, or error before execution | `PAH_EFFECT_NONE`        |
+| `action.state` is `uncertain`                                        | `PAH_EFFECT_UNKNOWN`     |
+| `action.state` is `failed`                                           | `PAH_EFFECT_FAILED`      |
+| `succeeded` and `data.confirmed` is `true`                           | `PAH_EFFECT_CONFIRMED`   |
+| `succeeded` and `data.confirmed` is `false`                          | `PAH_EFFECT_UNCONFIRMED` |
+| `succeeded` without a boolean `data.confirmed`                       | `PAH_EFFECT_RETURNED`    |
 
-`SB_EFFECT_CONFIRMED` means a software readback matched the requested state.
+`PAH_EFFECT_CONFIRMED` means a software readback matched the requested state.
 It never proves a physical effect.
 Adapters that read back state set a boolean `confirmed`; adapters that cannot tell whether a write was delivered return `"effect_unknown": true` or raise the uncertain error.
 

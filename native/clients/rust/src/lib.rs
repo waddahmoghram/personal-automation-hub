@@ -29,7 +29,7 @@ mod ffi {
         pub length: usize,
     }
 
-    /// Mirrors `sb_outcome`. C `char` has the size and alignment of `u8`, so the layouts match.
+    /// Mirrors `pah_outcome`. C `char` has the size and alignment of `u8`, so the layouts match.
     #[repr(C)]
     pub struct Outcome {
         pub status: i32,
@@ -40,24 +40,24 @@ mod ffi {
 
     #[link(name = "personal_automation_hub_native")]
     extern "C" {
-        pub fn sb_abi_version() -> u32;
-        pub fn sb_abi_revision() -> u32;
-        pub fn sb_runtime_create(
+        pub fn pah_abi_version() -> u32;
+        pub fn pah_abi_revision() -> u32;
+        pub fn pah_runtime_create(
             configuration: *const u8,
             length: usize,
             output: *mut *mut Runtime,
             error: *mut Buffer,
         ) -> c_int;
-        pub fn sb_runtime_destroy(runtime: *mut Runtime);
-        pub fn sb_runtime_catalog(runtime: *mut Runtime, output: *mut Buffer) -> c_int;
-        pub fn sb_runtime_call(
+        pub fn pah_runtime_destroy(runtime: *mut Runtime);
+        pub fn pah_runtime_catalog(runtime: *mut Runtime, output: *mut Buffer) -> c_int;
+        pub fn pah_runtime_call(
             runtime: *mut Runtime,
             request: *const u8,
             length: usize,
             origin: c_int,
             output: *mut Buffer,
         ) -> c_int;
-        pub fn sb_runtime_call_outcome(
+        pub fn pah_runtime_call_outcome(
             runtime: *mut Runtime,
             request: *const u8,
             length: usize,
@@ -65,58 +65,58 @@ mod ffi {
             outcome: *mut Outcome,
             report: *mut Buffer,
         ) -> c_int;
-        pub fn sb_runtime_approval(
+        pub fn pah_runtime_approval(
             runtime: *mut Runtime,
             id: *const u8,
             length: usize,
             output: *mut Buffer,
         ) -> c_int;
-        pub fn sb_runtime_approve(
+        pub fn pah_runtime_approve(
             runtime: *mut Runtime,
             id: *const u8,
             length: usize,
             output: *mut Buffer,
         ) -> c_int;
-        pub fn sb_runtime_deny(
+        pub fn pah_runtime_deny(
             runtime: *mut Runtime,
             id: *const u8,
             length: usize,
             output: *mut Buffer,
         ) -> c_int;
-        pub fn sb_runtime_tick(runtime: *mut Runtime, output: *mut Buffer) -> c_int;
-        pub fn sb_runtime_rpc(
+        pub fn pah_runtime_tick(runtime: *mut Runtime, output: *mut Buffer) -> c_int;
+        pub fn pah_runtime_rpc(
             runtime: *mut Runtime,
             request: *const u8,
             length: usize,
             output: *mut Buffer,
         ) -> c_int;
-        pub fn sb_runtime_actions(
+        pub fn pah_runtime_actions(
             runtime: *mut Runtime,
             filter: *const u8,
             length: usize,
             output: *mut Buffer,
         ) -> c_int;
-        pub fn sb_runtime_reconcile(
+        pub fn pah_runtime_reconcile(
             runtime: *mut Runtime,
             request: *const u8,
             length: usize,
             output: *mut Buffer,
         ) -> c_int;
-        pub fn sb_runtime_kill_switch(
+        pub fn pah_runtime_kill_switch(
             runtime: *mut Runtime,
             mode: i32,
             output: *mut Buffer,
         ) -> c_int;
-        pub fn sb_runtime_backup(
+        pub fn pah_runtime_backup(
             runtime: *mut Runtime,
             path: *const u8,
             length: usize,
             output: *mut Buffer,
         ) -> c_int;
-        pub fn sb_runtime_purge(runtime: *mut Runtime, dry_run: i32, output: *mut Buffer) -> c_int;
-        pub fn sb_verify_backup(path: *const u8, length: usize, output: *mut Buffer) -> c_int;
-        pub fn sb_runtime_cancel(runtime: *mut Runtime);
-        pub fn sb_buffer_free(output: *mut Buffer);
+        pub fn pah_runtime_purge(runtime: *mut Runtime, dry_run: i32, output: *mut Buffer) -> c_int;
+        pub fn pah_verify_backup(path: *const u8, length: usize, output: *mut Buffer) -> c_int;
+        pub fn pah_runtime_cancel(runtime: *mut Runtime);
+        pub fn pah_buffer_free(output: *mut Buffer);
     }
 }
 
@@ -187,7 +187,7 @@ impl Buffer {
 impl Drop for Buffer {
     fn drop(&mut self) {
         // SAFETY: only the native allocator created this buffer; freeing resets its fields.
-        unsafe { ffi::sb_buffer_free(&mut self.0) };
+        unsafe { ffi::pah_buffer_free(&mut self.0) };
     }
 }
 
@@ -353,7 +353,7 @@ pub struct CancelHandle<'runtime> {
     _runtime: PhantomData<&'runtime Runtime>,
 }
 
-// SAFETY: the only operation is sb_runtime_cancel, which the C interface documents as thread-safe and
+// SAFETY: the only operation is pah_runtime_cancel, which the C interface documents as thread-safe and
 // lock-free: it reads the handle and atomically signals the call in progress, never taking the runtime lock
 // or touching other runtime state. The borrow of the runtime prevents its destruction for 'runtime, so the
 // pointer stays valid on whichever thread holds the handle.
@@ -364,7 +364,7 @@ unsafe impl Sync for CancelHandle<'_> {}
 impl CancelHandle<'_> {
     pub fn cancel(&self) {
         // SAFETY: the borrowed runtime is alive, and the C function is thread-safe and lock-free.
-        unsafe { ffi::sb_runtime_cancel(self.handle.as_ptr()) };
+        unsafe { ffi::pah_runtime_cancel(self.handle.as_ptr()) };
     }
 }
 
@@ -377,11 +377,11 @@ fn input_size(text: &str) -> Result<(), Error> {
 
 fn check_abi() -> Result<(), Error> {
     // SAFETY: this version query has no pointers or ownership transfer.
-    if unsafe { ffi::sb_abi_version() } != ABI_VERSION {
+    if unsafe { ffi::pah_abi_version() } != ABI_VERSION {
         return Err(Error::AbiMismatch);
     }
     // SAFETY: as above; revision 2 libraries export this query.
-    if unsafe { ffi::sb_abi_revision() } < MINIMUM_ABI_REVISION {
+    if unsafe { ffi::pah_abi_revision() } < MINIMUM_ABI_REVISION {
         return Err(Error::AbiMismatch);
     }
     Ok(())
@@ -441,7 +441,7 @@ pub fn verify_backup(source: impl AsRef<Path>) -> Result<String, Error> {
     let path = path_text(source.as_ref())?;
     let mut output = Buffer::empty();
     // SAFETY: the borrowed path is not retained, and the empty output is owned by this frame.
-    let status = unsafe { ffi::sb_verify_backup(path.as_ptr(), path.len(), &mut output.0) };
+    let status = unsafe { ffi::pah_verify_backup(path.as_ptr(), path.len(), &mut output.0) };
     output.finish(status)
 }
 
@@ -453,7 +453,7 @@ impl Runtime {
         let mut error = Buffer::empty();
         // SAFETY: input slices and zero-initialized outputs live for the complete call.
         let status = unsafe {
-            ffi::sb_runtime_create(
+            ffi::pah_runtime_create(
                 configuration_json.as_ptr(),
                 configuration_json.len(),
                 &mut handle,
@@ -485,7 +485,7 @@ impl Runtime {
     pub fn catalog(&self) -> Result<String, Error> {
         self.invoke(|runtime, output| {
             // SAFETY: self owns the live handle and invoke owns the empty output.
-            unsafe { ffi::sb_runtime_catalog(runtime, output) }
+            unsafe { ffi::pah_runtime_catalog(runtime, output) }
         })
     }
 
@@ -495,7 +495,7 @@ impl Runtime {
         self.invoke(|runtime, output| {
             // SAFETY: the borrowed input remains valid and is not retained by the native call.
             unsafe {
-                ffi::sb_runtime_call(
+                ffi::pah_runtime_call(
                     runtime,
                     request_json.as_ptr(),
                     request_json.len(),
@@ -520,7 +520,7 @@ impl Runtime {
         // SAFETY: the handle is live, the borrowed request is not retained, and both outputs belong to
         // this frame for the complete call.
         let status = unsafe {
-            ffi::sb_runtime_call_outcome(
+            ffi::pah_runtime_call_outcome(
                 self.handle.as_ptr(),
                 request_json.as_ptr(),
                 request_json.len(),
@@ -545,7 +545,7 @@ impl Runtime {
         input_size(id)?;
         self.invoke(|runtime, output| {
             // SAFETY: handle/output/input lifetimes are confined to invoke.
-            unsafe { ffi::sb_runtime_approval(runtime, id.as_ptr(), id.len(), output) }
+            unsafe { ffi::pah_runtime_approval(runtime, id.as_ptr(), id.len(), output) }
         })
     }
 
@@ -553,7 +553,7 @@ impl Runtime {
         input_size(id)?;
         self.invoke(|runtime, output| {
             // SAFETY: handle/output/input lifetimes are confined to invoke.
-            unsafe { ffi::sb_runtime_approve(runtime, id.as_ptr(), id.len(), output) }
+            unsafe { ffi::pah_runtime_approve(runtime, id.as_ptr(), id.len(), output) }
         })
     }
 
@@ -561,14 +561,14 @@ impl Runtime {
         input_size(id)?;
         self.invoke(|runtime, output| {
             // SAFETY: handle/output/input lifetimes are confined to invoke.
-            unsafe { ffi::sb_runtime_deny(runtime, id.as_ptr(), id.len(), output) }
+            unsafe { ffi::pah_runtime_deny(runtime, id.as_ptr(), id.len(), output) }
         })
     }
 
     pub fn tick(&self) -> Result<String, Error> {
         self.invoke(|runtime, output| {
             // SAFETY: self owns the live handle and invoke owns the empty output.
-            unsafe { ffi::sb_runtime_tick(runtime, output) }
+            unsafe { ffi::pah_runtime_tick(runtime, output) }
         })
     }
 
@@ -577,7 +577,7 @@ impl Runtime {
         self.invoke(|runtime, output| {
             // SAFETY: request bytes remain valid for the call; native code does not retain them.
             unsafe {
-                ffi::sb_runtime_rpc(runtime, request_json.as_ptr(), request_json.len(), output)
+                ffi::pah_runtime_rpc(runtime, request_json.as_ptr(), request_json.len(), output)
             }
         })
     }
@@ -589,7 +589,7 @@ impl Runtime {
         self.invoke(|runtime, output| {
             // SAFETY: filter bytes remain valid for the call; native code does not retain them.
             unsafe {
-                ffi::sb_runtime_actions(runtime, filter_json.as_ptr(), filter_json.len(), output)
+                ffi::pah_runtime_actions(runtime, filter_json.as_ptr(), filter_json.len(), output)
             }
         })
     }
@@ -610,7 +610,7 @@ impl Runtime {
         input_size(&request)?;
         self.invoke(|runtime, output| {
             // SAFETY: the request lives until invoke returns; native code does not retain it.
-            unsafe { ffi::sb_runtime_reconcile(runtime, request.as_ptr(), request.len(), output) }
+            unsafe { ffi::pah_runtime_reconcile(runtime, request.as_ptr(), request.len(), output) }
         })
     }
 
@@ -619,7 +619,7 @@ impl Runtime {
     pub fn kill_switch(&self, mode: KillSwitch) -> Result<String, Error> {
         self.invoke(|runtime, output| {
             // SAFETY: self owns the live handle and invoke owns the empty output.
-            unsafe { ffi::sb_runtime_kill_switch(runtime, mode.value(), output) }
+            unsafe { ffi::pah_runtime_kill_switch(runtime, mode.value(), output) }
         })
     }
 
@@ -629,7 +629,7 @@ impl Runtime {
         let path = path_text(destination.as_ref())?;
         self.invoke(|runtime, output| {
             // SAFETY: path bytes remain valid for the call; native code does not retain them.
-            unsafe { ffi::sb_runtime_backup(runtime, path.as_ptr(), path.len(), output) }
+            unsafe { ffi::pah_runtime_backup(runtime, path.as_ptr(), path.len(), output) }
         })
     }
 
@@ -637,7 +637,7 @@ impl Runtime {
     pub fn purge(&self, dry_run: bool) -> Result<String, Error> {
         self.invoke(|runtime, output| {
             // SAFETY: self owns the live handle and invoke owns the empty output.
-            unsafe { ffi::sb_runtime_purge(runtime, i32::from(dry_run), output) }
+            unsafe { ffi::pah_runtime_purge(runtime, i32::from(dry_run), output) }
         })
     }
 
@@ -654,7 +654,7 @@ impl Runtime {
 impl Drop for Runtime {
     fn drop(&mut self) {
         // SAFETY: unique ownership prevents another Drop or any later safe use of this handle.
-        unsafe { ffi::sb_runtime_destroy(self.handle.as_ptr()) };
+        unsafe { ffi::pah_runtime_destroy(self.handle.as_ptr()) };
     }
 }
 

@@ -24,7 +24,7 @@ POLL_ENTITIES = ("light.lounge", "sensor.temperature", "binary_sensor.leak")
 
 @pytest.fixture
 def home_app(make_app: AppFactory, monkeypatch: pytest.MonkeyPatch) -> AppFactory:
-    monkeypatch.setenv("SB_HOME_EXTENSION_TOKEN", "synthetic-home-token")
+    monkeypatch.setenv("PAH_HOME_EXTENSION_TOKEN", "synthetic-home-token")
     for module in (controls, poll, service, speech):
         monkeypatch.setattr(module, "now", lambda: MOMENT)
     return make_app
@@ -34,7 +34,7 @@ def configuration(*, polling: bool = False, speaking: bool = False, **overrides:
     members = [item["entity_id"] for item in samples() if not item["entity_id"].startswith("tts.")]
     table: dict[str, Any] = {
         "base_url": HA,
-        "token": "env:SB_HOME_EXTENSION_TOKEN",
+        "token": "env:PAH_HOME_EXTENSION_TOKEN",
         "expose": [*members, "tts.local_voice"],
         "lights": ["light.lounge", "light.desk"],
         "rooms": {"lounge": members},

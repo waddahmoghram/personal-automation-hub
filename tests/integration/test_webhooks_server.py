@@ -36,11 +36,11 @@ class Running:
 
 @pytest.fixture
 def running(make_app: AppFactory, monkeypatch: pytest.MonkeyPatch) -> Iterator[Running]:
-    monkeypatch.setenv("SB_TEST_HOOK_SECRET", SECRET)
-    monkeypatch.setenv("SB_TEST_GRAPH_STATE", "test-client-state")
+    monkeypatch.setenv("PAH_TEST_HOOK_SECRET", SECRET)
+    monkeypatch.setenv("PAH_TEST_GRAPH_STATE", "test-client-state")
     hooks = {
-        "ci": {"verify": "hmac-sha256", "secret": "env:SB_TEST_HOOK_SECRET"},
-        "outlook": {"verify": "msgraph", "secret": "env:SB_TEST_GRAPH_STATE"},
+        "ci": {"verify": "hmac-sha256", "secret": "env:PAH_TEST_HOOK_SECRET"},
+        "outlook": {"verify": "msgraph", "secret": "env:PAH_TEST_GRAPH_STATE"},
     }
     app = make_app(
         {
@@ -113,7 +113,7 @@ def test_only_verified_requests_become_events(running: Running) -> None:
 
 
 def test_graph_validation_handshake_over_http(running: Running) -> None:
-    token = "Validation: Testing client application reachability for subscription Request-Id: sb-test-0001"
+    token = "Validation: Testing client application reachability for subscription Request-Id: pah-test-0001"
     url = f"{running.base}/hooks/outlook?validationToken={urllib.parse.quote(token)}"
 
     status, headers, body = post(url, b"", {"Content-Type": "text/plain; charset=utf-8"})

@@ -20,12 +20,12 @@ HA = "https://ha.example.test"
 def test_assistant_call_runs_once_after_approval(
     make_app: AppFactory, fake_http: FakeHttp, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("SB_TEST_HA_TOKEN", "test-ha-token")
+    monkeypatch.setenv("PAH_TEST_HA_TOKEN", "test-ha-token")
     app = make_app(
         {
             "personal_automation_hub": {"connectors": ["home"]},
             "connectors": {
-                "home": {"base_url": HA, "token": "env:SB_TEST_HA_TOKEN", "expose": ["climate.*"]},
+                "home": {"base_url": HA, "token": "env:PAH_TEST_HA_TOKEN", "expose": ["climate.*"]},
             },
         }
     )

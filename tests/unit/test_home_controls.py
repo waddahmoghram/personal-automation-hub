@@ -126,7 +126,7 @@ def test_exposure_alone_does_not_authorize_new_typed_controls(
         {
             "personal_automation_hub": {"connectors": ["home"]},
             "connectors": {
-                "home": {"base_url": HA, "token": "env:SB_HOME_EXTENSION_TOKEN", "expose": ["light.*"]}
+                "home": {"base_url": HA, "token": "env:PAH_HOME_EXTENSION_TOKEN", "expose": ["light.*"]}
             },
         }
     )
@@ -813,7 +813,7 @@ def test_unprofiled_legacy_generic_calls_keep_the_existing_argument_and_result_c
             "connectors": {
                 "home": {
                     "base_url": HA,
-                    "token": "env:SB_HOME_EXTENSION_TOKEN",
+                    "token": "env:PAH_HOME_EXTENSION_TOKEN",
                     "expose": ["climate.*"],
                 }
             },

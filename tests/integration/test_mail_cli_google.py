@@ -30,7 +30,7 @@ from tests.fakes import FakeHttp
 pytestmark = pytest.mark.integration
 
 TOKEN_URL = "https://oauth2.googleapis.com/token"
-SECRET_ENV = "SB_TEST_MAIL_CLI_GOOGLE_SECRET"
+SECRET_ENV = "PAH_TEST_MAIL_CLI_GOOGLE_SECRET"
 GMAIL = {
     "provider": "gmail",
     "address": "alex@example.com",

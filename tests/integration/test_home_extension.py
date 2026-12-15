@@ -212,8 +212,8 @@ def test_secret_reference_rotation_is_lazy_and_is_not_part_of_the_public_binding
     args = action_args(app, entity_ids=["light.lounge"], state="on")
     pending = app.call("home_lights", args, Origin.ASSISTANT)
     assert pending.approval_id is not None
-    config["connectors"]["home"]["token"] = "env:SB_HOME_ROTATED_TOKEN"
-    monkeypatch.setenv("SB_HOME_ROTATED_TOKEN", "rotated-synthetic-token")
+    config["connectors"]["home"]["token"] = "env:PAH_HOME_ROTATED_TOKEN"
+    monkeypatch.setenv("PAH_HOME_ROTATED_TOKEN", "rotated-synthetic-token")
     restarted = home_app(config)
     assert action_args(restarted)["binding"] == args["binding"]
     assert fake_http.requests == []
@@ -338,7 +338,7 @@ def test_legacy_tool_refuses_a_new_profile_added_while_an_old_generic_approval_w
     legacy: dict[str, Any] = {
         "personal_automation_hub": {"connectors": ["home"]},
         "connectors": {
-            "home": {"base_url": HA, "token": "env:SB_HOME_EXTENSION_TOKEN", "expose": ["climate.*"]}
+            "home": {"base_url": HA, "token": "env:PAH_HOME_EXTENSION_TOKEN", "expose": ["climate.*"]}
         },
     }
     app = home_app(legacy)

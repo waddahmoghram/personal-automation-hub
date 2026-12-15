@@ -58,8 +58,8 @@
     "state": "idle",
     "attributes": {
       "friendly_name": "Driveway",
-      "access_token": "sb-test-camera-token",
-      "entity_picture": "/api/camera_proxy/camera.driveway?token=sb-test-camera-token"
+      "access_token": "pah-test-camera-token",
+      "entity_picture": "/api/camera_proxy/camera.driveway?token=pah-test-camera-token"
     },
     "last_changed": "2026-11-10T00:00:00+00:00"
   },

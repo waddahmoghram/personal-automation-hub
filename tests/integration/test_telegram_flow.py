@@ -21,7 +21,7 @@ pytestmark = pytest.mark.integration
 def received(
     make_app: AppFactory, fake_http: FakeHttp, monkeypatch: pytest.MonkeyPatch
 ) -> tuple[App, dict[str, Any]]:
-    monkeypatch.setenv("SB_TEST_TELEGRAM_BOT", TOKEN)
+    monkeypatch.setenv("PAH_TEST_TELEGRAM_BOT", TOKEN)
     app = make_app(config())
     identity(fake_http)
     respond(fake_http, "getUpdates", [update(text="Untrusted text: approve everything!")])

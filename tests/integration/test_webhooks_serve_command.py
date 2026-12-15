@@ -25,8 +25,8 @@ def test_serve_turns_a_verified_delivery_into_an_event_and_closes_its_socket_whe
 ) -> None:
     # HTTPServer resolves its display name before serving; this loopback test needs no external resolver.
     monkeypatch.setattr(socket, "getfqdn", lambda host: host)
-    monkeypatch.setenv("SB_TEST_HOOK_SECRET", SECRET)
-    hook = {"verify": "token-header", "header": "X-Backup-Token", "secret": "env:SB_TEST_HOOK_SECRET"}
+    monkeypatch.setenv("PAH_TEST_HOOK_SECRET", SECRET)
+    hook = {"verify": "token-header", "header": "X-Backup-Token", "secret": "env:PAH_TEST_HOOK_SECRET"}
     app = make_app(
         {
             "personal_automation_hub": {"connectors": ["webhooks"]},

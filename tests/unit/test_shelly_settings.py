@@ -228,7 +228,7 @@ def test_documented_plus_plug_us_model_is_also_control_eligible() -> None:
         {"base_url": "http://192.168.10.41"},
         {"expected_device_id": "shellyplusplugs-000000000002"},
         {"expected_model": "SNPL-00116US"},
-        {"password": "env:SB_TEST_DIFFERENT_PASSWORD"},
+        {"password": "env:PAH_TEST_DIFFERENT_PASSWORD"},
     ],
 )
 def test_approval_fingerprint_changes_with_target_or_authentication_configuration(

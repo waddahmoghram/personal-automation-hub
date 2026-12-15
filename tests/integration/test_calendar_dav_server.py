@@ -138,12 +138,12 @@ def dav_server() -> Iterator[FakeDavServer]:
 @pytest.fixture
 def dav_app(dav_server: FakeDavServer, data_dir: Path, monkeypatch: pytest.MonkeyPatch) -> App:
     """A full app whose HTTP transport is the real client, pointed at the loopback server."""
-    monkeypatch.setenv("SB_TEST_DAV_PASSWORD", PASSWORD)
+    monkeypatch.setenv("PAH_TEST_DAV_PASSWORD", PASSWORD)
     work = {
         "type": "caldav",
         "url": dav_server.url + "/",
         "username": USERNAME,
-        "password": "env:SB_TEST_DAV_PASSWORD",
+        "password": "env:PAH_TEST_DAV_PASSWORD",
         "writable": True,
     }
     calendar = {
@@ -282,7 +282,7 @@ def test_create_event_puts_only_after_approval(dav_app: App, dav_server: FakeDav
 def test_a_wrong_password_is_reported_without_leaking_it(
     dav_app: App, dav_server: FakeDavServer, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("SB_TEST_DAV_PASSWORD", "not-the-password")
+    monkeypatch.setenv("PAH_TEST_DAV_PASSWORD", "not-the-password")
     outcome = dav_app.call("calendar_agenda", DAY, Origin.ASSISTANT)
     assert outcome.status == "ok", outcome.message
     assert outcome.data["events"] == []

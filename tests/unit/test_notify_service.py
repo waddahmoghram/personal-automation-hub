@@ -22,13 +22,13 @@ from tests.fakes import FakeHttp, FakeMailService, RecordedRequest
 
 AppFactory = Callable[..., App]
 
-NTFY_TOPIC = "sb-test-topic_42"
+NTFY_TOPIC = "pah-test-topic_42"
 NTFY_URL = f"https://ntfy.sh/{NTFY_TOPIC}"
 BOT = "123456:TEST-secret_value"
 TELEGRAM_URL = f"https://api.telegram.org/bot{BOT}/sendMessage"
 TELEGRAM_OK = '{"ok":true,"result":{"message_id":7}}'
-PHONE = {"type": "ntfy", "topic": "env:SB_TEST_NTFY_TOPIC"}
-CHAT = {"type": "telegram", "bot_token": "env:SB_TEST_TG_TOKEN", "chat_id": "-100123"}
+PHONE = {"type": "ntfy", "topic": "env:PAH_TEST_NTFY_TOPIC"}
+CHAT = {"type": "telegram", "bot_token": "env:PAH_TEST_TG_TOKEN", "chat_id": "-100123"}
 INBOX = {"type": "email", "to": "owner@example.test"}
 
 
@@ -41,8 +41,8 @@ def notify_config(channels: dict[str, Any]) -> dict[str, Any]:
 
 @pytest.fixture(autouse=True)
 def secret_env(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("SB_TEST_NTFY_TOPIC", NTFY_TOPIC)
-    monkeypatch.setenv("SB_TEST_TG_TOKEN", BOT)
+    monkeypatch.setenv("PAH_TEST_NTFY_TOPIC", NTFY_TOPIC)
+    monkeypatch.setenv("PAH_TEST_TG_TOKEN", BOT)
 
 
 def test_a_failing_channel_does_not_stop_the_others(make_app: AppFactory, fake_http: FakeHttp) -> None:
@@ -318,7 +318,7 @@ def test_service_normalizes_input_from_other_connectors(make_app: AppFactory, fa
 def test_a_topic_that_could_change_the_url_is_refused(
     make_app: AppFactory, fake_http: FakeHttp, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("SB_TEST_NTFY_TOPIC", "topic/../admin")
+    monkeypatch.setenv("PAH_TEST_NTFY_TOPIC", "topic/../admin")
     app = make_app(notify_config({"phone": PHONE}))
 
     report = app.ctx.require("notify").deliver(make_notification("t", "m"))
@@ -360,13 +360,13 @@ def test_bad_channel_tables_fail_at_startup(
 def test_doctor_reports_secret_problems_without_values(
     make_app: AppFactory, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.delenv("SB_TEST_UNSET_TOPIC", raising=False)
-    monkeypatch.setenv("SB_TEST_BAD_TOPIC", "has/slash")
+    monkeypatch.delenv("PAH_TEST_UNSET_TOPIC", raising=False)
+    monkeypatch.setenv("PAH_TEST_BAD_TOPIC", "has/slash")
     app = make_app(
         notify_config(
             {
-                "phone": {"type": "ntfy", "topic": "env:SB_TEST_UNSET_TOPIC"},
-                "lan": {"type": "ntfy", "topic": "env:SB_TEST_BAD_TOPIC"},
+                "phone": {"type": "ntfy", "topic": "env:PAH_TEST_UNSET_TOPIC"},
+                "lan": {"type": "ntfy", "topic": "env:PAH_TEST_BAD_TOPIC"},
                 "inbox": INBOX,
             }
         )
@@ -375,7 +375,7 @@ def test_doctor_reports_secret_problems_without_values(
     problems = notify.doctor(app.ctx)
 
     assert problems == [
-        "channel phone: topic: environment variable 'SB_TEST_UNSET_TOPIC' is not set",
+        "channel phone: topic: environment variable 'PAH_TEST_UNSET_TOPIC' is not set",
         "channel lan: topic: the secret resolves but does not have the expected form",
         "channel inbox: needs the mail.sender service; enable the mail connector",
     ]

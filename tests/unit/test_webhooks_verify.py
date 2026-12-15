@@ -204,9 +204,9 @@ def test_msgraph_refuses_an_oversized_handshake() -> None:
 
 def google_headers(state: str, token: str = SECRET, number: str = "10") -> dict[str, str]:
     return {
-        "X-Goog-Channel-ID": "sb-test-channel-1",
+        "X-Goog-Channel-ID": "pah-test-channel-1",
         "X-Goog-Channel-Token": token,
-        "X-Goog-Resource-ID": "sb-test-resource",
+        "X-Goog-Resource-ID": "pah-test-resource",
         "X-Goog-Resource-State": state,
         "X-Goog-Resource-URI": "https://www.googleapis.com/calendar/v3/calendars/primary/events",
         "X-Goog-Message-Number": number,
@@ -218,7 +218,7 @@ def test_google_calendar_change_is_accepted_with_a_dedupe_key() -> None:
 
     assert result.ok
     assert result.reply is None
-    assert result.dedupe == "gcal:sb-test-channel-1:10"
+    assert result.dedupe == "gcal:pah-test-channel-1:10"
 
 
 def test_google_calendar_sync_is_answered_without_an_event() -> None:
@@ -258,15 +258,15 @@ def test_safe_headers_drop_credentials_signatures_and_addresses() -> None:
         "user-agent": "GitHub-Hookshot/abc123",
         "x-github-event": "push",
         "x-github-delivery": "72d3162e-cc78-11e3-81ab-4c9367dc0958",
-        "authorization": "Bearer sb-test",
-        "proxy-authorization": "Basic sb-test",
-        "cookie": "session=sb-test",
+        "authorization": "Bearer pah-test",
+        "proxy-authorization": "Basic pah-test",
+        "cookie": "session=pah-test",
         "x-hub-signature-256": "sha256=" + "0" * 64,
         "x-hub-signature": "sha1=" + "0" * 40,
         "x-personal-automation-hub-signature": f"t={T},v1={'0' * 64}",
         "x-goog-channel-token": SECRET,
         "x-goog-resource-state": "exists",
-        "x-api-key": "sb-test",
+        "x-api-key": "pah-test",
         "x-forwarded-for": "198.51.100.7",
         "cf-connecting-ip": "198.51.100.7",
         "x-backup-key": SECRET,
