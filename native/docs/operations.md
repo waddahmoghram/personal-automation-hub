@@ -112,7 +112,7 @@ A timeout caused by the clamp is reported as `deadline`; a request's own shorter
 These codes classify as uncertain, because a write may already have been delivered.
 The engine does not interrupt other handler work, such as local file or database writes, and never abandons a write midway.
 
-`Runtime::cancel()` (and the C interface's `sb_runtime_cancel`) increments a lock-free counter and returns at once.
+`Runtime::cancel()` (and the C interface's `pah_runtime_cancel`) increments a lock-free counter and returns at once.
 Each tool call, approval execution and runner tick records the counter when it starts and counts as cancelled once it changes.
 Cancellation aborts web transfers of the operation in progress and makes a tick defer its remaining jobs.
 A cancel with nothing running affects nothing, and later operations start fresh.

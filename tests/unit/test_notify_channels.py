@@ -15,7 +15,7 @@ from tests.fakes import FakeHttp, FakeMailService
 
 AppFactory = Callable[..., App]
 
-NTFY_TOPIC = "sb-test-topic_42"
+NTFY_TOPIC = "pah-test-topic_42"
 BOT = "123456:TEST-token_abc"
 TELEGRAM_URL = f"https://api.telegram.org/bot{BOT}/sendMessage"
 TELEGRAM_OK = '{"ok":true,"result":{"message_id":7}}'
@@ -29,27 +29,27 @@ def notify_config(channels: dict[str, Any]) -> dict[str, Any]:
 
 
 def ntfy_channel(**extra: Any) -> dict[str, Any]:
-    return {"type": "ntfy", "topic": "env:SB_TEST_NTFY_TOPIC", **extra}
+    return {"type": "ntfy", "topic": "env:PAH_TEST_NTFY_TOPIC", **extra}
 
 
 def telegram_channel(chat_id: int | str = 987654321) -> dict[str, Any]:
-    return {"type": "telegram", "bot_token": "env:SB_TEST_TG_TOKEN", "chat_id": chat_id}
+    return {"type": "telegram", "bot_token": "env:PAH_TEST_TG_TOKEN", "chat_id": chat_id}
 
 
 @pytest.fixture(autouse=True)
 def secret_env(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("SB_TEST_NTFY_TOPIC", NTFY_TOPIC)
-    monkeypatch.setenv("SB_TEST_NTFY_TOKEN", "tk_test-token")
-    monkeypatch.setenv("SB_TEST_TG_TOKEN", BOT)
+    monkeypatch.setenv("PAH_TEST_NTFY_TOPIC", NTFY_TOPIC)
+    monkeypatch.setenv("PAH_TEST_NTFY_TOKEN", "tk_test-token")
+    monkeypatch.setenv("PAH_TEST_TG_TOKEN", BOT)
 
 
 def test_ntfy_sends_the_message_as_body_and_metadata_as_headers(
     make_app: AppFactory, fake_http: FakeHttp
 ) -> None:
     app = make_app(
-        notify_config({"phone": ntfy_channel(token="env:SB_TEST_NTFY_TOKEN", tags=["robot", "warning"])})
+        notify_config({"phone": ntfy_channel(token="env:PAH_TEST_NTFY_TOKEN", tags=["robot", "warning"])})
     )
-    fake_http.add("POST", f"https://ntfy.sh/{NTFY_TOPIC}", body='{"id":"sbtest1"}')
+    fake_http.add("POST", f"https://ntfy.sh/{NTFY_TOPIC}", body='{"id":"pahtest1"}')
 
     sent = app.ctx.require("notify").send(
         "Card charge", "42.00 EUR at Example Shop", priority="high", url="https://example.test/tx/1"
@@ -142,13 +142,13 @@ def test_telegram_send_message_payload(make_app: AppFactory, fake_http: FakeHttp
 def test_telegram_quiet_priorities_send_silently(
     make_app: AppFactory, fake_http: FakeHttp, priority: str, silent: bool
 ) -> None:
-    app = make_app(notify_config({"chat": telegram_channel(chat_id="@sb_test_channel")}))
+    app = make_app(notify_config({"chat": telegram_channel(chat_id="@pah_test_channel")}))
     fake_http.add("POST", TELEGRAM_URL, body=TELEGRAM_OK)
 
     app.ctx.require("notify").send("Title", "Message", priority=priority)
 
     payload = json.loads(fake_http.requests[0].body or b"")
-    assert payload["chat_id"] == "@sb_test_channel"
+    assert payload["chat_id"] == "@pah_test_channel"
     assert payload["disable_notification"] is silent
     assert payload["text"] == "Title\n\nMessage"
 

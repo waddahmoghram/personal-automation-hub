@@ -132,7 +132,7 @@ Native, in `native/tests/faults.cpp` (label `faults`):
   Each must surface as a `personal_automation_hub::Error` or an error report through the C interface, and the runtime must work again with a verifiable audit chain once the fault is removed.
 
 Native, in `native/tests/alloc_faults.cpp` (label `faults`): global `operator new` and `delete` are replaced by `malloc` and `free` with a countdown.
-`sb_runtime_create`, `sb_runtime_destroy`, `sb_runtime_catalog`, `sb_runtime_call`, `sb_runtime_call_outcome` and `sb_runtime_rpc` run with the failure placed at every allocation (one-shot mode) and at sampled points with every later allocation failing too (sticky mode).
+`pah_runtime_create`, `pah_runtime_destroy`, `pah_runtime_catalog`, `pah_runtime_call`, `pah_runtime_call_outcome` and `pah_runtime_rpc` run with the failure placed at every allocation (one-shot mode) and at sampled points with every later allocation failing too (sticky mode).
 Each call must return one of the four documented status codes, publish a JavaScript Object Notation (JSON) report exactly when its status promises one, keep exceptions inside the C boundary, and leave the runtime usable with a verifiable audit chain.
 Every buffer and runtime is released, so LSan can attribute leaks on error paths.
 Allocations whose failure no caller could survive are never failed.
@@ -154,14 +154,14 @@ The cases require well-formed replies or outcomes without the injected detail, n
 
 ## Fuzzing
 
-| Target      | Entry points                                         | Invariants checked beyond "no crash or sanitizer report"                                                                           |
-| ----------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `json`      | `parse_json`, `validate`, `hash`                     | Accepted JSON validates, hashes to 64 lowercase hexadecimal digits, and round-trips with its hash                                  |
-| `schema`    | `check_schema`, `validate`                           | Checked schemas only yield `invalid`; results are deterministic and survive a round trip                                           |
-| `timestamp` | `parse_timestamp`, `timestamp`                       | Accepted text renders and parses back; rendering rejects exactly the out-of-range instants                                         |
-| `endpoint`  | `validate_endpoint`                                  | Accepted addresses are bounded, scheme-checked, credential-free, and monotonic in plain Hypertext Transfer Protocol (HTTP) consent |
-| `digest`    | `validate_digest_challenge`                          | Accepted challenges carry the pinned realm, Secure Hash Algorithm 256 (SHA-256) and `qop=auth`                                     |
-| `c_api`     | `sb_runtime_call`, `sb_runtime_rpc` (inert runtime)  | Documented status codes, terminated JSON reports, invalid origins rejected, only allowed tools run                                 |
+| Target      | Entry points                                          | Invariants checked beyond "no crash or sanitizer report"                                                                           |
+| ----------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `json`      | `parse_json`, `validate`, `hash`                      | Accepted JSON validates, hashes to 64 lowercase hexadecimal digits, and round-trips with its hash                                  |
+| `schema`    | `check_schema`, `validate`                            | Checked schemas only yield `invalid`; results are deterministic and survive a round trip                                           |
+| `timestamp` | `parse_timestamp`, `timestamp`                        | Accepted text renders and parses back; rendering rejects exactly the out-of-range instants                                         |
+| `endpoint`  | `validate_endpoint`                                   | Accepted addresses are bounded, scheme-checked, credential-free, and monotonic in plain Hypertext Transfer Protocol (HTTP) consent |
+| `digest`    | `validate_digest_challenge`                           | Accepted challenges carry the pinned realm, Secure Hash Algorithm 256 (SHA-256) and `qop=auth`                                     |
+| `c_api`     | `pah_runtime_call`, `pah_runtime_rpc` (inert runtime) | Documented status codes, terminated JSON reports, invalid origins rejected, only allowed tools run                                 |
 
 The `schema` target compiles fuzzed patterns but validates fuzzed values only against pattern-free copies or fixed engine-style schemas: schemas are trusted configuration, and the standard library's backtracking regular expressions are not bounded-time for adversarial patterns.
 The `c_api` target creates a private temporary state directory (mode 0700) in `LLVMFuzzerInitialize`, enables no connector, exposes and allows only the core read tools, denies every other tool name by policy, and resets its state every 2048 inputs;
@@ -192,7 +192,7 @@ The local script does not run the audit, because installing cargo-audit would wr
 
 ## Packaging and install
 
-- The shared library is versioned `0.1.0` with shared object name (SONAME) version 1, which tracks `SB_ABI_VERSION` in `personal_automation_hub.h`, the C application binary interface (ABI) version.
+- The shared library is versioned `0.1.0` with shared object name (SONAME) version 1, which tracks `PAH_ABI_VERSION` in `personal_automation_hub.h`, the C application binary interface (ABI) version.
   The C++ interface in `native.hpp` has no stable ABI: rebuild C++ embedders against each release.
 - Symbols keep the default visibility: `native.hpp` has no export macros, and `native/tests/broker.cpp` links internal broker functions from `src/broker_internal.hpp` through the shared library.
 - `cmake --install` installs the library, `personal-automation-hub-native`, `personal-automation-hub-c`, the headers, an exported target `personal_automation_hub::native` (also available as an alias inside the build), `PersonalAutomationHubNativeConfig.cmake` (which finds nlohmann_json, the only public dependency), a version file with same-minor-version compatibility, and `personal-automation-hub-native.pc`, whose paths are relative to its own location when the install directories are relative.

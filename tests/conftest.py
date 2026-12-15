@@ -44,7 +44,7 @@ def socket_dir() -> Iterator[Path]:
     Socket paths are limited to about 100 bytes, which ``tmp_path`` alone can exceed on macOS, where it lies
     under ``/private/var/folders``.
     """
-    directory = Path(tempfile.mkdtemp(prefix="sb-"))
+    directory = Path(tempfile.mkdtemp(prefix="pah-"))
     try:
         yield directory
     finally:

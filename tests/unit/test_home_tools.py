@@ -26,7 +26,7 @@ TOKEN = "test-ha-token"
 def home_config(**overrides: Any) -> dict[str, Any]:
     table: dict[str, Any] = {
         "base_url": HA,
-        "token": "env:SB_TEST_HA_TOKEN",
+        "token": "env:PAH_TEST_HA_TOKEN",
         "expose": ["light.*", "climate.*", "sensor.*"],
     }
     table.update(overrides)
@@ -35,7 +35,7 @@ def home_config(**overrides: Any) -> dict[str, Any]:
 
 @pytest.fixture(autouse=True)
 def token_env(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("SB_TEST_HA_TOKEN", TOKEN)
+    monkeypatch.setenv("PAH_TEST_HA_TOKEN", TOKEN)
 
 
 def visible_ids(app: App, fake_http: FakeHttp, args: dict[str, Any] | None = None) -> list[str]:
@@ -117,7 +117,7 @@ def test_camera_tokens_never_reach_the_assistant(make_app: AppFactory, fake_http
     outcome = app.call("home_states", {}, Origin.ASSISTANT)
 
     assert [entity["entity_id"] for entity in outcome.data["entities"]] == ["camera.driveway"]
-    assert "sb-test-camera-token" not in json.dumps(outcome.data)
+    assert "pah-test-camera-token" not in json.dumps(outcome.data)
 
 
 def test_states_filter_by_domain_and_limit(make_app: AppFactory, fake_http: FakeHttp) -> None:
@@ -291,7 +291,7 @@ def test_allow_http_reaches_a_server_on_your_own_network(make_app: AppFactory, f
 @pytest.mark.parametrize(
     ("overrides", "message"),
     [
-        ({"token": "eyJhbGciOiJIUzI1NiJ9.sb-test"}, "token must be a secret reference"),
+        ({"token": "eyJhbGciOiJIUzI1NiJ9.pah-test"}, "token must be a secret reference"),
         ({"base_url": "https://user:pw@ha.example.test"}, "without credentials"),
         ({"base_url": None}, "base_url must be"),
         ({"deny_domains": ["Lock!"]}, "deny_domains must list"),
@@ -317,11 +317,11 @@ def test_a_refused_token_is_reported_without_the_token(make_app: AppFactory, fak
 def test_doctor_reports_the_token_and_an_empty_expose_list(
     make_app: AppFactory, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.delenv("SB_TEST_HA_TOKEN")
+    monkeypatch.delenv("PAH_TEST_HA_TOKEN")
     app = make_app(home_config(expose=[]))
 
     assert home.doctor(app.ctx) == [
-        "token: environment variable 'SB_TEST_HA_TOKEN' is not set",
+        "token: environment variable 'PAH_TEST_HA_TOKEN' is not set",
         "expose is empty, so the tools can see no entities",
     ]
 

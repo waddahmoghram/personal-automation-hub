@@ -60,7 +60,7 @@ def test_registration_migration_doctor_and_cached_status_are_offline(
 ) -> None:
     monkeypatch.setattr(AppContext, "secret", _forbidden)
     raw = config()
-    raw["connectors"]["monitoring"]["checks"]["server"]["bearer_token"] = "env:SB_MISSING_SYNTHETIC_TOKEN"
+    raw["connectors"]["monitoring"]["checks"]["server"]["bearer_token"] = "env:PAH_MISSING_SYNTHETIC_TOKEN"
     app = make_app(raw)
     service = _service(app)
     assert {tool.name: tool.tier for tool in app.registry.all() if tool.connector == "monitoring"} == {
@@ -392,7 +392,7 @@ def test_rules_notify_only_the_configured_self_channel_after_event_processing(
             "self": {
                 "type": "ntfy",
                 "server": "https://notify.example.test",
-                "topic": "env:SB_TEST_SELF_TOPIC",
+                "topic": "env:PAH_TEST_SELF_TOPIC",
             },
         }
     }
@@ -413,7 +413,7 @@ def test_rules_notify_only_the_configured_self_channel_after_event_processing(
             ],
         }
     ]
-    monkeypatch.setenv("SB_TEST_SELF_TOPIC", "synthetic-self-topic")
+    monkeypatch.setenv("PAH_TEST_SELF_TOPIC", "synthetic-self-topic")
     app = make_app(raw)
     service = _service(app)
     fake_http.add("GET", ENDPOINT, status=503, body=PRIVATE_MARKER, repeat=True)

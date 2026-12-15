@@ -290,12 +290,12 @@ const std::uint8_t *bytes(const std::string &text)
 }
 
 // Runs one C call with injection armed. The status is returned; an escaping exception fails the test.
-template <typename Function> sb_status armed(const std::int64_t after, const bool sticky_mode, Function function)
+template <typename Function> pah_status armed(const std::int64_t after, const bool sticky_mode, Function function)
 {
     triggered.store(false, std::memory_order_relaxed);
     sticky.store(sticky_mode, std::memory_order_relaxed);
     remaining.store(after, std::memory_order_relaxed);
-    sb_status status = SB_OK;
+    pah_status status = PAH_OK;
     bool escaped = false;
     try
     {
@@ -316,21 +316,21 @@ bool injected()
 }
 
 // Checks the status and report contract, then releases the buffer.
-void check_result(const sb_status status, sb_buffer &output, const bool report_on_success, const std::string &where)
+void check_result(const pah_status status, pah_buffer &output, const bool report_on_success, const std::string &where)
 {
-    expect(status == SB_OK || status == SB_INVALID_ARGUMENT || status == SB_RUNTIME_ERROR || status == SB_ALLOCATION_ERROR,
+    expect(status == PAH_OK || status == PAH_INVALID_ARGUMENT || status == PAH_RUNTIME_ERROR || status == PAH_ALLOCATION_ERROR,
            where + ": undocumented status code");
-    if (status == SB_ALLOCATION_ERROR || (status == SB_OK && !report_on_success))
+    if (status == PAH_ALLOCATION_ERROR || (status == PAH_OK && !report_on_success))
     {
         expect(output.data == nullptr && output.length == 0, where + ": a buffer was published without a report");
         return;
     }
     expect(output.data != nullptr && output.length > 0 && output.data[output.length] == 0, where + ": the report is missing or unterminated");
     const std::string text(reinterpret_cast<const char *>(output.data), output.length);
-    sb_buffer_free(&output);
-    expect(output.data == nullptr && output.length == 0, where + ": sb_buffer_free did not reset the buffer");
+    pah_buffer_free(&output);
+    expect(output.data == nullptr && output.length == 0, where + ": pah_buffer_free did not reset the buffer");
     expect(Json::accept(text), where + ": the report is not JSON");
-    if (status != SB_OK)
+    if (status != PAH_OK)
     {
         const auto report = Json::parse(text);
         expect(report.is_object() && report.value("status", "") == "error", where + ": a failure report lacks its error status");
@@ -372,18 +372,18 @@ bool create_attempt(const std::int64_t after, const bool sticky_mode)
 {
     Scratch directory;
     const auto configuration = inert(directory);
-    sb_runtime *runtime = nullptr;
-    sb_buffer error{nullptr, 0};
+    pah_runtime *runtime = nullptr;
+    pah_buffer error{nullptr, 0};
     const auto status = armed(after, sticky_mode,
                               [&]
                               {
-                                  return sb_runtime_create(bytes(configuration), configuration.size(), &runtime, &error);
+                                  return pah_runtime_create(bytes(configuration), configuration.size(), &runtime, &error);
                               });
     const bool failed = injected();
-    check_result(status, error, false, "sb_runtime_create");
-    expect((status == SB_OK) == (runtime != nullptr), "sb_runtime_create published a runtime inconsistently with its status");
-    sb_runtime_destroy(runtime);
-    expect(failed || status == SB_OK, "sb_runtime_create failed without an injected fault");
+    check_result(status, error, false, "pah_runtime_create");
+    expect((status == PAH_OK) == (runtime != nullptr), "pah_runtime_create published a runtime inconsistently with its status");
+    pah_runtime_destroy(runtime);
+    expect(failed || status == PAH_OK, "pah_runtime_create failed without an injected fault");
     return failed;
 }
 
@@ -391,16 +391,16 @@ bool destroy_attempt(const std::int64_t after, const bool sticky_mode)
 {
     Scratch directory;
     const auto configuration = inert(directory);
-    sb_runtime *runtime = nullptr;
-    sb_buffer output{nullptr, 0};
-    expect(sb_runtime_create(bytes(configuration), configuration.size(), &runtime, &output) == SB_OK, "cannot create a runtime to destroy");
-    expect(sb_runtime_call(runtime, bytes(CALL), CALL.size(), SB_ASSISTANT, &output) == SB_OK, "cannot exercise a runtime to destroy");
-    sb_buffer_free(&output);
+    pah_runtime *runtime = nullptr;
+    pah_buffer output{nullptr, 0};
+    expect(pah_runtime_create(bytes(configuration), configuration.size(), &runtime, &output) == PAH_OK, "cannot create a runtime to destroy");
+    expect(pah_runtime_call(runtime, bytes(CALL), CALL.size(), PAH_ASSISTANT, &output) == PAH_OK, "cannot exercise a runtime to destroy");
+    pah_buffer_free(&output);
     (void)armed(after, sticky_mode,
                 [&]
                 {
-                    sb_runtime_destroy(runtime);
-                    return SB_OK;
+                    pah_runtime_destroy(runtime);
+                    return PAH_OK;
                 });
     return injected();
 }
@@ -412,13 +412,13 @@ public:
     Engine()
     {
         const auto configuration = inert(directory_);
-        sb_buffer error{nullptr, 0};
-        expect(sb_runtime_create(bytes(configuration), configuration.size(), &runtime_, &error) == SB_OK, "cannot create the shared runtime");
+        pah_buffer error{nullptr, 0};
+        expect(pah_runtime_create(bytes(configuration), configuration.size(), &runtime_, &error) == PAH_OK, "cannot create the shared runtime");
     }
 
     ~Engine()
     {
-        sb_runtime_destroy(runtime_);
+        pah_runtime_destroy(runtime_);
     }
 
     Engine(const Engine &) = delete;
@@ -426,87 +426,88 @@ public:
 
     bool catalog(const std::int64_t after, const bool sticky_mode)
     {
-        sb_buffer output{nullptr, 0};
+        pah_buffer output{nullptr, 0};
         const auto status = armed(after, sticky_mode,
                                   [&]
                                   {
-                                      return sb_runtime_catalog(runtime_, &output);
+                                      return pah_runtime_catalog(runtime_, &output);
                                   });
-        return finish(status, output, "sb_runtime_catalog");
+        return finish(status, output, "pah_runtime_catalog");
     }
 
     bool call(const std::int64_t after, const bool sticky_mode)
     {
-        sb_buffer output{nullptr, 0};
+        pah_buffer output{nullptr, 0};
         const auto status = armed(after, sticky_mode,
                                   [&]
                                   {
-                                      return sb_runtime_call(runtime_, bytes(CALL), CALL.size(), SB_ASSISTANT, &output);
+                                      return pah_runtime_call(runtime_, bytes(CALL), CALL.size(), PAH_ASSISTANT, &output);
                                   });
-        return finish(status, output, "sb_runtime_call");
+        return finish(status, output, "pah_runtime_call");
     }
 
     bool call_outcome(const std::int64_t after, const bool sticky_mode)
     {
-        sb_buffer output{nullptr, 0};
-        sb_outcome outcome{};
+        pah_buffer output{nullptr, 0};
+        pah_outcome outcome{};
         const auto status = armed(after, sticky_mode,
                                   [&]
                                   {
-                                      return sb_runtime_call_outcome(runtime_, bytes(CALL), CALL.size(), SB_ASSISTANT, &outcome, &output);
+                                      return pah_runtime_call_outcome(runtime_, bytes(CALL), CALL.size(), PAH_ASSISTANT, &outcome, &output);
                                   });
-        expect(outcome.status >= SB_OUTCOME_OK && outcome.status <= SB_OUTCOME_ERROR && outcome.effect >= SB_EFFECT_NONE && outcome.effect <= SB_EFFECT_FAILED,
-               "sb_runtime_call_outcome: typed outcome is out of range");
+        expect(outcome.status >= PAH_OUTCOME_OK && outcome.status <= PAH_OUTCOME_ERROR && outcome.effect >= PAH_EFFECT_NONE &&
+                   outcome.effect <= PAH_EFFECT_FAILED,
+               "pah_runtime_call_outcome: typed outcome is out of range");
         expect(std::memchr(outcome.approval_id, 0, sizeof(outcome.approval_id)) != nullptr &&
                    std::memchr(outcome.action_id, 0, sizeof(outcome.action_id)) != nullptr,
-               "sb_runtime_call_outcome: an identifier is not terminated");
-        expect(status != SB_OK || outcome.effect == SB_EFFECT_NONE, "sb_runtime_call_outcome: a read call reported an effect");
-        return finish(status, output, "sb_runtime_call_outcome");
+               "pah_runtime_call_outcome: an identifier is not terminated");
+        expect(status != PAH_OK || outcome.effect == PAH_EFFECT_NONE, "pah_runtime_call_outcome: a read call reported an effect");
+        return finish(status, output, "pah_runtime_call_outcome");
     }
 
     bool rpc(const std::int64_t after, const bool sticky_mode)
     {
-        sb_buffer output{nullptr, 0};
+        pah_buffer output{nullptr, 0};
         const auto status = armed(after, sticky_mode,
                                   [&]
                                   {
-                                      return sb_runtime_rpc(runtime_, bytes(RPC), RPC.size(), &output);
+                                      return pah_runtime_rpc(runtime_, bytes(RPC), RPC.size(), &output);
                                   });
-        return finish(status, output, "sb_runtime_rpc");
+        return finish(status, output, "pah_runtime_rpc");
     }
 
     // After every sweep the runtime must still answer and its audit chain must still verify.
     void check_usable()
     {
-        sb_buffer output{nullptr, 0};
+        pah_buffer output{nullptr, 0};
         const std::string verify = R"({"tool":"audit_verify","arguments":{}})";
-        expect(sb_runtime_call(runtime_, bytes(CALL), CALL.size(), SB_ASSISTANT, &output) == SB_OK, "the runtime stopped answering after allocation faults");
+        expect(pah_runtime_call(runtime_, bytes(CALL), CALL.size(), PAH_ASSISTANT, &output) == PAH_OK, "the runtime stopped answering after allocation faults");
         const std::string status(reinterpret_cast<const char *>(output.data), output.length);
-        sb_buffer_free(&output);
+        pah_buffer_free(&output);
         expect(Json::parse(status).value("status", "") == "ok", "a status call failed after allocation faults");
-        expect(sb_runtime_call(runtime_, bytes(verify), verify.size(), SB_ASSISTANT, &output) == SB_OK,
+        expect(pah_runtime_call(runtime_, bytes(verify), verify.size(), PAH_ASSISTANT, &output) == PAH_OK,
                "the audit check could not run after allocation faults");
         const std::string audit(reinterpret_cast<const char *>(output.data), output.length);
-        sb_buffer_free(&output);
+        pah_buffer_free(&output);
         const auto report = Json::parse(audit);
         expect(report.value("status", "") == "ok" && report.contains("data") && report["data"].value("chain_matches", false),
                "the audit chain did not verify after allocation faults; look for a silently truncated digest or identifier");
     }
 
 private:
-    bool finish(const sb_status status, sb_buffer &output, const std::string &where)
+    bool finish(const pah_status status, pah_buffer &output, const std::string &where)
     {
         const bool failed = injected();
         check_result(status, output, true, where);
-        expect(failed || status == SB_OK, where + " failed without an injected fault");
+        expect(failed || status == PAH_OK, where + " failed without an injected fault");
         return failed;
     }
 
     Scratch directory_;
-    sb_runtime *runtime_ = nullptr;
+    pah_runtime *runtime_ = nullptr;
 };
 
-// The first allocation inside sb_runtime_create must reach the replacement, or the sweep would prove nothing.
+// The first allocation inside pah_runtime_create must reach the replacement, or the sweep would prove nothing.
 bool replacement_reaches_library()
 {
     return create_attempt(0, false);
@@ -528,25 +529,25 @@ int main()
         for (const bool sticky_mode : {false, true})
         {
             const auto current = sticky_mode ? step * STICKY_FACTOR : step;
-            sweep("sb_runtime_create", sticky_mode, current, create_attempt);
-            sweep("sb_runtime_destroy", sticky_mode, current, destroy_attempt);
+            sweep("pah_runtime_create", sticky_mode, current, create_attempt);
+            sweep("pah_runtime_destroy", sticky_mode, current, destroy_attempt);
             Engine engine;
-            sweep("sb_runtime_catalog", sticky_mode, current,
+            sweep("pah_runtime_catalog", sticky_mode, current,
                   [&](const std::int64_t after, const bool mode)
                   {
                       return engine.catalog(after, mode);
                   });
-            sweep("sb_runtime_call", sticky_mode, current,
+            sweep("pah_runtime_call", sticky_mode, current,
                   [&](const std::int64_t after, const bool mode)
                   {
                       return engine.call(after, mode);
                   });
-            sweep("sb_runtime_call_outcome", sticky_mode, current,
+            sweep("pah_runtime_call_outcome", sticky_mode, current,
                   [&](const std::int64_t after, const bool mode)
                   {
                       return engine.call_outcome(after, mode);
                   });
-            sweep("sb_runtime_rpc", sticky_mode, current,
+            sweep("pah_runtime_rpc", sticky_mode, current,
                   [&](const std::int64_t after, const bool mode)
                   {
                       return engine.rpc(after, mode);

@@ -16,7 +16,7 @@ from personal_automation_hub.errors import ConfigError
 from tests.conftest import AppFactory
 from tests.fakes import FakeHttp
 
-TOKEN_ENV = "SB_TEST_LINKEDIN_TOKEN"
+TOKEN_ENV = "PAH_TEST_LINKEDIN_TOKEN"
 RAW_TOKEN = "AQV-synthetic-raw-token-0000"
 PUBLISHING = {
     "publishing_enabled": True,

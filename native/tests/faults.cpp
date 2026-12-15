@@ -181,16 +181,16 @@ const std::uint8_t *bytes(const std::string &text)
 void expect_c_creation_failure(const Json &configuration, const std::string &code, const std::string &message)
 {
     const auto text = configuration.dump();
-    sb_runtime *runtime = nullptr;
-    sb_buffer report{nullptr, 0};
-    const auto status = sb_runtime_create(bytes(text), text.size(), &runtime, &report);
+    pah_runtime *runtime = nullptr;
+    pah_buffer report{nullptr, 0};
+    const auto status = pah_runtime_create(bytes(text), text.size(), &runtime, &report);
     const std::string body = report.data == nullptr ? std::string() : std::string(reinterpret_cast<const char *>(report.data), report.length);
-    sb_buffer_free(&report);
+    pah_buffer_free(&report);
     if (runtime != nullptr)
     {
-        sb_runtime_destroy(runtime);
+        pah_runtime_destroy(runtime);
     }
-    expect(status == SB_RUNTIME_ERROR && runtime == nullptr, message + ": wrong C status or a published runtime");
+    expect(status == PAH_RUNTIME_ERROR && runtime == nullptr, message + ": wrong C status or a published runtime");
     expect(Json::accept(body), message + ": the C error report is not JSON");
     const auto parsed = Json::parse(body);
     expect(parsed.value("status", "") == "error" && parsed.value("code", "") == code, message + ": the C error report has the wrong code");
@@ -377,7 +377,8 @@ void locked_database_is_reported_then_recovers()
         blocker.rollback();
         expect(reported, "a locked database was not reported as an error");
     }
-    expect(runtime.call("personal_automation_hub_status", Json::object()).value("status", "") == "ok", "the runtime did not recover after the lock was released");
+    expect(runtime.call("personal_automation_hub_status", Json::object()).value("status", "") == "ok",
+           "the runtime did not recover after the lock was released");
     expect(chain_matches(runtime), "the audit chain did not verify after a lock timeout");
 }
 
@@ -385,27 +386,27 @@ void locked_database_is_reported_through_the_c_interface()
 {
     Directory directory;
     const auto text = test::configuration(directory, {}).dump();
-    sb_runtime *runtime = nullptr;
-    sb_buffer output{nullptr, 0};
-    expect(sb_runtime_create(bytes(text), text.size(), &runtime, &output) == SB_OK && runtime != nullptr, "the C runtime could not be created");
+    pah_runtime *runtime = nullptr;
+    pah_buffer output{nullptr, 0};
+    expect(pah_runtime_create(bytes(text), text.size(), &runtime, &output) == PAH_OK && runtime != nullptr, "the C runtime could not be created");
     const std::string request = "{\"tool\":\"personal_automation_hub_status\",\"arguments\":{}}";
-    sb_status status = SB_OK;
+    pah_status status = PAH_OK;
     std::string body;
     {
         Database blocker(directory.path / "native-state.sqlite3");
         blocker.begin();
-        status = sb_runtime_call(runtime, bytes(request), request.size(), SB_ASSISTANT, &output);
+        status = pah_runtime_call(runtime, bytes(request), request.size(), PAH_ASSISTANT, &output);
         body = output.data == nullptr ? std::string() : std::string(reinterpret_cast<const char *>(output.data), output.length);
-        sb_buffer_free(&output);
+        pah_buffer_free(&output);
         blocker.rollback();
     }
     expect(Json::accept(body), "a C result under a locked database is not JSON");
     const auto report = Json::parse(body);
-    expect((status == SB_RUNTIME_ERROR && report.value("code", "") == "database") || (status == SB_OK && report.value("status", "") == "error"),
+    expect((status == PAH_RUNTIME_ERROR && report.value("code", "") == "database") || (status == PAH_OK && report.value("status", "") == "error"),
            "a locked database was not reported through the C interface");
-    expect(sb_runtime_call(runtime, bytes(request), request.size(), SB_ASSISTANT, &output) == SB_OK, "the C runtime did not recover");
-    sb_buffer_free(&output);
-    sb_runtime_destroy(runtime);
+    expect(pah_runtime_call(runtime, bytes(request), request.size(), PAH_ASSISTANT, &output) == PAH_OK, "the C runtime did not recover");
+    pah_buffer_free(&output);
+    pah_runtime_destroy(runtime);
 }
 }  // namespace
 

@@ -226,7 +226,7 @@ Every `act` report follows the shared [cross-engine contract](../../contracts/RE
   Nothing here resends anything.
 - `status` keeps its values `rejected`, `observed` and `requested_unconfirmed`.
 
-Through the C interface, an accepted report is therefore `SB_EFFECT_CONFIRMED` or `SB_EFFECT_UNCONFIRMED`, a rejected report is `SB_EFFECT_RETURNED`, and an unknown report is `SB_EFFECT_UNKNOWN`.
+Through the C interface, an accepted report is therefore `PAH_EFFECT_CONFIRMED` or `PAH_EFFECT_UNCONFIRMED`, a rejected report is `PAH_EFFECT_RETURNED`, and an unknown report is `PAH_EFFECT_UNKNOWN`.
 Earlier native receipts set `confirmed = false` on rejections and had no `effect_unknown`.
 
 Every receipt has `physical_delivery_verified = false`, `retry_safe = false`, observations and safe error metadata.

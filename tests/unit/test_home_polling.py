@@ -29,7 +29,7 @@ pytest_plugins = ["tests.unit.test_home_support"]
 def test_registration_is_offline_with_lazy_secrets_and_only_opt_in_jobs(
     home_app: AppFactory, fake_http: FakeHttp, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.delenv("SB_HOME_EXTENSION_TOKEN")
+    monkeypatch.delenv("PAH_HOME_EXTENSION_TOKEN")
     app = home_app(configuration(polling=True))
     assert fake_http.requests == []
     assert [job.name for job in app.ctx.scheduler.jobs() if job.name.startswith("home.")] == ["home.poll"]

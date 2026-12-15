@@ -18,7 +18,7 @@ pytestmark = pytest.mark.integration
 def test_social_connectors_register_and_list_tools_without_account_calls(
     make_app: AppFactory, fake_http: FakeHttp, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("SB_TEST_TELEGRAM_BOT", TOKEN)
+    monkeypatch.setenv("PAH_TEST_TELEGRAM_BOT", TOKEN)
     linkedin = tmp_path / "linkedin"
     whatsapp = tmp_path / "whatsapp"
     linkedin.mkdir(mode=0o700)

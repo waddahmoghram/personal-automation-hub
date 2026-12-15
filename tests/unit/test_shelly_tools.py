@@ -428,10 +428,10 @@ def test_control_fingerprints_do_not_bind_or_resolve_secret_values(
         raise AssertionError("listing target fingerprints must not resolve secrets")
 
     monkeypatch.setattr(AppContext, "secret", forbidden)
-    monkeypatch.setenv("SB_TEST_SHELLY_PASSWORD", "synthetic-first-value")
+    monkeypatch.setenv("PAH_TEST_SHELLY_PASSWORD", "synthetic-first-value")
     first = make_app(config(controls=True, password=True))
     first_target = control_args(first)["target"]
-    monkeypatch.setenv("SB_TEST_SHELLY_PASSWORD", "synthetic-rotated-value")
+    monkeypatch.setenv("PAH_TEST_SHELLY_PASSWORD", "synthetic-rotated-value")
     second = make_app(config(controls=True, password=True))
     assert control_args(second)["target"] == first_target
     assert fake_http.requests == []

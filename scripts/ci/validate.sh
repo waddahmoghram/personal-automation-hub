@@ -229,13 +229,13 @@ EOF
 // Calls only version queries: no runtime is created, no state is written and nothing is contacted.
 int main()
 {
-    static_assert(personal_automation_hub::MAX_REQUEST_BYTES == SB_MAX_INPUT_BYTES);
-    if (sb_abi_version() != SB_ABI_VERSION)
+    static_assert(personal_automation_hub::MAX_REQUEST_BYTES == PAH_MAX_INPUT_BYTES);
+    if (pah_abi_version() != PAH_ABI_VERSION)
     {
         std::fputs("ERROR: the installed library and header disagree on the ABI version\n", stderr);
         return 1;
     }
-    std::printf("personal-automation-hub-native ABI %u revision %u\n", sb_abi_version(), sb_abi_revision());
+    std::printf("personal-automation-hub-native ABI %u revision %u\n", pah_abi_version(), pah_abi_revision());
     return 0;
 }
 EOF
@@ -246,12 +246,12 @@ EOF
 
 int main(void)
 {
-    if (sb_abi_version() != SB_ABI_VERSION)
+    if (pah_abi_version() != PAH_ABI_VERSION)
     {
         fputs("ERROR: the installed library and header disagree on the ABI version\n", stderr);
         return 1;
     }
-    printf("personal-automation-hub-native C ABI %u\n", (unsigned int)sb_abi_version());
+    printf("personal-automation-hub-native C ABI %u\n", (unsigned int)pah_abi_version());
     return 0;
 }
 EOF

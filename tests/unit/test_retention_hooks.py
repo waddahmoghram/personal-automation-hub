@@ -71,7 +71,7 @@ def test_connectors_without_a_hook_report_none() -> None:
 def test_telegram_keeps_replies_in_flight_or_of_unknown_outcome(
     make_app: AppFactory, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("SB_TEST_TELEGRAM_BOT", TOKEN)
+    monkeypatch.setenv("PAH_TEST_TELEGRAM_BOT", TOKEN)
     app = make_app(telegram_config())
     states = [
         ("new", OLD),

@@ -33,8 +33,8 @@ from tests.fixtures.mail.fakes import FakeImap, FakeImapServer, FakeMailbox
 
 DEVICE_URL = "https://login.microsoftonline.com/consumers/oauth2/v2.0/devicecode"
 TOKEN_URL = "https://login.microsoftonline.com/consumers/oauth2/v2.0/token"
-PASSWORD_ENV = "SB_TEST_MAIL_CLI_PASSWORD"
-CLIENT_SECRET_ENV = "SB_TEST_MAIL_CLI_CLIENT_SECRET"
+PASSWORD_ENV = "PAH_TEST_MAIL_CLI_PASSWORD"
+CLIENT_SECRET_ENV = "PAH_TEST_MAIL_CLI_CLIENT_SECRET"
 OUTLOOK = {"provider": "outlook", "address": "alex@example.com", "auth": "oauth2", "client_id": "client-123"}
 GMAIL = {
     "provider": "gmail",

@@ -20,8 +20,8 @@ from personal_automation_hub.connectors.webhooks.receiver import WebhookReceiver
 from personal_automation_hub.errors import ConfigError
 from tests.conftest import AppFactory
 
-SECRET_ENV = "SB_TEST_HOOK_SECRET"
-UNSET_ENV = "SB_TEST_UNSET_HOOK_SECRET"
+SECRET_ENV = "PAH_TEST_HOOK_SECRET"
+UNSET_ENV = "PAH_TEST_UNSET_HOOK_SECRET"
 HOOKS = {
     "ci": {"verify": "hmac-sha256", "secret": f"env:{SECRET_ENV}"},
     "gh": {"verify": "github", "secret": f"env:{SECRET_ENV}"},

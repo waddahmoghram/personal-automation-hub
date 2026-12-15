@@ -332,6 +332,6 @@ def test_speech_token_is_still_lazy_and_missing_credentials_send_nothing(
     home_app: AppFactory, fake_http: FakeHttp, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     app = home_app(configuration(speaking=True))
-    monkeypatch.delenv("SB_HOME_EXTENSION_TOKEN")
+    monkeypatch.delenv("PAH_HOME_EXTENSION_TOKEN")
     assert app.call("home_announce", announcement(app), Origin.HUMAN).status == "error"
     assert fake_http.requests == []

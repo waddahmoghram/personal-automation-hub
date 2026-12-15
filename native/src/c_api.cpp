@@ -13,7 +13,7 @@
 #include <string>
 #include <utility>
 
-struct sb_runtime
+struct pah_runtime
 {
     std::unique_ptr<personal_automation_hub::Runtime> value;
 };
@@ -24,23 +24,23 @@ using personal_automation_hub::Error;
 using personal_automation_hub::Json;
 
 constexpr std::size_t IDENTIFIER_LENGTH = 32;
-static_assert(sizeof(sb_outcome{}.approval_id) == IDENTIFIER_LENGTH + 1 && sizeof(sb_outcome{}.action_id) == IDENTIFIER_LENGTH + 1);
+static_assert(sizeof(pah_outcome{}.approval_id) == IDENTIFIER_LENGTH + 1 && sizeof(pah_outcome{}.action_id) == IDENTIFIER_LENGTH + 1);
 
-bool empty_output(const sb_buffer *output)
+bool empty_output(const pah_buffer *output)
 {
     return output != nullptr && output->data == nullptr && output->length == 0;
 }
 
 std::string input(const uint8_t *data, const size_t length)
 {
-    if (length > SB_MAX_INPUT_BYTES || (data == nullptr && length != 0))
+    if (length > PAH_MAX_INPUT_BYTES || (data == nullptr && length != 0))
     {
         throw Error("invalid", "native C input pointer or byte count is invalid");
     }
     return length == 0 ? std::string() : std::string(reinterpret_cast<const char *>(data), length);
 }
 
-void write(sb_buffer *output, const Json &value)
+void write(pah_buffer *output, const Json &value)
 {
     const auto text = value.dump();
     if (text.size() > 8 * personal_automation_hub::MAX_REQUEST_BYTES)
@@ -58,7 +58,7 @@ void write(sb_buffer *output, const Json &value)
     output->length = text.size();
 }
 
-sb_status failure(sb_buffer *output, const sb_status status, const char *code, const char *message) noexcept
+pah_status failure(pah_buffer *output, const pah_status status, const char *code, const char *message) noexcept
 {
     try
     {
@@ -68,16 +68,16 @@ sb_status failure(sb_buffer *output, const sb_status status, const char *code, c
     {
         // The C boundary must never propagate an exception, including during error allocation.
         std::fputs("ERROR: native C error report could not be allocated\n", stderr);
-        return SB_ALLOCATION_ERROR;
+        return PAH_ALLOCATION_ERROR;
     }
     return status;
 }
 
-template <typename Function> sb_status guarded(sb_buffer *output, Function function, const bool write_result = true) noexcept
+template <typename Function> pah_status guarded(pah_buffer *output, Function function, const bool write_result = true) noexcept
 {
     if (!empty_output(output))
     {
-        return SB_INVALID_ARGUMENT;
+        return PAH_INVALID_ARGUMENT;
     }
     try
     {
@@ -86,29 +86,29 @@ template <typename Function> sb_status guarded(sb_buffer *output, Function funct
         {
             write(output, result);
         }
-        return SB_OK;
+        return PAH_OK;
     }
     catch (const Error &error)
     {
-        return failure(output, error.code() == "invalid" || error.code() == "schema" ? SB_INVALID_ARGUMENT : SB_RUNTIME_ERROR, error.code().c_str(),
+        return failure(output, error.code() == "invalid" || error.code() == "schema" ? PAH_INVALID_ARGUMENT : PAH_RUNTIME_ERROR, error.code().c_str(),
                        error.what());
     }
     catch (const std::bad_alloc &)
     {
         std::fputs("ERROR: native C allocation failed\n", stderr);
-        return SB_ALLOCATION_ERROR;
+        return PAH_ALLOCATION_ERROR;
     }
     catch (const std::exception &)
     {
-        return failure(output, SB_RUNTIME_ERROR, "internal", "unexpected native C failure; inspect state before retrying external effects");
+        return failure(output, PAH_RUNTIME_ERROR, "internal", "unexpected native C failure; inspect state before retrying external effects");
     }
     catch (...)
     {
-        return failure(output, SB_RUNTIME_ERROR, "internal", "unknown native C failure; no exception crossed the C boundary");
+        return failure(output, PAH_RUNTIME_ERROR, "internal", "unknown native C failure; no exception crossed the C boundary");
     }
 }
 
-personal_automation_hub::Runtime &runtime_value(sb_runtime *runtime)
+personal_automation_hub::Runtime &runtime_value(pah_runtime *runtime)
 {
     if (runtime == nullptr || !runtime->value)
     {
@@ -124,20 +124,21 @@ struct CallRequest
     personal_automation_hub::Origin origin;
 };
 
-CallRequest call_request(const uint8_t *request, const size_t length, const sb_origin origin)
+CallRequest call_request(const uint8_t *request, const size_t length, const pah_origin origin)
 {
     const auto message = personal_automation_hub::parse_json(input(request, length));
     personal_automation_hub::check_object(message, {"tool", "arguments"}, {"tool"});
-    CallRequest result{personal_automation_hub::string_field(message, "tool", 64, true, 1), message.value("arguments", Json::object()), personal_automation_hub::Origin::assistant};
+    CallRequest result{personal_automation_hub::string_field(message, "tool", 64, true, 1), message.value("arguments", Json::object()),
+                       personal_automation_hub::Origin::assistant};
     switch (origin)
     {
-    case SB_ASSISTANT:
+    case PAH_ASSISTANT:
         result.origin = personal_automation_hub::Origin::assistant;
         break;
-    case SB_RULE:
+    case PAH_RULE:
         result.origin = personal_automation_hub::Origin::rule;
         break;
-    case SB_HUMAN:
+    case PAH_HUMAN:
         result.origin = personal_automation_hub::Origin::human;
         break;
     default:
@@ -188,69 +189,69 @@ int32_t outcome_status(const Json &report) noexcept
     const auto *status = member(report, "status");
     if (status == nullptr || !status->is_string())
     {
-        return SB_OUTCOME_ERROR;
+        return PAH_OUTCOME_ERROR;
     }
     const auto &text = status->get_ref<const std::string &>();
     if (text == "ok")
     {
-        return SB_OUTCOME_OK;
+        return PAH_OUTCOME_OK;
     }
     if (text == "pending")
     {
-        return SB_OUTCOME_PENDING;
+        return PAH_OUTCOME_PENDING;
     }
     if (text == "denied")
     {
-        return SB_OUTCOME_DENIED;
+        return PAH_OUTCOME_DENIED;
     }
     if (text == "invalid")
     {
-        return SB_OUTCOME_INVALID;
+        return PAH_OUTCOME_INVALID;
     }
-    return SB_OUTCOME_ERROR;
+    return PAH_OUTCOME_ERROR;
 }
 
 // Applies the typed-outcome table in contracts/README.md. The journal entry decides first: any report without
 // one (a read, pending approval or refusal before execution) has no effect, whatever its status. A `failed`
 // entry stays failed under `invalid` or `error`, as when a write handler rejects its arguments after the attempt
 // was recorded. The status only guards against contradictions, and contradictory or malformed journal data never
-// upgrades an effect: it maps to SB_EFFECT_UNKNOWN.
+// upgrades an effect: it maps to PAH_EFFECT_UNKNOWN.
 int32_t outcome_effect(const Json &report, const int32_t status) noexcept
 {
     const auto *action = member(report, "action");
     if (action == nullptr || action->is_null())
     {
-        return SB_EFFECT_NONE;
+        return PAH_EFFECT_NONE;
     }
     const auto *state = member(*action, "state");
     if (state == nullptr || !state->is_string())
     {
-        return SB_EFFECT_UNKNOWN;
+        return PAH_EFFECT_UNKNOWN;
     }
     const auto &text = state->get_ref<const std::string &>();
     if (text == "failed")
     {
-        return status == SB_OUTCOME_OK ? SB_EFFECT_UNKNOWN : SB_EFFECT_FAILED;
+        return status == PAH_OUTCOME_OK ? PAH_EFFECT_UNKNOWN : PAH_EFFECT_FAILED;
     }
-    if (text != "succeeded" || status != SB_OUTCOME_OK)
+    if (text != "succeeded" || status != PAH_OUTCOME_OK)
     {
-        return SB_EFFECT_UNKNOWN;
+        return PAH_EFFECT_UNKNOWN;
     }
     const auto *data = member(report, "data");
     const auto *unknown = data == nullptr ? nullptr : member(*data, "effect_unknown");
     if (unknown != nullptr && unknown->is_boolean() && unknown->get<bool>())
     {
-        return SB_EFFECT_UNKNOWN;
+        return PAH_EFFECT_UNKNOWN;
     }
     const auto *confirmed = data == nullptr ? nullptr : member(*data, "confirmed");
     if (confirmed != nullptr && confirmed->is_boolean())
     {
-        return confirmed->get<bool>() ? SB_EFFECT_CONFIRMED : SB_EFFECT_UNCONFIRMED;
+        return confirmed->get<bool>() ? PAH_EFFECT_CONFIRMED : PAH_EFFECT_UNCONFIRMED;
     }
-    return SB_EFFECT_RETURNED;
+    return PAH_EFFECT_RETURNED;
 }
 
-void describe(const Json &report, sb_outcome &outcome) noexcept
+void describe(const Json &report, pah_outcome &outcome) noexcept
 {
     outcome.status = outcome_status(report);
     outcome.effect = outcome_effect(report, outcome.status);
@@ -262,17 +263,17 @@ void describe(const Json &report, sb_outcome &outcome) noexcept
 
 extern "C"
 {
-    uint32_t sb_abi_version(void)
+    uint32_t pah_abi_version(void)
     {
-        return SB_ABI_VERSION;
+        return PAH_ABI_VERSION;
     }
 
-    uint32_t sb_abi_revision(void)
+    uint32_t pah_abi_revision(void)
     {
-        return SB_ABI_REVISION;
+        return PAH_ABI_REVISION;
     }
 
-    sb_status sb_runtime_create(const uint8_t *configuration, const size_t length, sb_runtime **output, sb_buffer *error)
+    pah_status pah_runtime_create(const uint8_t *configuration, const size_t length, pah_runtime **output, pah_buffer *error)
     {
         return guarded(
             error,
@@ -282,7 +283,7 @@ extern "C"
                 {
                     throw Error("invalid", "native C creation requires an initially null output handle");
                 }
-                auto handle = std::make_unique<sb_runtime>();
+                auto handle = std::make_unique<pah_runtime>();
                 handle->value = std::make_unique<personal_automation_hub::Runtime>(personal_automation_hub::parse_json(input(configuration, length)));
                 *output = handle.release();
                 return nullptr;
@@ -290,12 +291,12 @@ extern "C"
             false);
     }
 
-    void sb_runtime_destroy(sb_runtime *runtime)
+    void pah_runtime_destroy(pah_runtime *runtime)
     {
         delete runtime;
     }
 
-    sb_status sb_runtime_catalog(sb_runtime *runtime, sb_buffer *output)
+    pah_status pah_runtime_catalog(pah_runtime *runtime, pah_buffer *output)
     {
         return guarded(output,
                        [&]
@@ -304,7 +305,7 @@ extern "C"
                        });
     }
 
-    sb_status sb_runtime_call(sb_runtime *runtime, const uint8_t *request, const size_t length, const sb_origin origin, sb_buffer *output)
+    pah_status pah_runtime_call(pah_runtime *runtime, const uint8_t *request, const size_t length, const pah_origin origin, pah_buffer *output)
     {
         return guarded(output,
                        [&]
@@ -314,12 +315,12 @@ extern "C"
                        });
     }
 
-    sb_status sb_runtime_call_outcome(sb_runtime *runtime, const uint8_t *request, const size_t length, const sb_origin origin, sb_outcome *outcome,
-                                      sb_buffer *report)
+    pah_status pah_runtime_call_outcome(pah_runtime *runtime, const uint8_t *request, const size_t length, const pah_origin origin, pah_outcome *outcome,
+                                        pah_buffer *report)
     {
         if (outcome != nullptr)
         {
-            *outcome = sb_outcome{};
+            *outcome = pah_outcome{};
         }
         enum class Stage
         {
@@ -345,15 +346,15 @@ extern "C"
                                     });
         // A described outcome stays valid even if its report could not be returned. Without one, an engine
         // failure may have interrupted an attempt, so its effect is unknown rather than none.
-        if (status != SB_OK && outcome != nullptr && stage != Stage::described)
+        if (status != PAH_OK && outcome != nullptr && stage != Stage::described)
         {
-            outcome->status = SB_OUTCOME_ERROR;
-            outcome->effect = stage == Stage::running ? SB_EFFECT_UNKNOWN : SB_EFFECT_NONE;
+            outcome->status = PAH_OUTCOME_ERROR;
+            outcome->effect = stage == Stage::running ? PAH_EFFECT_UNKNOWN : PAH_EFFECT_NONE;
         }
         return status;
     }
 
-    sb_status sb_runtime_approval(sb_runtime *runtime, const uint8_t *id, const size_t length, sb_buffer *output)
+    pah_status pah_runtime_approval(pah_runtime *runtime, const uint8_t *id, const size_t length, pah_buffer *output)
     {
         return guarded(output,
                        [&]() -> Json
@@ -377,7 +378,7 @@ extern "C"
                        });
     }
 
-    sb_status sb_runtime_approve(sb_runtime *runtime, const uint8_t *id, const size_t length, sb_buffer *output)
+    pah_status pah_runtime_approve(pah_runtime *runtime, const uint8_t *id, const size_t length, pah_buffer *output)
     {
         return guarded(output,
                        [&]
@@ -386,7 +387,7 @@ extern "C"
                        });
     }
 
-    sb_status sb_runtime_deny(sb_runtime *runtime, const uint8_t *id, const size_t length, sb_buffer *output)
+    pah_status pah_runtime_deny(pah_runtime *runtime, const uint8_t *id, const size_t length, pah_buffer *output)
     {
         return guarded(output,
                        [&]
@@ -395,7 +396,7 @@ extern "C"
                        });
     }
 
-    sb_status sb_runtime_tick(sb_runtime *runtime, sb_buffer *output)
+    pah_status pah_runtime_tick(pah_runtime *runtime, pah_buffer *output)
     {
         return guarded(output,
                        [&]
@@ -404,7 +405,7 @@ extern "C"
                        });
     }
 
-    sb_status sb_runtime_rpc(sb_runtime *runtime, const uint8_t *request, const size_t length, sb_buffer *output)
+    pah_status pah_runtime_rpc(pah_runtime *runtime, const uint8_t *request, const size_t length, pah_buffer *output)
     {
         return guarded(output,
                        [&]
@@ -413,7 +414,7 @@ extern "C"
                        });
     }
 
-    sb_status sb_runtime_actions(sb_runtime *runtime, const uint8_t *filter, const size_t length, sb_buffer *output)
+    pah_status pah_runtime_actions(pah_runtime *runtime, const uint8_t *filter, const size_t length, pah_buffer *output)
     {
         return guarded(output,
                        [&]
@@ -428,7 +429,7 @@ extern "C"
                        });
     }
 
-    sb_status sb_runtime_reconcile(sb_runtime *runtime, const uint8_t *request, const size_t length, sb_buffer *output)
+    pah_status pah_runtime_reconcile(pah_runtime *runtime, const uint8_t *request, const size_t length, pah_buffer *output)
     {
         return guarded(output,
                        [&]
@@ -442,7 +443,7 @@ extern "C"
                        });
     }
 
-    sb_status sb_runtime_kill_switch(sb_runtime *runtime, const int32_t mode, sb_buffer *output)
+    pah_status pah_runtime_kill_switch(pah_runtime *runtime, const int32_t mode, pah_buffer *output)
     {
         return guarded(output,
                        [&]
@@ -465,7 +466,7 @@ extern "C"
                        });
     }
 
-    sb_status sb_runtime_backup(sb_runtime *runtime, const uint8_t *path, const size_t length, sb_buffer *output)
+    pah_status pah_runtime_backup(pah_runtime *runtime, const uint8_t *path, const size_t length, pah_buffer *output)
     {
         return guarded(output,
                        [&]
@@ -475,7 +476,7 @@ extern "C"
                        });
     }
 
-    sb_status sb_runtime_purge(sb_runtime *runtime, const int32_t dry_run, sb_buffer *output)
+    pah_status pah_runtime_purge(pah_runtime *runtime, const int32_t dry_run, pah_buffer *output)
     {
         return guarded(output,
                        [&]
@@ -488,7 +489,7 @@ extern "C"
                        });
     }
 
-    sb_status sb_verify_backup(const uint8_t *path, const size_t length, sb_buffer *output)
+    pah_status pah_verify_backup(const uint8_t *path, const size_t length, pah_buffer *output)
     {
         return guarded(output,
                        [&]
@@ -497,7 +498,7 @@ extern "C"
                        });
     }
 
-    void sb_runtime_cancel(sb_runtime *runtime)
+    void pah_runtime_cancel(pah_runtime *runtime)
     {
         // No lock, allocation or exception: Runtime::cancel is noexcept and only signals the call in progress.
         if (runtime != nullptr && runtime->value)
@@ -506,7 +507,7 @@ extern "C"
         }
     }
 
-    void sb_buffer_free(sb_buffer *buffer)
+    void pah_buffer_free(pah_buffer *buffer)
     {
         if (buffer != nullptr)
         {

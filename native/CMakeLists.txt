@@ -9,7 +9,7 @@ option(PERSONAL_AUTOMATION_HUB_BUILD_FUZZERS "Build libFuzzer targets; requires 
 option(PERSONAL_AUTOMATION_HUB_WARNINGS_AS_ERRORS "Treat compiler warnings in Personal Automation Hub targets as errors" OFF)
 option(PERSONAL_AUTOMATION_HUB_COVERAGE "Instrument Personal Automation Hub targets for gcov-format line coverage" OFF)
 set(PERSONAL_AUTOMATION_HUB_SANITIZE "" CACHE STRING "Sanitizers as a CMake list: address, undefined, leak, thread")
-# The shared library's SONAME tracks SB_ABI_VERSION in include/personal_automation_hub/personal_automation_hub.h; bump them together.
+# The shared library's SONAME tracks PAH_ABI_VERSION in include/personal_automation_hub/personal_automation_hub.h; bump them together.
 set(PERSONAL_AUTOMATION_HUB_SOVERSION 1)
 
 set(CMAKE_CXX_STANDARD 20)

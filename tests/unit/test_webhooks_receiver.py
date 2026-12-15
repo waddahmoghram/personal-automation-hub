@@ -29,11 +29,11 @@ FIXTURES = Path(__file__).resolve().parent.parent / "fixtures" / "webhooks"
 SECRET = "test-secret"
 NOW = 1_800_000_000.0
 HOOKS = {
-    "ci": {"verify": "hmac-sha256", "secret": "env:SB_TEST_HOOK_SECRET"},
-    "gh": {"verify": "github", "secret": "env:SB_TEST_HOOK_SECRET"},
-    "backup": {"verify": "token-header", "header": "X-Backup-Token", "secret": "env:SB_TEST_HOOK_SECRET"},
-    "outlook": {"verify": "msgraph", "secret": "env:SB_TEST_GRAPH_STATE"},
-    "gcal": {"verify": "google-calendar", "secret": "env:SB_TEST_HOOK_SECRET"},
+    "ci": {"verify": "hmac-sha256", "secret": "env:PAH_TEST_HOOK_SECRET"},
+    "gh": {"verify": "github", "secret": "env:PAH_TEST_HOOK_SECRET"},
+    "backup": {"verify": "token-header", "header": "X-Backup-Token", "secret": "env:PAH_TEST_HOOK_SECRET"},
+    "outlook": {"verify": "msgraph", "secret": "env:PAH_TEST_GRAPH_STATE"},
+    "gcal": {"verify": "google-calendar", "secret": "env:PAH_TEST_HOOK_SECRET"},
 }
 
 
@@ -46,8 +46,8 @@ def webhooks_config(hooks: dict[str, Any], **extra: Any) -> dict[str, Any]:
 
 @pytest.fixture
 def app(make_app: AppFactory, monkeypatch: pytest.MonkeyPatch) -> App:
-    monkeypatch.setenv("SB_TEST_HOOK_SECRET", SECRET)
-    monkeypatch.setenv("SB_TEST_GRAPH_STATE", "test-client-state")
+    monkeypatch.setenv("PAH_TEST_HOOK_SECRET", SECRET)
+    monkeypatch.setenv("PAH_TEST_GRAPH_STATE", "test-client-state")
     return make_app(webhooks_config(HOOKS))
 
 
@@ -115,7 +115,7 @@ def test_after_the_window_a_replay_is_stale(app: App) -> None:
 
 
 def test_failed_verification_is_audited_without_the_body(app: App, data_dir: Path) -> None:
-    body = b'{"note":"sb-test-private-body"}'
+    body = b'{"note":"pah-test-private-body"}'
     forged = Request(
         headers={"x-personal-automation-hub-signature": sign("wrong-secret", int(NOW), body)},
         query={},
@@ -127,7 +127,7 @@ def test_failed_verification_is_audited_without_the_body(app: App, data_dir: Pat
     assert webhook_events(app) == []
     [record] = rejections(app)
     assert (record["hook"], record["reason"], record["size"]) == ("ci", "signature mismatch", len(body))
-    assert "sb-test-private-body" not in (data_dir / "audit.jsonl").read_text(encoding="utf-8")
+    assert "pah-test-private-body" not in (data_dir / "audit.jsonl").read_text(encoding="utf-8")
 
 
 def test_a_github_redelivery_is_a_duplicate_not_a_second_event(app: App) -> None:
@@ -188,9 +188,9 @@ def test_graph_handshake_then_notifications_without_the_client_state(app: App) -
 
 def test_google_sync_is_acknowledged_and_changes_are_deduplicated(app: App) -> None:
     headers = {
-        "x-goog-channel-id": "sb-test-channel-1",
+        "x-goog-channel-id": "pah-test-channel-1",
         "x-goog-channel-token": SECRET,
-        "x-goog-resource-id": "sb-test-resource",
+        "x-goog-resource-id": "pah-test-resource",
         "x-goog-resource-uri": "https://www.googleapis.com/calendar/v3/calendars/primary/events",
     }
     sync = {**headers, "x-goog-resource-state": "sync", "x-goog-message-number": "1"}
@@ -224,11 +224,11 @@ def test_text_bodies_are_capped_and_the_token_header_is_not_kept(app: App) -> No
 def test_an_unresolvable_secret_answers_503_and_doctor_names_it(
     make_app: AppFactory, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.delenv("SB_TEST_UNSET_SECRET", raising=False)
-    app = make_app(webhooks_config({"ci": {"verify": "hmac-sha256", "secret": "env:SB_TEST_UNSET_SECRET"}}))
+    monkeypatch.delenv("PAH_TEST_UNSET_SECRET", raising=False)
+    app = make_app(webhooks_config({"ci": {"verify": "hmac-sha256", "secret": "env:PAH_TEST_UNSET_SECRET"}}))
 
     assert deliver(app, "ci", signed(b"{}")).status == 503
-    assert webhooks.doctor(app.ctx) == ["hook ci: environment variable 'SB_TEST_UNSET_SECRET' is not set"]
+    assert webhooks.doctor(app.ctx) == ["hook ci: environment variable 'PAH_TEST_UNSET_SECRET' is not set"]
     assert webhook_events(app) == []
 
 

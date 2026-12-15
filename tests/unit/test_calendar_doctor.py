@@ -28,7 +28,7 @@ CALDAV = {
     "type": "caldav",
     "url": "https://dav.example.invalid/",
     "username": "owner",
-    "password": "env:SB_TEST_CALDAV_PASSWORD",
+    "password": "env:PAH_TEST_CALDAV_PASSWORD",
 }
 WINDOW_WARNING = (
     "upcoming_minutes is shorter than refresh_interval_seconds, so some events would never be announced"
@@ -43,11 +43,11 @@ def _config(sources: dict[str, Any] | None = None, **extra: Any) -> dict[str, An
 def test_a_healthy_configuration_has_no_problems_and_calls_no_server(
     make_app: AppFactory, fake_http: FakeHttp, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    monkeypatch.setenv("SB_TEST_CALENDAR_URL", FEED)
-    monkeypatch.setenv("SB_TEST_CALDAV_PASSWORD", "caldav-password-0000")
+    monkeypatch.setenv("PAH_TEST_CALENDAR_URL", FEED)
+    monkeypatch.setenv("PAH_TEST_CALDAV_PASSWORD", "caldav-password-0000")
     (tmp_path / "home.ics").write_bytes((FIXTURES / "basic.ics").read_bytes())
     sources = {
-        "feed": {"type": "ics_url", "url": "env:SB_TEST_CALENDAR_URL"},
+        "feed": {"type": "ics_url", "url": "env:PAH_TEST_CALENDAR_URL"},
         "dav": CALDAV,
         "local": {"type": "ics_file", "path": "~/home.ics"},
     }
@@ -61,10 +61,10 @@ def test_a_healthy_configuration_has_no_problems_and_calls_no_server(
 def test_each_source_names_its_unresolvable_reference_or_missing_file(
     make_app: AppFactory, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    monkeypatch.delenv("SB_TEST_UNSET_CALENDAR_URL", raising=False)
-    monkeypatch.delenv("SB_TEST_CALDAV_PASSWORD", raising=False)
+    monkeypatch.delenv("PAH_TEST_UNSET_CALENDAR_URL", raising=False)
+    monkeypatch.delenv("PAH_TEST_CALDAV_PASSWORD", raising=False)
     sources = {
-        "feed": {"type": "ics_url", "url": "env:SB_TEST_UNSET_CALENDAR_URL"},
+        "feed": {"type": "ics_url", "url": "env:PAH_TEST_UNSET_CALENDAR_URL"},
         "dav": CALDAV,
         "gone": {"type": "ics_file", "path": str(tmp_path / "missing.ics")},
         "folder": {"type": "ics_file", "path": str(tmp_path)},
@@ -72,8 +72,8 @@ def test_each_source_names_its_unresolvable_reference_or_missing_file(
     app = make_app(_config(sources))
 
     assert calendar.doctor(app.ctx) == [
-        "source 'feed': url: environment variable 'SB_TEST_UNSET_CALENDAR_URL' is not set",
-        "source 'dav': password: environment variable 'SB_TEST_CALDAV_PASSWORD' is not set",
+        "source 'feed': url: environment variable 'PAH_TEST_UNSET_CALENDAR_URL' is not set",
+        "source 'dav': password: environment variable 'PAH_TEST_CALDAV_PASSWORD' is not set",
         "source 'gone': path does not point to a file",
         "source 'folder': path does not point to a file",
     ]
@@ -104,8 +104,8 @@ def test_the_upcoming_window_must_cover_one_refresh_interval(
 def test_the_last_refresh_failure_is_shown_without_the_feed_address_until_a_refresh_succeeds(
     make_app: AppFactory, fake_http: FakeHttp, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("SB_TEST_CALENDAR_URL", f"webcal://calendar.example.invalid/{PRIVATE}/basic.ics")
-    app = make_app(_config({"google": {"type": "ics_url", "url": "env:SB_TEST_CALENDAR_URL"}}))
+    monkeypatch.setenv("PAH_TEST_CALENDAR_URL", f"webcal://calendar.example.invalid/{PRIVATE}/basic.ics")
+    app = make_app(_config({"google": {"type": "ics_url", "url": "env:PAH_TEST_CALENDAR_URL"}}))
     service = CalendarService(app.ctx, load_settings(app.ctx.connector_config("calendar")))
 
     fake_http.add("GET", FEED, status=404)
@@ -139,7 +139,7 @@ def test_the_last_refresh_failure_is_shown_without_the_feed_address_until_a_refr
 def test_plain_http_caldav_is_accepted_on_loopback_or_with_allow_http(
     make_app: AppFactory, monkeypatch: pytest.MonkeyPatch, server: dict[str, Any]
 ) -> None:
-    monkeypatch.setenv("SB_TEST_CALDAV_PASSWORD", "caldav-password-0000")
+    monkeypatch.setenv("PAH_TEST_CALDAV_PASSWORD", "caldav-password-0000")
     app = make_app(_config({"dav": {**CALDAV, **server}}))
     assert calendar.doctor(app.ctx) == []
 
