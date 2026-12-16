@@ -85,7 +85,7 @@ If they fail with `must be at most 100 bytes long` or `AF_UNIX path too long`, a
 | `dev`        | Debug          | all                    | none; warnings are errors                                  | The default for CI and local development                 |
 | `release`    | Release        | none                   | none                                                       | Used by the Rust and package stages and for installs     |
 | `asan-ubsan` | Debug          | all                    | AddressSanitizer (ASan) and UndefinedBehaviorSanitizer     | Leak checks come with ASan on Linux                      |
-| `tsan`       | Debug          | `concurrency` label    | ThreadSanitizer                                            | Builds every test, runs broker, recovery and lifecycle   |
+| `tsan`       | Debug          | `concurrency` label    | ThreadSanitizer                                            | Builds every test, runs c_api, broker, recovery and lifecycle |
 | `fuzz`       | RelWithDebInfo | `fuzz-corpus` label    | libFuzzer with ASan and UndefinedBehaviorSanitizer (UBSan) | Pins `clang`/`clang++`; tests replay seeds only          |
 | `coverage`   | Debug          | all                    | `--coverage` (gcov format)                                 | Produces `.gcda` files; reports are a separate step      |
 
@@ -104,14 +104,14 @@ Test presets print output on failure and treat "no tests" as an error.
 Fuzzer builds instrument the shared library itself; the sanitizer runtime supplies the coverage hooks to the non-fuzzer programs that link it, which is why a sanitizer is required.
 A coverage report could then be made with a tool such as gcovr, for example `gcovr --root . --filter native/src/ build/native-coverage` from the repository root (a suggestion only; gcovr is not a project dependency).
 
-CTest labels: `native` (every native test), `contracts`, `faults`, `concurrency` (broker, recovery and lifecycle, the ThreadSanitizer selection) and `fuzz-corpus` (seed replays).
+CTest labels: `native` (every native test), `contracts`, `faults`, `concurrency` (c_api, broker, recovery and lifecycle, the ThreadSanitizer selection) and `fuzz-corpus` (seed replays).
 `native-contracts` receives `PERSONAL_AUTOMATION_HUB_CONTRACTS_DIR`, the absolute path of `contracts/cases`, as a compile definition.
 Every test executable links `Threads::Threads`.
 
 ## Sanitizers
 
 The `asan-ubsan` preset runs every native test under ASan, LeakSanitizer (LSan, part of ASan on Linux) and UBSan, with UBSan recovery disabled so the first report fails the test.
-The `tsan` preset builds every test under ThreadSanitizer but runs only the `concurrency` label, where threads exist: the broker's sockets, cancellation and deadline tests in `recovery`, and `lifecycle`.
+The `tsan` preset builds every test under ThreadSanitizer but runs only the `concurrency` label, where threads exist: cancellation in `c_api`, the broker's sockets, cancellation and deadline tests in `recovery`, and `lifecycle`.
 CI runs `asan-ubsan` with both GCC and Clang, and `tsan` with Clang.
 
 `alloc_faults` is not built with `thread` or standalone `leak`: those static runtimes define global `operator new` as strong symbols, so replacing it would not link.

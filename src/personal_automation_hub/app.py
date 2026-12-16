@@ -151,6 +151,7 @@ def _register_core_tools(app: App) -> None:
     empty = {"type": "object", "properties": {}, "additionalProperties": False}
 
     def status(_args: dict[str, Any]) -> dict[str, Any]:
+        app.approvals.expire()
         return {
             "connectors": sorted(app.connectors),
             "kill_switch": app.policy.kill_switch.exists(),

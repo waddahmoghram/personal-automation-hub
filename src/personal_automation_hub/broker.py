@@ -720,9 +720,7 @@ def check_socket_directory(directory: Path, *, service_uid: int) -> None:
                 f"socket directory ancestor {ancestor} must belong to the broker's account or root"
             )
         if (parent_info.st_mode & 0o022) and not (parent_info.st_mode & stat.S_ISVTX):
-            raise BrokerError(
-                f"socket directory ancestor {ancestor} must not be writable by group or others"
-            )
+            raise BrokerError(f"socket directory ancestor {ancestor} must not be writable by group or others")
 
 
 def socket_in_use(path: Path, timeout: float = 1.0) -> bool:

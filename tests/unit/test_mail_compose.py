@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import io
 from datetime import UTC, datetime
+from email.generator import BytesGenerator
 from email.message import EmailMessage
 from typing import Any
 
@@ -19,6 +21,7 @@ from personal_automation_hub.connectors.mail.compose import (
     to_bytes,
 )
 from personal_automation_hub.connectors.mail.imap import ImapSession
+from personal_automation_hub.connectors.mail.parse import parse_headers
 from personal_automation_hub.connectors.mail.protocol import MailboxInfo
 from personal_automation_hub.connectors.mail.service import store_draft
 from personal_automation_hub.errors import ToolError
@@ -168,3 +171,24 @@ def test_store_draft_uses_the_configured_mailbox_without_listing() -> None:
     assert (mailbox, uid) == ("Entwürfe", 1)
     assert not any(call[0] == "LIST" for call in fake.calls)
     assert ("APPEND", '"Entw&APw-rfe"', "\\Draft") in fake.calls
+
+
+def test_long_message_ids_survive_serialization() -> None:
+    parent = f"<{'S' * 70}@mail.prod.outlook.example>"
+    message = lunch(thread=reply_thread(parent, "<first@example.com>"))
+    sent = io.BytesIO()
+    BytesGenerator(sent).flatten(message, linesep="\r\n")  # what smtplib does when sending
+    for raw in (to_bytes(message), sent.getvalue()):
+        head = raw.split(b"\r\n\r\n", 1)[0].decode("ascii")
+        assert "=?" not in head
+        assert f"In-Reply-To: {parent}\r\n" in head
+        assert f"References: <first@example.com>\r\n {parent}\r\n" in head
+
+
+def test_a_long_references_chain_keeps_every_recent_id_whole() -> None:
+    ids = [f"<{'x' * 60}{number:02d}@mail.example.com>" for number in range(40)]
+    raw = ("Message-ID: <parent@example.com>\r\nReferences: " + "\r\n ".join(ids) + "\r\n\r\n").encode()
+    headers = parse_headers(raw)
+    thread = reply_thread(headers.message_id, headers.references)
+    assert thread is not None
+    assert thread.references.split() == [*ids[-29:], "<parent@example.com>"]

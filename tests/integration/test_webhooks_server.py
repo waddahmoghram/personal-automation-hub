@@ -182,17 +182,11 @@ def test_extra_connections_are_refused_and_each_slot_is_freed_once(
 
 def test_duplicate_content_length_headers_are_refused(running: Running) -> None:
     port = int(running.base.rsplit(":", 1)[1])
-    raw = (
-        b"POST /hooks/ci HTTP/1.1\r\n"
-        b"Host: 127.0.0.1\r\n"
-        b"Content-Length: 2\r\n"
-        b"Content-Length: 2\r\n"
-        b"\r\n"
-        b"hi"
-    )
+    raw = b"POST /hooks/ci HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Length: 2\r\nContent-Length: 2\r\n\r\nhi"
     with socket.create_connection(("127.0.0.1", port), timeout=5) as client:
         client.sendall(raw)
-        response = client.recv(4096)
+        with client.makefile("rb") as stream:  # headers and body can arrive separately
+            response = stream.read()
     assert b" 400 " in response.splitlines()[0]
     assert b"invalid Content-Length" in response
 
