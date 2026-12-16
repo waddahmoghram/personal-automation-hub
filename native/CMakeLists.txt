@@ -169,7 +169,7 @@ if(PERSONAL_AUTOMATION_HUB_BUILD_TESTS)
     set_tests_properties(native-contracts PROPERTIES LABELS "native;contracts")
     set_tests_properties(native-faults PROPERTIES LABELS "native;faults" TIMEOUT 900)
     # Thread-sensitive suites (broker sockets, cancellation, recovery, lifecycle) form the ThreadSanitizer selection.
-    set_tests_properties(native-broker native-recovery native-lifecycle PROPERTIES LABELS "native;concurrency")
+    set_tests_properties(native-c_api native-broker native-recovery native-lifecycle PROPERTIES LABELS "native;concurrency")
     if(TEST native-alloc_faults)
         # Exit code 77 reports that operator new replacement does not reach the library on this platform.
         set_tests_properties(native-alloc_faults PROPERTIES LABELS "native;faults" TIMEOUT 3600 SKIP_RETURN_CODE 77)

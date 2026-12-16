@@ -653,6 +653,21 @@ def test_the_socket_directory_must_exist_be_real_and_not_writable_by_others(tmp_
     broker.check_socket_directory(private, service_uid=uid)
 
 
+def test_socket_directory_ancestors_must_not_be_writable_unless_sticky(tmp_path: Path) -> None:
+    uid = os.getuid()
+    parent = tmp_path / "open_parent"
+    parent.mkdir()
+    child = _private(parent)
+    try:
+        parent.chmod(0o777)
+        with pytest.raises(broker.BrokerError, match="writable"):
+            broker.check_socket_directory(child, service_uid=uid)
+        parent.chmod(0o1777)
+        broker.check_socket_directory(child, service_uid=uid)
+    finally:
+        parent.chmod(0o700)
+
+
 def test_files_links_and_foreign_sockets_are_never_replaced(socket_dir: Path) -> None:
     uid = os.getuid()
     private = _private(socket_dir)

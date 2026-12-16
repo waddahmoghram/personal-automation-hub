@@ -691,7 +691,8 @@ def separation_problems(settings: BrokerSettings, *, service_uid: int) -> list[s
 
 
 def check_socket_directory(directory: Path, *, service_uid: int) -> None:
-    """The socket directory must be real, owned by the service account or root, not writable by others."""
+    """The socket directory and every ancestor must be real, owned by the service account or root,
+    and not writable by others (ancestors may be writable only when sticky, as ``/tmp`` is)."""
     try:
         info = os.lstat(directory)
     except FileNotFoundError:
@@ -704,6 +705,22 @@ def check_socket_directory(directory: Path, *, service_uid: int) -> None:
         raise BrokerError(f"socket directory {directory} must belong to the broker's account or root")
     if info.st_mode & 0o022:
         raise BrokerError(f"socket directory {directory} must not be writable by group or others")
+    resolved = directory.resolve(strict=True)
+    for ancestor in resolved.parents:
+        try:
+            parent_info = os.lstat(ancestor)
+        except OSError:
+            raise BrokerError(f"socket directory ancestor {ancestor} cannot be inspected") from None
+        if stat.S_ISLNK(parent_info.st_mode) or not stat.S_ISDIR(parent_info.st_mode):
+            raise BrokerError(
+                f"socket directory ancestor {ancestor} must be a real directory, not a link or file"
+            )
+        if parent_info.st_uid not in {service_uid, 0}:
+            raise BrokerError(
+                f"socket directory ancestor {ancestor} must belong to the broker's account or root"
+            )
+        if (parent_info.st_mode & 0o022) and not (parent_info.st_mode & stat.S_ISVTX):
+            raise BrokerError(f"socket directory ancestor {ancestor} must not be writable by group or others")
 
 
 def socket_in_use(path: Path, timeout: float = 1.0) -> bool:

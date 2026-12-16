@@ -1,19 +1,24 @@
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use personal_automation_hub_native::{Origin, Runtime};
 
 struct Directory(std::path::PathBuf);
 
+// Tests run in parallel threads, and two can read the same clock value.
+static NEXT_DIRECTORY: AtomicU64 = AtomicU64::new(0);
+
 impl Directory {
     fn new() -> Self {
+        let sequence = NEXT_DIRECTORY.fetch_add(1, Ordering::Relaxed);
         let token = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .unwrap()
             .as_nanos();
         let path = std::env::temp_dir().join(format!(
-            "personal-automation-hub-rust-test-{}-{token}",
+            "personal-automation-hub-rust-test-{}-{token}-{sequence}",
             std::process::id()
         ));
         fs::create_dir(&path).unwrap();

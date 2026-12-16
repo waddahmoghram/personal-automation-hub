@@ -69,6 +69,8 @@ private:
 
 // Rejects relative, unnormalized, overlong or identical socket paths and empty, oversized or reserved user lists.
 void check_options(const BrokerOptions &options);
+// Refuses configurations where client_uids overlaps operator_uids or includes service_uid unless allow_shared_account is set.
+void check_separation(const BrokerOptions &options, std::uint32_t service_uid);
 // True only when the operating system reported a peer user identifier listed for this socket's role.
 [[nodiscard]] bool authorized(Role role, std::optional<std::uint32_t> uid, const BrokerOptions &options) noexcept;
 [[nodiscard]] bool peer_credentials_supported() noexcept;

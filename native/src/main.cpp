@@ -29,7 +29,7 @@ const char *const USAGE = "Usage:\n"
                           "  personal-automation-hub-native serve-mcp --broker SOCKET\n"
                           "  personal-automation-hub-native backup verify DIR\n"
                           "  personal-automation-hub-native --config CONFIG.json COMMAND [ARGUMENTS]\n"
-                          "Commands: catalog | call TOOL JSON | approvals show ID | approve ID | deny ID | run [--once] | serve-mcp | broker\n"
+                          "Commands: catalog | call TOOL JSON | approvals show ID | approve ID | deny ID | run [--once] | serve-mcp | broker [--allow-shared-account]\n"
                           "          actions [--state STATE] [--limit N] | actions show ID | reconcile ID applied|not-applied NOTE\n"
                           "          kill-switch on|off|status | backup create DIR | backup verify DIR | purge [--dry-run]\n";
 
@@ -383,9 +383,14 @@ int execute(Runtime &runtime, const Json &configuration, const std::vector<std::
     {
         return report_status(runtime.purge(count == 2));
     }
-    if (name == "broker" && count == 1)
+    if (name == "broker" && (count == 1 || (count == 2 && command[1] == "--allow-shared-account")))
     {
-        return personal_automation_hub::run_broker(runtime, broker_options(configuration));
+        auto options = broker_options(configuration);
+        if (count == 2)
+        {
+            options.allow_shared_account = true;
+        }
+        return personal_automation_hub::run_broker(runtime, options);
     }
     throw Error("arguments", "native command or argument count is invalid");
 }

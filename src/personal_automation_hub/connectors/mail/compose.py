@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from email.message import EmailMessage
 from email.utils import format_datetime, getaddresses, make_msgid
+from typing import Any
 
 from personal_automation_hub.connectors.mail.accounts import ADDRESS
 from personal_automation_hub.connectors.mail.protocol import MailboxInfo, reject_controls
@@ -15,7 +16,25 @@ from personal_automation_hub.errors import ToolError
 
 MAX_RECIPIENTS = 100
 MAX_REFERENCES = 30
+_ID_HEADERS = frozenset({"message-id", "in-reply-to", "references"})
 COMMON_DRAFTS_NAMES = ("Drafts", "INBOX.Drafts", "INBOX/Drafts", "Draft", "[Gmail]/Drafts")
+
+
+class _WirePolicy(email.policy.EmailPolicy):
+    """SMTP policy that folds message ids only between ids.
+
+    The standard folding rewrites an id longer than a line as RFC 2047 encoded words, which no mail
+    program recognizes, so the reply would lose its thread.
+    """
+
+    def _fold(self, name: str, value: Any, refold_binary: bool = False) -> str:
+        if name.lower() in _ID_HEADERS:
+            return f"{name}: " + f"{self.linesep} ".join(str(value).split()) + self.linesep
+        folded: str = super()._fold(name, value, refold_binary)  # type: ignore[misc]
+        return folded
+
+
+_WIRE = _WirePolicy(linesep="\r\n")
 
 
 @dataclass(frozen=True)
@@ -28,6 +47,8 @@ class Thread:
 
 def reply_thread(message_id: str, references: str) -> Thread | None:
     """In-Reply-To is the parent's Message-ID; References is the parent's References plus that ID."""
+    reject_controls(message_id, "Message-ID")
+    reject_controls(references, "References")
     parent = message_id.strip()
     if not parent:
         return None
@@ -59,7 +80,7 @@ def compose(
 ) -> EmailMessage:
     """A plain-text message with Date and Message-ID set. Bcc is never written into the headers."""
     reject_controls(subject, "the subject")
-    message = EmailMessage(policy=email.policy.default)
+    message = EmailMessage(policy=_WirePolicy())
     message["From"] = sender
     message["To"] = ", ".join(check_addresses(to))
     if cc:
@@ -68,6 +89,8 @@ def compose(
     message["Date"] = format_datetime(now)
     message["Message-ID"] = message_id or new_message_id(sender)
     if thread is not None:
+        reject_controls(thread.in_reply_to, "In-Reply-To")
+        reject_controls(thread.references, "References")
         message["In-Reply-To"] = thread.in_reply_to
         message["References"] = thread.references
     message.set_content(body)
@@ -101,7 +124,7 @@ def envelope_recipients(message: EmailMessage) -> list[str]:
 
 def to_bytes(message: EmailMessage) -> bytes:
     """Serialize with CRLF line endings, as IMAP APPEND expects."""
-    return message.as_bytes(policy=email.policy.SMTP)
+    return message.as_bytes(policy=_WIRE)
 
 
 def choose_drafts_mailbox(mailboxes: Sequence[MailboxInfo], configured: str | None) -> str:

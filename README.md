@@ -37,7 +37,7 @@ See [the operating boundary](./docs/DEPLOYMENT.md#the-operating-boundary).
 | `telegram` | Allowlisted incoming bot messages and replies                                  | `telegram_status`, `telegram_messages`, `telegram_read` (read); `telegram_mark_read` (draft); `telegram_reply` (act)                                         |
 | `linkedin` | Your downloaded exports and explicitly enabled own-profile publishing          | `linkedin_search`, `linkedin_read`, `linkedin_drafts` (read); `linkedin_import_export`, `linkedin_draft_post` (draft); `linkedin_publish_post` (act)         |
 | `whatsapp` | Your manually exported personal chat snapshots                                 | `whatsapp_import_export` (draft); `whatsapp_search`, `whatsapp_read` (read); no live messaging                                                               |
-| core       | The hub itself                                                                 | `personal_automation_hub_status`, `approvals_pending`, `approvals_status` (read)                                                                                         |
+| core       | The hub itself                                                                 | `personal_automation_hub_status`, `approvals_pending`, `approvals_status`, `actions_recent` (read)                                                                                         |
 
 ### Local-first extensions
 
@@ -88,7 +88,8 @@ Read the returned verification/error state and each connector's limits before bu
 
 ## Start here: no accounts
 
-Run this on your own machine from a fresh checkout.
+Run this on your own machine from a fresh checkout, on Linux or macOS.
+On Windows, use the Windows Subsystem for Linux: the package refuses to start on native Windows.
 Start with the tests before enabling a connector or entering credentials.
 Existing configuration is not overwritten by `init`; do not add `--force` merely to get past that warning.
 

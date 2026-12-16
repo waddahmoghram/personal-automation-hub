@@ -30,6 +30,7 @@ from personal_automation_hub.util import iso
 MAX_ADDRESSES = 50
 MAX_ATTACHMENTS = 50
 MAX_HEADER_CHARS = 998
+MAX_REFERENCES_CHARS = 32_000
 MAX_DEPTH = 20
 _CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
 _SPACES = re.compile(r"[ \t\f\v\u00a0]+")
@@ -148,11 +149,11 @@ def _headers(message: MIMEPart) -> Headers:
         to=_addresses(message, "To"),
         cc=_addresses(message, "Cc"),
         date=_date(message),
-        references=_header_text(message, "References"),
+        references=_references(message),
     )
 
 
-def _header_text(message: MIMEPart, name: str) -> str:
+def _header_text(message: MIMEPart, name: str, *, limit: int | None = MAX_HEADER_CHARS) -> str:
     try:
         value = message.get(name)
     except Exception:  # the header parser can fail on hostile input; treat as absent
@@ -160,7 +161,13 @@ def _header_text(message: MIMEPart, name: str) -> str:
     if value is None:
         return ""
     text = " ".join(clean(_decode_words(str(value))).split())
-    return text[:MAX_HEADER_CHARS]
+    return text[:limit]
+
+
+def _references(message: MIMEPart) -> str:
+    """The whole References chain; an overlong one loses its oldest ids, never part of an id."""
+    text = _header_text(message, "References", limit=None)
+    return text if len(text) <= MAX_REFERENCES_CHARS else text[-MAX_REFERENCES_CHARS:].partition(" ")[2]
 
 
 def _decode_words(value: str) -> str:

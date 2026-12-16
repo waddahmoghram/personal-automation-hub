@@ -13,7 +13,12 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
-from personal_automation_hub.connectors.mail.oauth import OAuthError, code_challenge, google_login
+from personal_automation_hub.connectors.mail.oauth import (
+    OAuthError,
+    _LoopbackHandler,
+    code_challenge,
+    google_login,
+)
 from tests.fakes import FakeHttp
 
 pytestmark = pytest.mark.integration
@@ -27,6 +32,7 @@ class Browser:
     def __init__(self, *, state: str | None = None) -> None:
         self.forced_state = state
         self.query: dict[str, str] = {}
+        self.cache_control: str | None = None
         self.threads: list[threading.Thread] = []
 
     def __call__(self, url: str) -> bool:
@@ -36,7 +42,13 @@ class Browser:
         opener = urllib.request.build_opener(
             urllib.request.ProxyHandler({})
         )  # never route loopback via a proxy
-        thread = threading.Thread(target=lambda: opener.open(redirect, timeout=10).read(), daemon=True)
+
+        def fetch() -> None:
+            with opener.open(redirect, timeout=10) as response:
+                self.cache_control = response.headers.get("Cache-Control")
+                response.read()
+
+        thread = threading.Thread(target=fetch, daemon=True)
         thread.start()
         self.threads.append(thread)
         return True
@@ -64,6 +76,8 @@ def test_loopback_flow_exchanges_the_code_with_the_pkce_verifier(fake_http: Fake
     )
     browser.join()
     assert (tokens.access_token, tokens.refresh_token) == ("access-1", "refresh-1")
+    assert browser.cache_control == "no-store"
+    assert _LoopbackHandler.timeout == 5.0
     assert browser.query["redirect_uri"].startswith("http://127.0.0.1:")
     assert browser.query["code_challenge_method"] == "S256"
     assert browser.query["login_hint"] == "alex@example.com"
