@@ -228,6 +228,9 @@ class _PublicHTTPSHandler(urllib.request.HTTPSHandler):
 
 
 class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def __init__(self, *, allow_http: bool = False) -> None:
+        self._allow_http = allow_http
+
     def redirect_request(
         self,
         req: urllib.request.Request,
@@ -238,8 +241,14 @@ class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
         newurl: str,
     ) -> urllib.request.Request | None:
         old = urllib.parse.urlsplit(req.full_url)
-        new = urllib.parse.urlsplit(newurl)
-        if old.scheme == "https" and new.scheme != "https":
+        try:
+            new = urllib.parse.urlsplit(newurl)
+            if new.scheme not in {"http", "https"}:
+                return None
+            if old.scheme == "https" and new.scheme != "https":
+                return None
+            check_url(newurl, allow_http=self._allow_http)
+        except (HttpError, ValueError):
             return None
         redirected = super().redirect_request(req, fp, code, msg, headers, newurl)
         if redirected is not None and (old.hostname, old.port) != (new.hostname, new.port):
@@ -274,7 +283,8 @@ class HttpClient:
         self.user_agent = user_agent
         self.timeout = timeout
         self.max_bytes = max_bytes
-        self._opener = urllib.request.build_opener(_SafeRedirectHandler())
+        self._opener = urllib.request.build_opener(_SafeRedirectHandler(allow_http=False))
+        self._http_opener = urllib.request.build_opener(_SafeRedirectHandler(allow_http=True))
         self._no_redirect_opener = urllib.request.build_opener(_NoRedirectHandler())
         self._public_opener = urllib.request.build_opener(
             urllib.request.ProxyHandler({}), _PublicHTTPSHandler(), _NoRedirectHandler()
@@ -328,9 +338,14 @@ class HttpClient:
         # check_url above restricts schemes to https (and http for loopback or opted-in hosts).
         request = urllib.request.Request(url, data=body, method=verb, headers=merged)  # noqa: S310
         try:
-            opener = self._opener if follow_redirects else self._no_redirect_opener
             if public_only:
                 opener = self._public_opener
+            elif not follow_redirects:
+                opener = self._no_redirect_opener
+            elif allow_http:
+                opener = self._http_opener
+            else:
+                opener = self._opener
             with opener.open(request, timeout=wait) as response:
                 _check_late(verb, host)
                 payload = _read_body(response, limit, verb, host)

@@ -290,6 +290,7 @@ struct BrokerOptions
     std::filesystem::path operator_socket;
     std::vector<std::uint32_t> client_uids;
     std::vector<std::uint32_t> operator_uids;
+    bool allow_shared_account = false;
 };
 
 // Serve assistant protocol requests and operator requests on separate peer-checked local sockets.

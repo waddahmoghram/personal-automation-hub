@@ -56,7 +56,11 @@ class WebhookServer(ThreadingHTTPServer):
             return
         with self._holders_lock:
             self._holders.add(request)
-        super().process_request(request, client_address)
+        try:
+            super().process_request(request, client_address)
+        except BaseException:
+            self.shutdown_request(request)
+            raise
 
     def shutdown_request(self, request: Any) -> None:
         """Close the connection and free its slot exactly once, whichever path closes it."""
@@ -156,10 +160,12 @@ class WebhookHandler(BaseHTTPRequestHandler):
     def _declared_length(self) -> tuple[int, Reply | None]:
         if self.headers.get("Transfer-Encoding") is not None:
             return 0, Reply(411, "send a Content-Length; chunked bodies are not accepted\n")
-        raw = self.headers.get("Content-Length")
-        if raw is None:
+        values = self.headers.get_all("Content-Length")
+        if not values:
             return 0, None
-        text = str(raw).strip()
+        if len(values) > 1:
+            return 0, Reply(400, "invalid Content-Length\n")
+        text = str(values[0]).strip()
         if not _CONTENT_LENGTH.fullmatch(text):
             return 0, Reply(400, "invalid Content-Length\n")
         return int(text), None

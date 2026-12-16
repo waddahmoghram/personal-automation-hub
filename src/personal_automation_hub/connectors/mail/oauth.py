@@ -152,6 +152,7 @@ def _post_form(http: HttpTransport, url: str, form: Mapping[str, str]) -> tuple[
         url,
         headers={"Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json"},
         body=urllib.parse.urlencode(form).encode("ascii"),
+        follow_redirects=False,
     )
     try:
         payload = response.json()
@@ -362,6 +363,7 @@ class _LoopbackServer(HTTPServer):
 
 class _LoopbackHandler(BaseHTTPRequestHandler):
     server: _LoopbackServer
+    timeout = 5.0
 
     def do_GET(self) -> None:
         query = urllib.parse.urlsplit(self.path).query
@@ -375,6 +377,7 @@ class _LoopbackHandler(BaseHTTPRequestHandler):
         )
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)

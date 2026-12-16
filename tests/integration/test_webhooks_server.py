@@ -178,3 +178,54 @@ def test_extra_connections_are_refused_and_each_slot_is_freed_once(
         for pair in pairs:
             for end in pair:
                 end.close()
+
+
+def test_duplicate_content_length_headers_are_refused(running: Running) -> None:
+    port = int(running.base.rsplit(":", 1)[1])
+    raw = (
+        b"POST /hooks/ci HTTP/1.1\r\n"
+        b"Host: 127.0.0.1\r\n"
+        b"Content-Length: 2\r\n"
+        b"Content-Length: 2\r\n"
+        b"\r\n"
+        b"hi"
+    )
+    with socket.create_connection(("127.0.0.1", port), timeout=5) as client:
+        client.sendall(raw)
+        response = client.recv(4096)
+    assert b" 400 " in response.splitlines()[0]
+    assert b"invalid Content-Length" in response
+
+
+def test_failed_request_dispatch_releases_the_connection_slot(
+    running: Running, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    handled: list[socket.socket] = []
+    calls = 0
+
+    def dispatch(_self: object, request: socket.socket, _address: object) -> None:
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            raise RuntimeError("thread start failed")
+        handled.append(request)
+
+    monkeypatch.setattr(socketserver.ThreadingMixIn, "process_request", dispatch)
+    receiver = WebhookReceiver(
+        running.app.ctx, load_settings(running.app.ctx.connector_config("webhooks")), source="webhooks"
+    )
+    server = WebhookServer(("127.0.0.1", 0), receiver, max_connections=1)
+    pairs = [socket.socketpair() for _ in range(2)]
+    try:
+        first, second = (pair[0] for pair in pairs)
+        with pytest.raises(RuntimeError, match="thread start failed"):
+            server.process_request(first, ("127.0.0.1", 1))
+        assert first.fileno() == -1
+        server.process_request(second, ("127.0.0.1", 2))
+        assert handled == [second]
+        server.shutdown_request(second)
+    finally:
+        server.server_close()
+        for pair in pairs:
+            for end in pair:
+                end.close()

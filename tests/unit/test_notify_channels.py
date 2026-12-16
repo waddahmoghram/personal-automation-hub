@@ -182,3 +182,12 @@ def test_email_channel_without_the_mail_connector_fails_clearly(make_app: AppFac
     report = service.deliver(make_notification("Hi", "Test"))
     assert report.sent == []
     assert report.failed == {"inbox": "needs the mail.sender service; enable the mail connector"}
+
+
+def test_notify_posts_never_follow_redirects(make_app: AppFactory, fake_http: FakeHttp) -> None:
+    app = make_app(notify_config({"phone": ntfy_channel(), "chat": telegram_channel()}))
+    fake_http.add("POST", f"https://ntfy.sh/{NTFY_TOPIC}")
+    fake_http.add("POST", TELEGRAM_URL, body=TELEGRAM_OK)
+
+    assert app.ctx.require("notify").send("Alert", "Check status") == ["phone", "chat"]
+    assert [request.follow_redirects for request in fake_http.requests] == [False, False]

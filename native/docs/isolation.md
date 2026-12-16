@@ -18,7 +18,7 @@ No broker or shim has been installed under separate accounts, and no service uni
 | `root`    | Not contained                        | Everything                                    | Everything; no design here constrains it |
 
 The broker account must not be an assistant account: an assistant running as the broker can read the credentials and database directly.
-The broker prints a warning when its own account is listed as a client.
+The broker refuses to start when its own account is listed as a client unless `--allow-shared-account` is passed, in which case it prints a warning.
 
 ## Sockets
 
@@ -163,7 +163,7 @@ Read each pending approval with `{"op":"approval","id":"..."}` before deciding: 
 ## Same-account caveat
 
 Running the assistant and the operator under one account restores the old boundary: that account can reach both sockets, and the peer check cannot tell its processes apart.
-The broker warns when an account is listed for both sockets.
+The broker refuses to start when an account is listed for both sockets unless `--allow-shared-account` is passed, in which case it prints a warning.
 Without a separate broker account, an assistant with your files or shell can also read the configuration and database.
 Neither engine claims a sandbox in that configuration.
 

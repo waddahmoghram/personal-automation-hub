@@ -45,9 +45,9 @@ def test_basic_auth_header() -> None:
     assert basic_auth("user", "pass") == "Basic dXNlcjpwYXNz"
 
 
-def _redirect(old: str, new: str) -> urllib.request.Request | None:
+def _redirect(old: str, new: str, *, allow_http: bool = False) -> urllib.request.Request | None:
     request = urllib.request.Request(old, headers={"Authorization": "Bearer x", "Cookie": "c=1"})
-    return _SafeRedirectHandler().redirect_request(request, None, 302, "Found", {}, new)
+    return _SafeRedirectHandler(allow_http=allow_http).redirect_request(request, None, 302, "Found", {}, new)
 
 
 def test_redirects_drop_credentials_when_the_host_changes() -> None:
@@ -65,6 +65,32 @@ def test_redirects_keep_credentials_on_the_same_host() -> None:
 
 def test_redirects_never_downgrade_to_http() -> None:
     assert _redirect("https://a.example.com/x", "http://a.example.com/y") is None
+    assert _redirect("https://a.example.com/x", "http://a.example.com/y", allow_http=True) is None
+
+
+@pytest.mark.parametrize("target", ["ftp://a.example.com/y", "file:///etc/passwd"])
+def test_redirects_refuse_non_http_schemes(target: str) -> None:
+    assert _redirect("https://a.example.com/x", target) is None
+    assert _redirect("http://127.0.0.1/x", target, allow_http=True) is None
+
+
+def test_redirects_recheck_allow_http_policy() -> None:
+    assert _redirect("http://127.0.0.1/x", "http://other.example.com/y", allow_http=False) is None
+    redirected = _redirect("http://127.0.0.1/x", "http://other.example.com/y", allow_http=True)
+    assert redirected is not None
+    assert redirected.full_url == "http://other.example.com/y"
+    assert not redirected.has_header("Authorization")
+
+
+def test_allow_http_uses_the_http_redirect_opener(monkeypatch: pytest.MonkeyPatch) -> None:
+    client = HttpClient()
+    monkeypatch.setattr(client._opener, "open", never)
+    monkeypatch.setattr(client._no_redirect_opener, "open", never)
+    monkeypatch.setattr(client._http_opener, "open", lambda *_args, **_kwargs: _Reply())
+
+    response = client.request("GET", "http://homeassistant.local:8123/", allow_http=True)
+
+    assert (response.status, response.body) == (200, b"ok")
 
 
 def test_response_text_uses_the_declared_charset() -> None:

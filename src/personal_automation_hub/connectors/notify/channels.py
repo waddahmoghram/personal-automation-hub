@@ -353,7 +353,9 @@ def _post(
     before the connection broke, so nothing is resent.
     """
     try:
-        return ctx.http.request("POST", url, headers=headers, body=body, allow_http=allow_http)
+        return ctx.http.request(
+            "POST", url, headers=headers, body=body, allow_http=allow_http, follow_redirects=False
+        )
     except HttpError as exc:
         raise ChannelUncertainError(
             f"could not reach {host} to confirm delivery; the note may have been delivered and was not resent"

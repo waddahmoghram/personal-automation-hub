@@ -28,6 +28,8 @@ class Thread:
 
 def reply_thread(message_id: str, references: str) -> Thread | None:
     """In-Reply-To is the parent's Message-ID; References is the parent's References plus that ID."""
+    reject_controls(message_id, "Message-ID")
+    reject_controls(references, "References")
     parent = message_id.strip()
     if not parent:
         return None
@@ -68,6 +70,8 @@ def compose(
     message["Date"] = format_datetime(now)
     message["Message-ID"] = message_id or new_message_id(sender)
     if thread is not None:
+        reject_controls(thread.in_reply_to, "In-Reply-To")
+        reject_controls(thread.references, "References")
         message["In-Reply-To"] = thread.in_reply_to
         message["References"] = thread.references
     message.set_content(body)

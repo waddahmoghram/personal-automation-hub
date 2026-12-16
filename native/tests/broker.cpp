@@ -169,6 +169,24 @@ void authorization()
         {
             value.operator_uids = {4294967295U};
         });
+
+    broker::check_separation(configured, 1002U);
+    rejects(
+        [&configured]
+        {
+            broker::check_separation(configured, 1001U);
+        },
+        "a broker running as a client account was accepted without --allow-shared-account");
+    auto overlapping = configured;
+    overlapping.operator_uids.push_back(1001U);
+    rejects(
+        [&overlapping]
+        {
+            broker::check_separation(overlapping, 1002U);
+        },
+        "overlapping client and operator accounts were accepted without --allow-shared-account");
+    overlapping.allow_shared_account = true;
+    broker::check_separation(overlapping, 1001U);
 }
 
 void peer_credentials()

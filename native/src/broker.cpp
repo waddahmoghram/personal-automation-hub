@@ -786,26 +786,6 @@ std::pair<Descriptor, Descriptor> wake_pipe()
     return {std::move(reader), std::move(writer)};
 }
 
-void warn_about(const BrokerOptions &options)
-{
-    const auto self = static_cast<std::uint32_t>(geteuid());
-    if (std::find(options.client_uids.begin(), options.client_uids.end(), self) != options.client_uids.end())
-    {
-        std::fputs("WARNING: the native broker account is also a client account; that assistant can read the broker's configuration, "
-                   "credentials and database\n",
-                   stderr);
-    }
-    const auto shared = std::any_of(options.client_uids.begin(), options.client_uids.end(),
-                                    [&options](const std::uint32_t uid)
-                                    {
-                                        return std::find(options.operator_uids.begin(), options.operator_uids.end(), uid) != options.operator_uids.end();
-                                    });
-    if (shared)
-    {
-        std::fputs("WARNING: an account is listed for both native broker sockets; approval separation does not apply to it\n", stderr);
-    }
-}
-
 class Broker
 {
 
@@ -1390,6 +1370,45 @@ void check_options(const BrokerOptions &options)
     check_accounts(options.operator_uids);
 }
 
+void check_separation(const BrokerOptions &options, const std::uint32_t service_uid)
+{
+    const bool client_is_broker = std::find(options.client_uids.begin(), options.client_uids.end(), service_uid) != options.client_uids.end();
+    const bool shared = std::any_of(options.client_uids.begin(), options.client_uids.end(),
+                                    [&options](const std::uint32_t uid)
+                                    {
+                                        return std::find(options.operator_uids.begin(), options.operator_uids.end(), uid) != options.operator_uids.end();
+                                    });
+    if (!client_is_broker && !shared)
+    {
+        return;
+    }
+    if (!options.allow_shared_account)
+    {
+        if (client_is_broker)
+        {
+            std::fputs("ERROR: the native broker account is also a client account; that assistant can read the broker's configuration, "
+                       "credentials and database\n",
+                       stderr);
+        }
+        if (shared)
+        {
+            std::fputs("ERROR: an account is listed for both native broker sockets; approval separation does not apply to it\n", stderr);
+        }
+        throw Error("configuration",
+                    "native broker accounts are not separated; use separate accounts or pass --allow-shared-account to run without separation");
+    }
+    if (client_is_broker)
+    {
+        std::fputs("WARNING: the native broker account is also a client account; that assistant can read the broker's configuration, "
+                   "credentials and database\n",
+                   stderr);
+    }
+    if (shared)
+    {
+        std::fputs("WARNING: an account is listed for both native broker sockets; approval separation does not apply to it\n", stderr);
+    }
+}
+
 bool authorized(const Role role, const std::optional<std::uint32_t> uid, const BrokerOptions &options) noexcept
 {
     if (!uid || *uid == std::numeric_limits<std::uint32_t>::max())
@@ -1543,8 +1562,8 @@ int run_broker(Runtime &runtime, const BrokerOptions &options)
             std::fputs("ERROR: this operating system has no supported peer-credential check; the native broker refuses to start\n", stderr);
             return 1;
         }
+        broker::check_separation(options, static_cast<std::uint32_t>(geteuid()));
         const broker::ActiveScope active;
-        broker::warn_about(options);
         broker::Broker server(runtime, options);
         return server.serve();
     }

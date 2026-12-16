@@ -149,6 +149,7 @@ def test_google_refresh_keeps_the_refresh_token_and_sends_no_scope(fake_http: Fa
         "refresh_token": ["refresh-1"],
         "client_secret": ["client-secret-value"],
     }
+    assert fake_http.requests[0].follow_redirects is False
 
 
 def test_microsoft_refresh_sends_scopes_and_keeps_the_rotated_refresh_token(fake_http: FakeHttp) -> None:

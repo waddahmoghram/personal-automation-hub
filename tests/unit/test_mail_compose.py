@@ -76,6 +76,26 @@ def test_header_injection_through_the_subject_is_refused() -> None:
         lunch(subject="Hi\r\nBcc: someone@example.org")
 
 
+@pytest.mark.parametrize(
+    ("message_id", "references"),
+    [
+        ("<a@example.com>\r\nBcc: x@example.org", ""),
+        ("<a@example.com>", "<r@example.com>\nX-Injected: 1"),
+        ("<a@example.com>\x00", ""),
+    ],
+)
+def test_reply_thread_refuses_header_controls(message_id: str, references: str) -> None:
+    with pytest.raises(ToolError):
+        reply_thread(message_id, references)
+
+
+def test_compose_refuses_header_controls_in_thread() -> None:
+    with pytest.raises(ToolError):
+        lunch(thread=Thread("<a@example.com>\r\n", "<a@example.com>"))
+    with pytest.raises(ToolError):
+        lunch(thread=Thread("<a@example.com>", "<a@example.com>\n"))
+
+
 def test_addresses_must_be_plain_and_are_deduplicated() -> None:
     with pytest.raises(ToolError):
         check_addresses(["Sam Example <sam@example.org>"])
